@@ -10,6 +10,20 @@ It goes stale. Re-verify before trusting the toolchain versions or the artifact 
 
 ---
 
+## Incoming — Glow Up handed over, 2026-12-22 (needs a call)
+
+Glow Up, a household health tracker logged by chat, was retired on 2026-12-22. A Grok bot
+now does the chat logging, and the owner handed its goal (keeping up healthy habits) to Force,
+because it is no longer a shared app for two. **Nothing here is decided for Force.** Whether
+and how Force takes any of it on is a call for `FORCE-V2.md`.
+
+- What it learned, the goal and the owner's checklist at retirement: vault note
+  `10-projects/glow-up/force-handover.md`.
+- Code: <https://github.com/Clupai8o0/glow-up> (public, archived snapshot); story:
+  <https://samridhlimbu.com/projects/glow-up>.
+
+---
+
 ## Last session — 2026-08-07
 
 **The five published design artifacts had been deleted. All five are rebuilt and republished,
