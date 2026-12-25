@@ -1,30 +1,23 @@
-# Handoff: Force 2, after D35 to D37 (26 Dec 2026)
+# Handoff: Force 2, after D38 to D40 (26 Dec 2026)
 
-Branch `mc/force-habit-tracker-core`, last code commit `397918d`. Committed, not pushed, not merged. The repo is public.
+Branch `mc/force-habit-tracker-core`, last code commit `81fcd14`. Committed, not pushed, not merged. The repo is public.
 
 ## Done
 | | What | Where |
 |---|---|---|
-| D35 | `habits.tsv` has a 7th field: the day a habit's days were last changed. Before it, a habit counts only on days it was ticked, so old days are never judged by new days. A row on an earlier day stays until another day is shown | both cores, list screens |
-| D36 | Settings switch `Say what I left open last time` | Mac, iPhone, Android |
-| D37 | The AI engine: `./force engine line`, `review 7`, `review 28`, `talk "…"`, `facts line`, `record`. Asks Claude, then GPT. A model's words are shown only if every number, day and time in them is in the facts; if not, the record's own sentence | `engine/` (Node, no packages), `apple/Sources/force-record`, `spec/ENGINE.md` |
+| D38 | Habit names may go to the models. A model is sent names, their days and what was said in a talk | decision only |
+| D39 | The engine stays a command on the Mac until the owner has read real answers | decision only |
+| D40 | A review counts a habit taken off the list, on the days it was on it. It earns no `line` and is never in a talk's `Today so far`. The model is told not to push for it back. A reply may use only the habit names its facts hold | `spec/ENGINE.md`, `engine/`, `apple/Sources/force-record` |
+| D35 to D37 | Days-changed date, the left-open switch, the engine itself (`397918d`) | see `FORCE-V2.md` |
 
-- `./force check` passes: 40 Swift tests, Android tests and lint, 414 engine tests, 244 shared cases, 233 check cases.
-- Random rounds against a Python reference (core and engine check): 0 differences.
-- Reviewed five times by Codex Luna on the second login, with Opus at high effort beside it up to the fourth.
-  Every finding was fixed but one, left on purpose (the dropped habit, under "Left"). The last Codex pass found
-  nothing, on the final code. `reviews.py status` says reviewed.
-- Who built it: Codex Luna the core rules, the engine's rules and its tests. Claude the prompt, the command, the
-  record tool and the `force` script (the glue), the specs, and every fix after review, which grew into most of
-  `engine/check.js`. Sol, Astra, Gemini and the main Codex login were out of quota; Cursor and Grok are paused.
-- The Mac, the iPhone and the Android phone all carry `397918d`, installed over the old copy.
-
-## What was tried
-| Where | What | Result |
-|---|---|---|
-| Android emulator (lite) | edited days, earlier day's count, untick on an earlier day (row stays, goes after a day change), the line | right, 0 crashes |
-| iPhone simulator | the same flow | right, 0 crashes |
-| Engine | made-up lists and made-up model answers only | right |
+- `./force check` passes: 40 Swift tests, Android tests and lint, 447 engine tests, 244 shared cases.
+- Random rounds against the Python reference, with habits taken off the list: 0 differences.
+- Reviewed by Codex Luna on the second login (twice) and Opus at high effort (once). Every finding was fixed.
+  The last Codex pass found nothing, on the final code. `reviews.py status` says reviewed.
+- Who built it: Codex Luna `engine/record.js`, the first change to `engine/findings.js` and the record tool.
+  Claude the spec, the decisions, the reference and cases, the prompt line, the `force` check, the tests and the
+  fixes after review. The main Codex login, Sol and Gemini were out; Cursor and Grok are paused.
+- No app code changed. The Mac, the iPhone and the Android phone still carry `397918d`: no reinstall needed.
 
 ## Not tried
 - **The engine with a real model.** No key was used. The first real answers need a person to read them.
@@ -37,12 +30,12 @@ Branch `mc/force-habit-tracker-core`, last code commit `397918d`. Committed, not
    and `./force engine review 7`, and read the answers.
 2. Owner: allow the permissions on each device, turn on the calls row on Android, try one real call.
 3. Owner decides:
-   - Where the engine's words show in the apps, and whether the phones get them through a server (who pays).
-   - Whether real habit names may go to Anthropic and OpenAI. Nothing else is sent.
    - Claude's default model `claude-opus-5-6` needs 30-day data retention on the account. GPT's is `gpt-6.3-astra`.
-   - A review leaves out a habit taken off the list. Recommended: keep that.
+   - After real answers are read (D39): where the engine's line goes in the apps, and whether the phones get it
+     through a server (who pays).
+   - What anyone but the owner is told and asked before their habit names go to the models (D38 covers the owner).
    - Theirs to change: the record's own sentences, how strict the check is, `since its days were changed on …`,
-     and the Settings wording.
+     `taken off the list on …`, and the Settings wording.
 4. Not fixed, hand-edited files only (from before): CRLF in `settings.tsv`, non-ASCII digits in file fields, a
    repeated settings key, a tab in a name, composed against decomposed accents, a duplicate id, days `0000000`.
 5. Merge to `main` and push, when the owner says so.
@@ -50,8 +43,9 @@ Branch `mc/force-habit-tracker-core`, last code commit `397918d`. Committed, not
 ## Known limits
 - The check proves each number, day and time is in the facts, not that the sentence is true. Its word lists are
   never whole (`spec/ENGINE.md` says so).
-- The engine is a command on the Mac. No app shows its words yet.
-- The rest is in the last handoff's limits (64 reminders on iPhone, Play's alarm and Phone rules) and under "Open"
+- A habit taken off the list on the day its days were changed gets no review line (the spec and a case say so).
+- The record tool now reads the tick files of habits taken off the list, so one it can't read stops it (status 2).
+- The rest is in the earlier limits (64 reminders on iPhone, Play's alarm and Phone rules) and under "Open"
   in `CLAUDE.md`.
 
 ## Careful
