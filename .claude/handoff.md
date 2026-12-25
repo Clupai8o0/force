@@ -17,8 +17,7 @@ Branch `mc/force-habit-tracker-core`, last code commit `397918d`. Committed, not
 - Who built it: Codex Luna the core rules, the engine's rules and its tests. Claude the prompt, the command, the
   record tool and the `force` script (the glue), the specs, and every fix after review, which grew into most of
   `engine/check.js`. Sol, Astra, Gemini and the main Codex login were out of quota; Cursor and Grok are paused.
-- The Mac and the iPhone carry `397918d`, installed over the old copy.
-- **The Android phone still has `f0750e3`.** See "Left".
+- The Mac, the iPhone and the Android phone all carry `397918d`, installed over the old copy.
 
 ## What was tried
 | Where | What | Result |
@@ -33,10 +32,10 @@ Branch `mc/force-habit-tracker-core`, last code commit `397918d`. Committed, not
 - Still from before: a real call on silent, the iPhone Screen Time path, Mac reminders, menu bar number, sleep/wake.
 
 ## Left, in order
-1. Android phone: it is attached. Take the turn on queue `phone:owner-android`, then `./force android`. Never uninstall.
-2. Owner: paste habits on the Mac (it has no list yet, and the engine reads the Mac's list), then put
+1. Owner: paste habits on the Mac (it has no list yet, and the engine reads the Mac's list), then put
    `ANTHROPIC_API_KEY=…` and `OPENAI_API_KEY=…` in `~/.config/force/engine.env`, run `./force engine line --json`
    and `./force engine review 7`, and read the answers.
+2. Owner: allow the permissions on each device, turn on the calls row on Android, try one real call.
 3. Owner decides:
    - Where the engine's words show in the apps, and whether the phones get them through a server (who pays).
    - Whether real habit names may go to Anthropic and OpenAI. Nothing else is sent.
