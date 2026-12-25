@@ -1,0 +1,402 @@
+# The engine
+
+The part of Force that may say something about your record (D37). It reads which days each habit was
+ticked, works out whether anything is worth saying, asks a model to say it, and checks the reply
+before anyone sees it. It lives in [`engine/`](../engine) and runs outside the apps.
+
+What holds, whatever else changes:
+
+- **The apps never call it.** They have no network and no key (D25). No screen shows its words yet.
+- **Nothing is remembered.** What it says comes from the record and today's date, the way the
+  takeover comes from the files and the clock (D8). Ask twice on one day and the same thing is earned.
+- **Silence is an answer.** When the record earns nothing, nothing is asked of any model.
+- **Words that fail the check are never shown.** The record's own sentence is shown instead, or nothing.
+- No libraries: Node 22 or later, its own `fetch` and test runner.
+
+## The record
+
+What the engine is given. `./force engine` makes it from a folder with the core's `marks`.
+
+```json
+{ "today": "2026-12-25",
+  "habits": [ { "id": "a1b2c3d4", "name": "Floss", "marks": "xxxxxoo…o", "since": "2026-12-20" } ] }
+```
+
+- `today`: a real day, `YYYY-MM-DD`.
+- `habits`: the habits on the list now, in list order. None is fine. One taken off the list is left
+  out, with the days it was on it: the person dropped it, and a review that named it would bring
+  it back.
+- `marks`: one character a day, oldest first, ending today: `x` ticked, `o` on the list and open,
+  `-` not on the list that day ([CORE.md](CORE.md), Looking back). Every habit has the same number,
+  1 to 366. Force sends 35.
+- `since`: the day the habit's days were last changed (D35), a real day. Left out, or `null`, when
+  they never were. Before that day a mark is `x` or `-`: nobody knows which days were left open.
+- Other keys are dropped. `id` and `name` are strings that are not empty.
+- Anything else is refused with the first of these that is true: `bad record: today` (also when it
+  is not an object at all), `bad record: habits`, `bad record: habit 2 id` (then `name`, `marks`,
+  `since`; habits are counted from 1, and one that is not an object fails on `id`), and after every
+  habit has passed, `bad record: length`.
+
+Nothing else is sent to a model: no name, no device, no times of day.
+
+## Days in words
+
+| Form | Example |
+|---|---|
+| long | `Wednesday 23 December` |
+| short | `23 December` |
+| with year | `Friday 25 December 2026` |
+
+English names, no leading zero. Lists read `A`, `A and B`, `A, B and C`.
+
+## What earns a line
+
+Looked for in each habit that is **open today** (its last mark is `o`). The days before today are
+read backwards from yesterday, and `-` days are stepped over.
+
+- **run**: how many `o` come before the first `x`, or before the marks end.
+- **`two`**: the run is exactly 2.
+- **`three`**: the run is exactly 3.
+- **`weekday`**: the marks 7, 14 and 21 days before today are all `o`, the mark 28 days before is
+  there and is not `o`, and at least one of the 7 days before today is `x`. It is not looked for in a
+  habit that earned `two` or `three`.
+
+A habit earns one finding at most. A run of 1 earns no words of its own (D12: the first miss gets
+none from the engine), though the habit can still earn `weekday`. A habit with a run of 4 or more
+earns nothing at all, `weekday` included: it was said at 2 and asked at 3, and it is dropped (D3:
+push once). The same goes for a fourth open weekday.
+
+Order: every `three`, then every `two`, then every `weekday`, each in list order. `line` uses the
+first. So one line at most.
+
+A finding: `{ kind, id, name, days, before, ticked, key }`.
+
+- `days`: the open days it is about, oldest first.
+- `before`: for `two` and `three`, the ticked day the run stopped at, or `null`.
+- `ticked`: for `weekday`, the ticked days among the 7 before today, oldest first. Otherwise `[]`.
+- `key`: `kind:id:today`. A caller that keeps the words keeps them under this.
+
+## What the model is told
+
+Plain text, one fact a line. The day before today is followed by ` (yesterday)` wherever it is named.
+
+For `two` and `three`:
+
+```
+Today is Friday 25 December 2026.
+Habit: Floss
+It is on today's list and not ticked yet.
+It was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).
+Before that it was ticked on Tuesday 22 December.
+```
+
+The last line is left out when `before` is `null`.
+
+For `weekday`:
+
+```
+Today is Friday 25 December 2026.
+Habit: Gym
+It is on today's list and not ticked yet.
+It was left open on the last 3 Fridays: 4 December, 11 December and 18 December.
+In the 7 days before today it was ticked on: Tuesday 22 December and Wednesday 23 December.
+```
+
+For a review of `span` days (7 or 28), which end yesterday. A span longer than the marks before
+today is cut to them. A habit with no day on the list in the span gets no line. With no habit left
+there are no facts, and the review is silence. When only one day is left, the second line reads
+`The day before today: Thursday 24 December (yesterday).`
+
+```
+Today is Friday 25 December 2026.
+The 7 days before today: Friday 18 December to Thursday 24 December (yesterday).
+Floss: on the list 7 days, ticked 5, left open 2: Wednesday 23 December and Thursday 24 December (yesterday).
+Gym: on the list 5 days, ticked 5.
+Read: on the list 1 day, ticked 0, left open 1: Sunday 20 December.
+```
+
+A habit whose days were changed after the first day of the span is counted from `since` only, and
+its line says so. The days before it would read as kept on every day they are known for, which
+nobody can say (D35). With no day on the list from `since` on, it gets no line.
+
+```
+Gym, since its days were changed on Wednesday 23 December: on the list 2 days, ticked 1, left open 1: Thursday 24 December (yesterday).
+```
+
+For a talk: the review facts for 28 days (or only the `Today is` line when there are none), then one
+more line when any habit is on today's list, in list order:
+
+```
+Today so far: Floss open, Gym ticked.
+```
+
+## Three things to ask
+
+| Ask | Earned when | A model fails |
+|---|---|---|
+| `line` | there is a finding | the record's own sentence |
+| `review 7`, `review 28` | there are review facts | the review facts, without `Today is` |
+| `talk` | always: the person wrote something | nothing |
+
+One call is the fixed rules, then one message: the facts and what to write. A talk adds what was
+said so far, and the new message. The words of the rules are in `engine/prompt.js`.
+
+1. Not earned: the answer is nothing, and no model is asked.
+2. Ask the first model that has a key. If it can't answer (no access, limit, down, too slow,
+   refused), ask the next.
+3. Check the reply. If it fails, ask the same model once more, saying what was wrong.
+4. If that fails too, or no model answered, use the right-hand column.
+
+## The check
+
+`check(ask, text, facts, names)`. `names` are the habit names the reply may use: for a line, the one
+habit. For a talk, `facts` also holds everything the person wrote, so their own numbers pass.
+
+**What it proves, and what it doesn't.** Every number and every day in the words is somewhere in the
+facts, and nothing in the words praises, grades or advises. It does not prove the sentence is true:
+`ticked 2, left open 5` passes when the facts say `ticked 5, left open 2`. No program reading words
+can. That is why the model is given the facts ready-made and told to add nothing, and why the first
+run on a real model should be read by a person.
+
+The text is trimmed. In the text, the facts and the names, `’` is read as `'`. Then, in this order,
+the first failure is the answer:
+
+| Why | Fails when |
+|---|---|
+| `empty` | nothing is left |
+| `long` | over 240 characters for a line, 1800 for a review, 900 for a talk, counted as JavaScript counts them |
+| `name` | a line that does not hold the habit's name exactly, as a word of its own |
+| `shape` | `!`, `*`, `#`, a backtick or `\|`; an emoji (U+1F000 to U+1FAFF, U+2600 to U+27BF, U+2B00 to U+2BFF, U+FE0F); a list (a row that starts, after any spaces or tabs, with `-`, `•`, or digits and then `.` or `)`, and then a space or tab); a line with a line break in it; more than one `?` in a line, more than two in a review or talk |
+| `banned` | one of the phrases below |
+| `number` | a number that is not in the facts |
+| `day` | a weekday, a month, a part of a day, a named day or a time that is not in the facts |
+
+**Names.** After `name`, every habit name in `names` is swapped for the letter `x`, in the text and
+in the facts. A name is swapped only as a word of its own: where the character before it and the
+character after it are not a letter or a digit of any script. Where two names start at one place the
+longer is taken, and the text is gone through once, left to right. So a habit called `Read 20 pages`
+or `No sugar!` trips nothing, one called `Sat` does not hide `Saturday`, and one called `Monday yoga`
+or `Morning run` does not let a Monday or a morning into the words. A habit whose whole name is a
+day or a number can still be written as one: nothing can tell the two apart.
+
+**Numbers.** The text is read as runs of digits, single number signs, and runs of the letters A to
+Z. Each number must equal a number in the facts, which are read the same way.
+
+- A run of digits, with zeros in front dropped. Digits of any script count, so `４` is a number, and
+  not the `4` in the facts.
+- Runs of digits joined by a comma or a full stop are one number, read as written: `2,023` is not a
+  2 and a 23, and `22.24` is not a 22 and a 24. A `/` does not join: `2/25` is a 2 and a 25.
+- A number sign that is not a digit, such as `½`, `②` or `Ⅳ` (Unicode's other numbers and letter
+  numbers). It must be in the facts as the same sign.
+- These words, in any case: `zero`, `two` to `twenty`, `thirty` to `ninety` by tens, `hundred`,
+  `thousand`, `third` to `twentieth`, `thirtieth` to `ninetieth` by tens, `hundredth`, `thousandth`,
+  `dozen` (12), `fortnight` (14), `couple`, `twice`, `double` and `doubled` (2), `thrice`, `triple`
+  and `tripled` (3), `quadruple` and `quadrupled` (4).
+- These must be in the facts as the same word, which only a person's own message can do. Each line
+  is one word: `half`, `halves`, `halved` and `halfway`; `quarter`, `quarters` and `quarterly`;
+  `dozens`; `hundreds`; `thousands`; `million` and `millions`; `billion` and `billions`.
+- One of the words above with `s` or `es` on the end, or `ies` where it ends in `y`: `thirds` is 3,
+  `sixes` is 6, `twenties` is 20. So `two thirds` is a 2 and a 3.
+- One of the words above with `fold` on the end: `threefold` is 3.
+- `twenty` to `ninety` run together with what follows: `twentythree` is 20 and 3, and `fortyone`
+  is 40.
+
+Each run of letters is tried in that order, and the first that fits is the answer. `twenty-three`
+is read as 20 and 3, so a model has to write `23`. `one`, `first` and `second` are not checked:
+they mean too many other things.
+
+**Days.** Among the runs of letters, each of these must be in the facts, read the same way
+(`Fridays` in the facts allows `Friday`). A short form is read as the full name. All in any case:
+
+- `Monday` to `Sunday`, with or without an `s` on the end.
+- `Mon`, `Tue`, `Tues`, `Wed`, `Weds`, `Thu`, `Thur`, `Thurs`, `Fri`, `Sat`, `Sun`, written just so:
+  `thus` is not a Thursday.
+- `January` to `December` but for `May`, and `Jan`, `Feb`, `Mar`, `Apr`, `Jun`, `Jul`, `Aug`, `Sep`,
+  `Sept`, `Oct`, `Nov`, `Dec`, written just so.
+- `march`, `mar`, `wed`, `weds`, `sat` and `sun` are also plain words, so they count only when the
+  first letter is a capital: `sat` is a word and `Sat` is a day.
+- `May` or `MAY`, in two places. Next to a number: `24 May`, `24th May`, `24th of May`, `May 24`,
+  `May the 24th`, with one to three joining marks between the two: a space, a hard space, a thin or
+  narrow space, a tab, a line break, a hyphen, an en dash, a comma or a `/` (`24-May`, `May, 24`,
+  `24/May`). And after a word on the same row, one to three spaces or tabs on: `in May`, `last May`,
+  `Is May the reason?`. Anywhere else it is a word, so it is one at the start of a sentence:
+  `on its last 2. May it rest.` In small letters it is always a word.
+- `yesterday`.
+- A part of a day, with or without an `s` on the end: `morning`, `afternoon`, `evening`, `night`,
+  `tonight`, `midnight`, `noon`, `midday`, `dawn`, `dusk`, `sunrise`, `sunset`, `lunchtime`,
+  `bedtime`, `overnight`, `daytime`, `nighttime`, `weekend`, `weeknight`, `midweek`, `hour`,
+  `minute`, `bed`, `breakfast`, `lunch`, `dinner`, `supper`. `nightly` is read as `night`, `hr` and
+  `hrs` as `hour`, `min` and `mins` as `minute`. `mid-week` is read as `midweek`, and `week-end` or
+  `week-ends` as `weekend`, with a hyphen or an en dash. And `weekdays`, only with its `s`:
+  `the same weekday` says nothing new, `on weekdays` does.
+- A named day: `Christmas`, `Xmas` (read as Christmas), `Easter`, `Halloween`, `Thanksgiving`,
+  `Valentine` and `Valentines`, `Hanukkah`, `Diwali`, `Eid`, `Ramadan`, `Passover`, `Dashain`,
+  `Tihar`. And two of two words, whatever comes after: `New Year` (so `New Year's Day` too) and
+  `Boxing Day`, with one to three spaces of any of those kinds, tabs, line breaks, hyphens or en
+  dashes between the words.
+- A time, in one of five shapes:
+  - Digits, `:`, two digits: `7:30`.
+  - Digits, then `am`, `pm`, `a.m.`, `p.m.`, `h`, or `h` and two digits, ending as a word of its
+    own: `2pm`, `23h`, `22h23`, `7:30 pm`. Up to three spaces of those kinds, tabs, line breaks,
+    hyphens or en dashes may stand between: `2 pm`, `2-pm`.
+  - Digits, then `o'clock` or `oclock`, across the same gap or none: `7 o'clock`, `2o'clock`.
+  - With no number: `a.m.`, `p.m.`, `AM`, `PM` or `pm` as a word of its own (`in the a.m.`). Not
+    `am` in small letters, which is a word.
+  - `o'clock` or `oclock` with no digits before it: `seven o'clock`.
+
+  A time counts as itself, in small letters, keeping only its digits, its letters and `:`. So
+  `2 PM`, `2pm` and `2 p.m.` are one time, and `2 am`, `12 pm` and `14:00` are three others;
+  `7 o'clock` is not `2 o'clock`, and neither is `seven o'clock`. Its digits are numbers like any
+  others.
+
+  A line break is `\n` or `\r`, each one mark, so a Windows line break is two of the three.
+
+The record holds days and no times, so a part of a day, a named day or a time passes only in a talk
+where the person wrote one. The words are looked at first, then the ones of two words (`New Year`,
+`Boxing Day`, `mid-week`, `week-end`, in that order), then the times, each in the order they are
+written.
+
+No list of this kind is ever whole. A day or a size said in words the lists don't hold gets
+through, which is one more reason the first real runs are read by a person.
+
+**Banned phrases.** In any case, and only where the character before is not a letter, so `score`
+does not catch `underscored`. They are looked for in this order, and the first found is the answer.
+Praise and comfort: `great job`, `good job`, `well done`, `nice work`,
+`keep it up`, `keep going`, `you've got this`, `you got this`, `proud`, `congrat`, `amazing`,
+`awesome`, `fresh start`, `don't be too hard on yourself`, `that's okay`, `that's ok`, `it's okay`,
+`it's ok`, `no worries`. Grades: `%`, `percent`, `score`, `grade`, `streak`. Guessed feelings:
+`you feel`, `you're feeling`, `you are feeling`, `you must be`, `you seem`. Clever words (D23):
+`deprioriti`, `miscalibrat`, `optimi`, `leverage`, `robust`, `retire a claim`. Itself: `as an ai`,
+`i'm here`, `i am here`. And in a line or review only, advice and what is not on record: `you should`,
+`you need to`, `try to`, `make sure`, `remember to`, `tomorrow`.
+
+The answer: `{ ok: true }`, or `{ ok: false, why, what }` with the phrase, number, day or time as
+written (lower case for a phrase). `what` is left out for `empty`, `long`, `name` and `shape`.
+
+## The record's own sentence
+
+Used when no model answered or its words failed. Built only from the finding.
+
+| Kind | Sentence |
+|---|---|
+| `two` | `Floss was left open on its last 2 days: Wednesday 23 December and Thursday 24 December.` |
+| `three` | `Floss was left open on its last 3 days: Tuesday 22 December, Wednesday 23 December and Thursday 24 December. Is the habit wrong, or is this week wrong?` |
+| `weekday` | `Gym was left open on the last 3 Fridays: 4 December, 11 December and 18 December.` |
+
+For `three`, when the oldest of the days is more than 7 days before today, the question is
+`Is the habit wrong, or is the day wrong?` No `(yesterday)` here.
+
+## The models
+
+Tried in this order, each only when it has a key. `FORCE_ENGINE_MODELS` changes the order
+(`claude,gpt`); `none` asks nobody, and stands alone: `none,claude` is refused, not read as
+`claude`.
+
+| | Claude | GPT |
+|---|---|---|
+| Key | `ANTHROPIC_API_KEY` | `OPENAI_API_KEY` |
+| Model | `claude-opus-5-6` (`FORCE_ENGINE_CLAUDE`) | `gpt-6.3-astra` (`FORCE_ENGINE_GPT`) |
+| Address | `https://api.anthropic.com/v1/messages` | `https://api.openai.com/v1/responses` |
+
+Keys come from the environment, or from `~/.config/force/engine.env` (`NAME=value` a line). Never
+from the repo, and never printed. `FORCE_ENGINE_EFFORT` (`medium`) and `FORCE_ENGINE_SECONDS` (`60`,
+at most `600`; one that is not a number above zero is `60`) apply to both.
+
+The file is opened only when a model may be asked: something is earned, and the models are not
+`none`. So a file that can't be read never stops a day with nothing to say, or a run that asks
+nobody.
+
+**Claude.** Headers `x-api-key`, `anthropic-version: 2026-10-21`,
+`anthropic-beta: server-side-fallback-2026-07-01`, `content-type: application/json`. Body:
+
+```json
+{ "model": "claude-opus-5-6", "max_tokens": 16000,
+  "system": [ { "type": "text", "text": "…", "cache_control": { "type": "ephemeral" } } ],
+  "messages": [ { "role": "user", "content": "…" } ],
+  "output_config": { "effort": "medium" },
+  "fallbacks": "default" }
+```
+
+The words are every `content` block of type `text`, joined. `stop_reason` `refusal` is `refused`,
+`max_tokens` is `cut`.
+
+**GPT.** Headers `authorization: Bearer …`, `content-type: application/json`. Body:
+
+```json
+{ "model": "gpt-6.3-astra", "instructions": "…", "input": "…",
+  "reasoning": { "effort": "medium" }, "max_output_tokens": 25000, "store": false }
+```
+
+The words are every `output_text` part of every `output` item of type `message`, joined. A `refusal`
+part is `refused`. `status` `incomplete` is `cut`, `failed` is `down`.
+
+**Both.** One user message a call, never an earlier reply passed back as the model's own turn.
+What went wrong is one word, never the provider's own text:
+
+| Word | When |
+|---|---|
+| `auth` | 401, 403 |
+| `pay` | 402 |
+| `limit` | 429 |
+| `down` | 500 and up, or the request did not get through |
+| `bad` | any other answer that is not 200, or a body that can't be read |
+| `timeout` | no answer in time, or one that stopped arriving |
+| `refused`, `cut` | as above |
+| `empty` | no words in the answer |
+
+## The answer
+
+```json
+{ "text": "…", "from": "model", "by": "claude", "key": "two:a1b2c3d4:2026-12-25", "why": null }
+```
+
+- `from`: `model`, `record` (the record's own sentence), or `null` with `text` `null` for silence.
+- `by`: which model, or `null`.
+- `key`: for a line as above, or `null` when no line is earned; `review:7:2026-12-25`;
+  `talk:2026-12-25`.
+- `why`: `null` when a model's words passed. Otherwise what happened, such as `nothing`, `no key`,
+  `claude: auth, gpt: limit`, or `claude: check number`.
+
+## Commands
+
+```sh
+./force engine line                # the one line, or nothing
+./force engine review 7            # or 28
+./force engine talk "why do I keep missing Fridays"
+./force engine facts line          # what would be sent about you, and nothing is sent
+./force engine record              # the record itself
+```
+
+- `./force engine -folder PATH line` reads another list.
+- `--json` prints the whole answer. `--models none` asks nobody, and `--models gpt,claude` sets the
+  order for one run.
+- `talk --said FILE` adds what was said so far: `[ { "who": "you" | "force", "text": "…" } ]`.
+- `facts` takes the same words as an ask (`facts review 7`, `facts talk "…"`). It prints the one
+  message a model would get, or nothing when nothing is earned. The fixed rules that go with every
+  message are in `engine/prompt.js`.
+- Without `--json`, the words go to standard output and nothing else does. When they did not come
+  from a model, one line on standard error says why (`engine: no key`).
+- `node engine/cli.js line < record.json` is the same without Force's files.
+- Status 2, one line on standard error and no words, when it can't go on: a command that can't be
+  read (the usage, also for `--models` with nothing after it), a record that is refused, a model
+  that is not one of the two, or `none` with another beside it (`engine: the models are claude and
+  gpt, or none`, never the name that was given: a key pasted there by mistake must not be printed),
+  a keys file that is needed, is there and can't be read (`engine: can't read the keys file`), and a
+  folder with no list in it
+  (`force-record: no list in PATH`). A folder with no list is not an empty list.
+
+## Files
+
+| File | What |
+|---|---|
+| `days.js` | days in words |
+| `record.js` | reads and refuses a record |
+| `findings.js` | what earns a line, and the facts |
+| `check.js` | the check |
+| `fallback.js` | the record's own sentence |
+| `prompt.js` | the fixed rules and the three asks, in words |
+| `models.js` | Claude and GPT |
+| `engine.js` | the four steps above |
+| `cli.js` | the commands |
+| `cases.json` | the test cases |
+| `test/` | runs the cases, and tries the engine and the commands with made-up models: `./force check` |

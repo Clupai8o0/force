@@ -1,12 +1,14 @@
 #!/bin/sh
-# ./force check      rules on both sides, then lint
+# ./force check      rules on both sides, lint, then the engine
 # ./force mac        build Force and put it in /Applications
 # ./force iphone     build Force and install it on the connected iPhone
 # ./force android    build Force and install it on the connected Android phone
 # ./force shots DIR  draw the Mac screens to PNG files, without touching the display
+# ./force engine line   what the engine would say (also: review 7, talk "…", facts line, record)
 set -eu
 start="$PWD"
 cd "$(dirname "$0")"
+root="$PWD"
 
 # Gradle needs Java 21. Android Studio's own Java works too.
 if [ -z "${JAVA_HOME:-}" ]; then
@@ -97,15 +99,75 @@ android()
     "$ADB" -s "$phone" shell am start -n com.clupai.force/.MainActivity
 }
 
+# The engine reads the list through the core, so it sees the days the apps see. It is given the
+# record only: the keys and the call to a model stay in engine/, outside every app (D37).
+engine()
+{
+    folder="$HOME/Library/Application Support/com.clupai.force"
+    if [ "${1:-}" = -folder ]; then
+        folder="${2:?Usage: ./force engine -folder PATH line}"
+        case "$folder" in
+            /*) ;;
+            *) folder="$start/$folder" ;;
+        esac
+        shift 2
+    fi
+    # On its own line, so that a list that can't be read stops here and is not passed on as nothing.
+    record="$(swift run --package-path apple -c release --quiet force-record --folder "$folder")"
+    if [ "${1:-}" = record ]; then
+        printf '%s\n' "$record"
+        return
+    fi
+    # From where the command was typed, so a file named after --said is found.
+    printf '%s\n' "$record" | (cd "$start" && node "$root/engine/cli.js" "$@")
+}
+
+# The record tool and the engine, joined on a made-up list: the day a habit's days were changed has to
+# get from the file to the review. No model is asked.
+joined()
+{
+    list="$(mktemp -d)"
+    # Removed however this ends, a stopped build included.
+    trap 'rm -rf "$list"' EXIT
+    printf 'c1000001\t1111111\t-\t2026-12-01\t-\t2026-12-24\tStretch\n' > "$list/habits.tsv"
+    printf '2026-12-22\tc1000001\t1\t1797990000\n' > "$list/ticks-2026-12.tsv"
+    want='Stretch, since its days were changed on Thursday 24 December (yesterday): on the list 1 day, ticked 0, left open 1: Thursday 24 December (yesterday).'
+    # Neither step may end the script by failing: the made-up list is removed first, then the reason said.
+    if record="$(swift run --package-path apple --quiet force-record --folder "$list" --today 2026-12-25 --days 8)"; then
+        got="$(printf '%s\n' "$record" | node engine/cli.js review 7 --models none 2>&1)" || true
+    else
+        got='(the record tool failed)'
+    fi
+    rm -r "$list"
+    trap - EXIT
+    case "$got" in
+        *"$want"*) ;;
+        *)
+            printf 'The record tool and the engine disagree. Wanted:\n%s\nGot:\n%s\n' "$want" "$got" >&2
+            exit 1
+            ;;
+    esac
+}
+
 case "${1:-}" in
     check)
         (cd apple && swift test --quiet)
         (cd android && ./gradlew -q testDebugUnitTest lintRelease)
+        # Quiet unless a test fails.
+        tests="$(node --test "engine/test/*.test.js" 2>&1)" || {
+            printf '%s\n' "$tests"
+            exit 1
+        }
+        joined
         echo "All checks passed."
         ;;
     mac) mac ;;
     iphone) iphone ;;
     android) android ;;
+    engine)
+        shift
+        engine "$@"
+        ;;
     shots)
         out="${2:?Usage: ./force shots DIR}"
         case "$out" in
@@ -117,7 +179,7 @@ case "${1:-}" in
         apple/build/Shots/Build/Products/Debug/Shots "$out"
         ;;
     *)
-        sed -n '2,6s/^# //p' "$0"
+        sed -n '2,7s/^# //p' "$0"
         exit 1
         ;;
 esac

@@ -73,16 +73,26 @@ public final class Store
 
     // MARK: Days
 
-    public func items(on day: String) throws -> [Item]
+    /// The list of `day`. Give `today` when `day` may be an earlier one (D35), and `keep` the rows
+    /// already on screen for it.
+    public func items(on day: String, today: String? = nil, keep: Set<String> = []) throws -> [Item]
     {
         let ticks = try month(of: day)
-        return Habit.ordered(habits.filter { $0.applies(on: day) }, dayStart: settings.dayStart)
-            .map { Item(habit: $0, done: ticks[Self.key(day, $0.id)]?.done ?? false) }
+        let done = { (id: String) in ticks[Self.key(day, id)]?.done ?? false }
+        return Habit.listed(habits, on: day, today: today ?? day, dayStart: settings.dayStart, keep: keep, isDone: done)
+            .map { Item(habit: $0, done: done($0.id)) }
     }
 
     public func isDone(_ id: String, on day: String) throws -> Bool
     {
         try month(of: day)[Self.key(day, id)]?.done ?? false
+    }
+
+    public func marks(for habit: Habit, today: String, count: Int, until: String? = nil) throws -> String
+    {
+        try habit.marks(today: today, count: count, until: until) { day in
+            try isDone(habit.id, on: day)
+        }
     }
 
     public func tick(_ id: String, on day: String, done: Bool, at epoch: Int) throws
@@ -147,7 +157,7 @@ public final class Store
 
     public func leftOpen(on today: String) throws -> [Habit]
     {
-        try Habit.leftOpen(habits, today: today, dayStart: settings.dayStart) { id, day in
+        try Habit.leftOpen(habits, today: today, dayStart: settings.dayStart, nudge: settings.nudge) { id, day in
             try isDone(id, on: day)
         }
     }

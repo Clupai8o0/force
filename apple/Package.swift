@@ -7,6 +7,8 @@ let package = Package(
     products: [.library(name: "ForceCore", targets: ["ForceCore"])],
     targets: [
         .target(name: "ForceCore"),
+        // What the engine reads (spec/ENGINE.md). A command for the Mac, in no app.
+        .executableTarget(name: "force-record", dependencies: ["ForceCore"]),
         .testTarget(name: "ForceCoreTests", dependencies: ["ForceCore"]),
     ]
 )

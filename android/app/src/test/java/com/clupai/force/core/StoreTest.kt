@@ -41,6 +41,105 @@ class StoreTest {
     }
 
     @Test
+    fun sinceSurvivesSavingAndReopening() {
+        val folder = temporaryFolder.newFolder("since")
+        File(folder, "habits.tsv").writeText("a\t1111111\t-\t2026-12-01\t-\t2026-12-20\tGym\n", StandardCharsets.UTF_8)
+        val store = Store(folder)
+        store.save("Gym", "2026-12-25")
+        assertEquals("2026-12-20", Store(folder).habits.single().since)
+    }
+
+    @Test
+    fun legacyHabitLineReadsAndNextSaveWritesSevenFields() {
+        val folder = temporaryFolder.newFolder("legacy-habit")
+        File(folder, "habits.tsv").writeText("a\t1111111\t-\t2026-12-01\t-\tGym\n", StandardCharsets.UTF_8)
+        val store = Store(folder)
+        assertEquals("Gym", store.habits.single().name)
+        assertEquals(null, store.habits.single().since)
+        store.save("Gym", "2026-12-25")
+        assertEquals(
+            "a\t1111111\t-\t2026-12-01\t-\t-\tGym\n",
+            File(folder, "habits.tsv").readText(StandardCharsets.UTF_8),
+        )
+    }
+
+    @Test
+    fun marksReadAcrossMonthFiles() {
+        val folder = temporaryFolder.newFolder("marks-months")
+        File(folder, "habits.tsv").writeText("a\t1111111\t-\t2026-11-01\t-\t-\tGym\n", StandardCharsets.UTF_8)
+        val store = Store(folder)
+        store.tick("a", "2026-11-30", true, 1)
+        store.tick("a", "2026-12-01", true, 2)
+        assertEquals("oxx", Store(folder).marks(Store(folder).habits.single(), "2026-12-01", 3))
+    }
+
+    @Test
+    fun anEarlierDayIsSeenFromToday() {
+        // Gym went from Friday only to every day on the 24th. Floss never changed.
+        val folder = temporaryFolder.newFolder("earlier-day")
+        File(folder, "habits.tsv").writeText(
+            "a\t1111111\t-\t2026-12-01\t-\t2026-12-24\tGym\nb\t1111111\t-\t2026-12-01\t-\t-\tFloss\n",
+            StandardCharsets.UTF_8,
+        )
+        File(folder, "ticks-2026-12.tsv").writeText("2026-12-21\ta\t1\t1\n", StandardCharsets.UTF_8)
+        val store = Store(folder)
+        val gym = store.habits[0]
+        val today = "2026-12-25"
+        assertEquals(listOf("b"), store.items("2026-12-22", today).map { it.habit.id })
+        assertEquals(listOf("a", "b"), store.items("2026-12-21", today).map { it.habit.id })
+        assertEquals(listOf(true, false), store.items("2026-12-21", today).map { it.done })
+        assertEquals(listOf("a", "b"), store.items("2026-12-24", today).map { it.habit.id })
+        assertEquals(listOf("a", "b"), store.items(today).map { it.habit.id })
+        assertEquals("-----x-", store.marks(gym, today, 7, "2026-12-22"))
+        assertEquals("--x--oo", store.marks(gym, today, 7))
+    }
+
+    @Test
+    fun aTickTakenOffAnEarlierDayLeavesItsRowWhileShown() {
+        val folder = temporaryFolder.newFolder("kept-row")
+        File(folder, "habits.tsv").writeText(
+            "a\t1111111\t-\t2026-12-01\t-\t2026-12-24\tGym\nb\t1111111\t-\t2026-12-01\t-\t-\tFloss\n",
+            StandardCharsets.UTF_8,
+        )
+        File(folder, "ticks-2026-12.tsv").writeText("2026-12-21\ta\t1\t1\n", StandardCharsets.UTF_8)
+        val store = Store(folder)
+        val today = "2026-12-25"
+        val shown = store.items("2026-12-21", today).map { it.habit.id }.toSet()
+        store.tick("a", "2026-12-21", false, 2)
+        // The screen that showed it keeps it, open, so the tick can go back on.
+        assertEquals(listOf("a", "b"), store.items("2026-12-21", today, shown).map { it.habit.id })
+        assertEquals(listOf(false, false), store.items("2026-12-21", today, shown).map { it.done })
+        // Anything that shows the day afresh does not.
+        assertEquals(listOf("b"), store.items("2026-12-21", today).map { it.habit.id })
+        assertEquals("-------", store.marks(store.habits[0], today, 7, "2026-12-22"))
+        // Keeping adds no habit to a day before it was made.
+        assertEquals(emptyList<String>(), store.items("2026-11-30", today, shown).map { it.habit.id })
+    }
+
+    @Test
+    fun savedNudgeOffDisablesLeftOpen() {
+        val folder = temporaryFolder.newFolder("nudge-off")
+        val store = Store(folder)
+        store.save("Gym", "2026-12-01")
+        store.save(store.settings.copy(nudge = false))
+        assertTrue(Store(folder).leftOpen("2026-12-25").isEmpty())
+        assertEquals(false, Store(folder).settings.nudge)
+    }
+
+    @Test
+    fun changingDaysRecordsTodayAsSince() {
+        val folder = temporaryFolder.newFolder("changed-days")
+        File(folder, "habits.tsv").writeText("a\t1111100\t-\t2026-12-01\t-\t-\tGym\n", StandardCharsets.UTF_8)
+        val store = Store(folder)
+        store.save("Gym", "2026-12-25")
+        assertEquals("2026-12-25", store.habits.single().since)
+        assertEquals(
+            "a\t1111111\t-\t2026-12-01\t-\t2026-12-25\tGym\n",
+            File(folder, "habits.tsv").readText(StandardCharsets.UTF_8),
+        )
+    }
+
+    @Test
     fun tickAndUntickSurviveReopenAndUseDayMonth() {
         val folder = temporaryFolder.newFolder("ticks")
         val store = Store(folder)

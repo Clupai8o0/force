@@ -36,6 +36,7 @@ class SettingsScreen(
     private val calls = ValueRow(context, R.string.settings_calls, stepAside)
     private val remind = switch(R.string.settings_remind, { it.remind }) { on -> copy(remind = on) }
     private val pin = switch(R.string.settings_pin, { it.pin }) { on -> copy(pin = on) }
+    private val nudge = switch(R.string.settings_nudge, { it.nudge }) { on -> copy(nudge = on) }
     private val notify = context.quietButton(context.getText(R.string.settings_allow_notices), ::openNotices)
     private val message = messageLine()
     private val settings get() = app.store?.settings ?: Settings()
@@ -54,7 +55,8 @@ class SettingsScreen(
         put(remind)
         put(pin)
         put(notify)
-        put(dayStart, top = 20)
+        put(nudge, top = 20)
+        put(dayStart)
         put(covers, top = 20)
         put(calls)
         add(ScrollView(context).apply { addView(rows, MATCH_PARENT, WRAP_CONTENT) }, weight = 1f)
@@ -77,6 +79,7 @@ class SettingsScreen(
         }
         remind.isChecked = settings.remind
         pin.isChecked = settings.pin
+        nudge.isChecked = settings.nudge
         val isBlocked = !context.getSystemService(NotificationManager::class.java).areNotificationsEnabled()
         notify.visibility = if (isBlocked && (settings.remind || settings.pin)) VISIBLE else GONE
         dayStart.say(ListText.clock(settings.dayStart))

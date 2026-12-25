@@ -19,6 +19,10 @@ struct VectorTests
         let settings: [SettingsCase]
         let reminders: [ReminderCase]
         let leftOpen: [LeftOpenCase]
+        let habitLines: [HabitLineCase]
+        let counts: [CountsCase]
+        let marks: [MarksCase]
+        let listed: [ListedCase]
     }
 
     private struct MomentCase: Decodable
@@ -38,11 +42,11 @@ struct VectorTests
 
     private struct HabitCase: Decodable
     {
-        let id: String?, name: String, days: String, minute: Int?, created: String, ended: String?
+        let id: String?, name: String, days: String, minute: Int?, created: String, ended: String?, since: String?
 
         func habit(_ spare: String = "") -> Habit
         {
-            Habit(id: id ?? spare, name: name, days: days, minute: minute, created: created, ended: ended)
+            Habit(id: id ?? spare, name: name, days: days, minute: minute, created: created, ended: ended, since: since)
         }
     }
 
@@ -68,7 +72,7 @@ struct VectorTests
 
     private struct SettingsValue: Decodable
     {
-        let first: Bool, every: Bool, times: [Int], dayStart: Int, remind: Bool?, pin: Bool?
+        let first: Bool, every: Bool, times: [Int], dayStart: Int, remind: Bool?, pin: Bool?, nudge: Bool?
 
         var settings: Settings {
             var settings = Settings()
@@ -78,6 +82,7 @@ struct VectorTests
             settings.dayStart = dayStart
             settings.remind = remind ?? true
             settings.pin = pin ?? true
+            settings.nudge = nudge ?? true
             return settings
         }
     }
@@ -129,7 +134,20 @@ struct VectorTests
             let id: String, day: String
         }
 
-        let name: String, habits: [HabitCase], done: Set<Done>, dayStart: Int, today: String, left: [String]
+        let name: String, habits: [HabitCase], done: Set<Done>, dayStart: Int, today: String, left: [String], nudge: Bool?
+    }
+
+    private struct HabitLineCase: Decodable { let name: String, line: String, habit: HabitCase?, written: String? }
+    private struct CountsCase: Decodable { let name: String, habit: HabitCase, today: String, day: String, ticked: Bool, counts: Bool }
+    private struct MarksCase: Decodable
+    {
+        let name: String, habit: HabitCase, done: [String], today: String, until: String?, count: Int, marks: String
+    }
+
+    private struct ListedCase: Decodable
+    {
+        let name: String, habits: [HabitCase], done: [String], keep: [String]?, dayStart: Int, day: String, today: String
+        let ids: [String]
     }
 
     private static let data = try! Data(contentsOf: URL(filePath: #filePath)
@@ -141,7 +159,7 @@ struct VectorTests
         let groups = try #require(JSONSerialization.jsonObject(with: Self.data) as? [String: Any]).keys
         #expect(Set(groups) == [
             "moments", "weekdays", "lines", "edits", "applies", "order", "ticks", "takeover", "next", "settings",
-            "reminders", "leftOpen",
+            "reminders", "leftOpen", "habitLines", "counts", "marks", "listed",
         ])
     }
 
@@ -257,6 +275,7 @@ struct VectorTests
         for item in all.leftOpen {
             let found = Habit.leftOpen(
                 item.habits.map { $0.habit() }, today: item.today, dayStart: item.dayStart,
+                nudge: item.nudge ?? true,
                 isDone: { id, day in item.done.contains(.init(id: id, day: day)) }
             ).map(\.id)
             #expect(found == item.left, "\(item.name)")
@@ -270,6 +289,46 @@ struct VectorTests
             #expect(Settings(reading: settings.text) == settings, "\(item.name)")
             settings.unknown = []
             #expect(settings == item.settings.settings, "\(item.name)")
+        }
+    }
+
+    @Test func habitLines()
+    {
+        for item in all.habitLines {
+            let habit = Habit(line: Substring(item.line))
+            #expect(habit == item.habit?.habit(), "\(item.name)")
+            if let written = item.written {
+                #expect(habit?.line == written + "\n", "\(item.name)")
+            }
+        }
+    }
+
+    @Test func counts()
+    {
+        for item in all.counts {
+            #expect(item.habit.habit().counts(on: item.day, today: item.today, ticked: item.ticked) == item.counts, "\(item.name)")
+        }
+    }
+
+    @Test func marks()
+    {
+        for item in all.marks {
+            let marks = item.habit.habit().marks(today: item.today, count: item.count, until: item.until) {
+                item.done.contains($0)
+            }
+            #expect(marks == item.marks, "\(item.name)")
+        }
+    }
+
+    @Test func listed()
+    {
+        #expect(!all.listed.isEmpty)
+        for item in all.listed {
+            let found = Habit.listed(
+                item.habits.map { $0.habit() }, on: item.day, today: item.today, dayStart: item.dayStart,
+                keep: Set(item.keep ?? []), isDone: { item.done.contains($0) }
+            ).map(\.id)
+            #expect(found == item.ids, "\(item.name)")
         }
     }
 }

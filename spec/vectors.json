@@ -850,7 +850,8 @@
      "days": "1111100",
      "minute": 1080,
      "created": "2026-12-01",
-     "ended": null
+     "ended": null,
+     "since": "2026-12-25"
     },
     {
      "id": "a",
@@ -974,6 +975,179 @@
      "minute": 420,
      "created": "2026-12-25",
      "ended": null
+    }
+   ]
+  },
+  {
+   "name": "days changed: the day is kept",
+   "today": "2026-12-25",
+   "before": [
+    {
+     "id": "a",
+     "name": "Gym",
+     "days": "0000100",
+     "minute": null,
+     "created": "2026-12-01",
+     "ended": null
+    }
+   ],
+   "text": "Gym",
+   "after": [
+    {
+     "id": "a",
+     "name": "Gym",
+     "days": "1111111",
+     "minute": null,
+     "created": "2026-12-01",
+     "ended": null,
+     "since": "2026-12-25"
+    }
+   ]
+  },
+  {
+   "name": "only the time changed: the day its days changed stays",
+   "today": "2026-12-25",
+   "before": [
+    {
+     "id": "a",
+     "name": "Gym",
+     "days": "1111111",
+     "minute": 420,
+     "created": "2026-12-01",
+     "ended": null,
+     "since": "2026-12-10"
+    }
+   ],
+   "text": "Gym @ 08:00",
+   "after": [
+    {
+     "id": "a",
+     "name": "Gym",
+     "days": "1111111",
+     "minute": 480,
+     "created": "2026-12-01",
+     "ended": null,
+     "since": "2026-12-10"
+    }
+   ]
+  },
+  {
+   "name": "only the name changed: still no day",
+   "today": "2026-12-25",
+   "before": [
+    {
+     "id": "a",
+     "name": "Gym",
+     "days": "1111100",
+     "minute": null,
+     "created": "2026-12-01",
+     "ended": null
+    }
+   ],
+   "text": "Gym, legs @ mon-fri",
+   "after": [
+    {
+     "id": "a",
+     "name": "Gym, legs",
+     "days": "1111100",
+     "minute": null,
+     "created": "2026-12-01",
+     "ended": null
+    }
+   ]
+  },
+  {
+   "name": "made today, days changed today: no day to keep",
+   "today": "2026-12-25",
+   "before": [
+    {
+     "id": "a",
+     "name": "Gym",
+     "days": "1111111",
+     "minute": null,
+     "created": "2026-12-25",
+     "ended": null
+    }
+   ],
+   "text": "Gym @ fri",
+   "after": [
+    {
+     "id": "a",
+     "name": "Gym",
+     "days": "0000100",
+     "minute": null,
+     "created": "2026-12-25",
+     "ended": null
+    }
+   ]
+  },
+  {
+   "name": "days changed a second time: the day moves to today",
+   "today": "2026-12-25",
+   "before": [
+    {
+     "id": "a",
+     "name": "Gym",
+     "days": "0000100",
+     "minute": null,
+     "created": "2026-12-01",
+     "ended": null,
+     "since": "2026-12-10"
+    }
+   ],
+   "text": "Gym @ mon,fri",
+   "after": [
+    {
+     "id": "a",
+     "name": "Gym",
+     "days": "1000100",
+     "minute": null,
+     "created": "2026-12-01",
+     "ended": null,
+     "since": "2026-12-25"
+    }
+   ]
+  },
+  {
+   "name": "taken off the list: it keeps the day its days changed",
+   "today": "2026-12-25",
+   "before": [
+    {
+     "id": "a",
+     "name": "Gym",
+     "days": "1111111",
+     "minute": null,
+     "created": "2026-12-01",
+     "ended": null,
+     "since": "2026-12-10"
+    },
+    {
+     "id": "b",
+     "name": "Floss",
+     "days": "1111111",
+     "minute": null,
+     "created": "2026-12-01",
+     "ended": null
+    }
+   ],
+   "text": "Floss",
+   "after": [
+    {
+     "id": "b",
+     "name": "Floss",
+     "days": "1111111",
+     "minute": null,
+     "created": "2026-12-01",
+     "ended": null
+    },
+    {
+     "id": "a",
+     "name": "Gym",
+     "days": "1111111",
+     "minute": null,
+     "created": "2026-12-01",
+     "ended": "2026-12-25",
+     "since": "2026-12-10"
     }
    ]
   }
@@ -1883,6 +2057,32 @@
     "dayStart": 240,
     "remind": true,
     "pin": true
+   }
+  },
+  {
+   "name": "the left-open line switched off",
+   "text": "nudge\t0",
+   "settings": {
+    "first": true,
+    "every": false,
+    "times": [
+     1260
+    ],
+    "dayStart": 240,
+    "nudge": false
+   }
+  },
+  {
+   "name": "a bad value for it is the default",
+   "text": "nudge\tno",
+   "settings": {
+    "first": true,
+    "every": false,
+    "times": [
+     1260
+    ],
+    "dayStart": 240,
+    "nudge": true
    }
   }
  ],
@@ -2835,6 +3035,1157 @@
    "dayStart": 240,
    "today": "2027-01-01",
    "left": [
+    "a"
+   ]
+  },
+  {
+   "name": "days changed today: yesterday is not asked about",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Gym",
+     "days": "1111111",
+     "minute": null,
+     "created": "2026-12-01",
+     "ended": null,
+     "since": "2026-12-25"
+    }
+   ],
+   "done": [],
+   "dayStart": 240,
+   "today": "2026-12-25",
+   "left": []
+  },
+  {
+   "name": "days changed on Tuesday: yesterday is",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Gym",
+     "days": "1111111",
+     "minute": null,
+     "created": "2026-12-01",
+     "ended": null,
+     "since": "2026-12-22"
+    }
+   ],
+   "done": [],
+   "dayStart": 240,
+   "today": "2026-12-25",
+   "left": [
+    "a"
+   ]
+  },
+  {
+   "name": "Fridays since Tuesday: last Friday was before the change",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Gym",
+     "days": "0000100",
+     "minute": null,
+     "created": "2026-12-01",
+     "ended": null,
+     "since": "2026-12-22"
+    }
+   ],
+   "done": [],
+   "dayStart": 240,
+   "today": "2026-12-25",
+   "left": []
+  },
+  {
+   "name": "the clock went back past the change: nothing before it is asked",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Gym",
+     "days": "1111111",
+     "minute": null,
+     "created": "2026-12-01",
+     "ended": null,
+     "since": "2026-12-27"
+    }
+   ],
+   "done": [],
+   "dayStart": 240,
+   "today": "2026-12-25",
+   "left": []
+  },
+  {
+   "name": "the line is switched off",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Gym",
+     "days": "1111111",
+     "minute": null,
+     "created": "2026-12-01",
+     "ended": null
+    }
+   ],
+   "done": [],
+   "dayStart": 240,
+   "today": "2026-12-25",
+   "left": [],
+   "nudge": false
+  }
+ ],
+ "habitLines": [
+  {
+   "name": "a line as Force writes it",
+   "line": "a1b2c3d4\t1111100\t420\t2026-12-01\t-\t-\tGym",
+   "habit": {
+    "id": "a1b2c3d4",
+    "name": "Gym",
+    "days": "1111100",
+    "minute": 420,
+    "created": "2026-12-01",
+    "ended": null
+   },
+   "written": "a1b2c3d4\t1111100\t420\t2026-12-01\t-\t-\tGym"
+  },
+  {
+   "name": "with the day its days changed",
+   "line": "a1b2c3d4\t1111100\t420\t2026-12-01\t-\t2026-12-20\tGym",
+   "habit": {
+    "id": "a1b2c3d4",
+    "name": "Gym",
+    "days": "1111100",
+    "minute": 420,
+    "created": "2026-12-01",
+    "ended": null,
+    "since": "2026-12-20"
+   },
+   "written": "a1b2c3d4\t1111100\t420\t2026-12-01\t-\t2026-12-20\tGym"
+  },
+  {
+   "name": "ended, with no time",
+   "line": "a1b2c3d4\t0000100\t-\t2026-11-02\t2026-12-24\t2026-12-10\tGym",
+   "habit": {
+    "id": "a1b2c3d4",
+    "name": "Gym",
+    "days": "0000100",
+    "minute": null,
+    "created": "2026-11-02",
+    "ended": "2026-12-24",
+    "since": "2026-12-10"
+   },
+   "written": "a1b2c3d4\t0000100\t-\t2026-11-02\t2026-12-24\t2026-12-10\tGym"
+  },
+  {
+   "name": "six fields: written before D35",
+   "line": "a1b2c3d4\t1111100\t420\t2026-12-01\t-\tFloss",
+   "habit": {
+    "id": "a1b2c3d4",
+    "name": "Floss",
+    "days": "1111100",
+    "minute": 420,
+    "created": "2026-12-01",
+    "ended": null
+   },
+   "written": "a1b2c3d4\t1111100\t420\t2026-12-01\t-\t-\tFloss"
+  },
+  {
+   "name": "six fields, and the name is a dash",
+   "line": "a1b2c3d4\t1111100\t420\t2026-12-01\t-\t-",
+   "habit": {
+    "id": "a1b2c3d4",
+    "name": "-",
+    "days": "1111100",
+    "minute": 420,
+    "created": "2026-12-01",
+    "ended": null
+   },
+   "written": "a1b2c3d4\t1111100\t420\t2026-12-01\t-\t-\t-"
+  },
+  {
+   "name": "that dash reads back",
+   "line": "a1b2c3d4\t1111100\t420\t2026-12-01\t-\t-\t-",
+   "habit": {
+    "id": "a1b2c3d4",
+    "name": "-",
+    "days": "1111100",
+    "minute": 420,
+    "created": "2026-12-01",
+    "ended": null
+   },
+   "written": "a1b2c3d4\t1111100\t420\t2026-12-01\t-\t-\t-"
+  },
+  {
+   "name": "six fields, and the name is a date",
+   "line": "a1b2c3d4\t1111100\t420\t2026-12-01\t-\t2026-12-25",
+   "habit": {
+    "id": "a1b2c3d4",
+    "name": "2026-12-25",
+    "days": "1111100",
+    "minute": 420,
+    "created": "2026-12-01",
+    "ended": null
+   },
+   "written": "a1b2c3d4\t1111100\t420\t2026-12-01\t-\t-\t2026-12-25"
+  },
+  {
+   "name": "that date reads back as the name",
+   "line": "a1b2c3d4\t1111100\t420\t2026-12-01\t-\t-\t2026-12-25",
+   "habit": {
+    "id": "a1b2c3d4",
+    "name": "2026-12-25",
+    "days": "1111100",
+    "minute": 420,
+    "created": "2026-12-01",
+    "ended": null
+   },
+   "written": "a1b2c3d4\t1111100\t420\t2026-12-01\t-\t-\t2026-12-25"
+  },
+  {
+   "name": "the sixth field is no day, so the name starts there",
+   "line": "a1b2c3d4\t1111100\t420\t2026-12-01\t-\tGym\tlegs",
+   "habit": {
+    "id": "a1b2c3d4",
+    "name": "Gym\tlegs",
+    "days": "1111100",
+    "minute": 420,
+    "created": "2026-12-01",
+    "ended": null
+   },
+   "written": "a1b2c3d4\t1111100\t420\t2026-12-01\t-\t-\tGym legs"
+  },
+  {
+   "name": "30 February is no day",
+   "line": "a1b2c3d4\t1111100\t420\t2026-12-01\t-\t2026-02-30\tGym",
+   "habit": {
+    "id": "a1b2c3d4",
+    "name": "2026-02-30\tGym",
+    "days": "1111100",
+    "minute": 420,
+    "created": "2026-12-01",
+    "ended": null
+   },
+   "written": "a1b2c3d4\t1111100\t420\t2026-12-01\t-\t-\t2026-02-30 Gym"
+  },
+  {
+   "name": "a tab after the seventh field stays in the name",
+   "line": "a1b2c3d4\t1111100\t420\t2026-12-01\t-\t2026-12-20\tGym\tlegs",
+   "habit": {
+    "id": "a1b2c3d4",
+    "name": "Gym\tlegs",
+    "days": "1111100",
+    "minute": 420,
+    "created": "2026-12-01",
+    "ended": null,
+    "since": "2026-12-20"
+   },
+   "written": "a1b2c3d4\t1111100\t420\t2026-12-01\t-\t2026-12-20\tGym legs"
+  },
+  {
+   "name": "five fields",
+   "line": "a1b2c3d4\t1111100\t420\t2026-12-01\t-",
+   "habit": null
+  },
+  {
+   "name": "six days",
+   "line": "a1b2c3d4\t111110\t420\t2026-12-01\t-\t-\tGym",
+   "habit": null
+  },
+  {
+   "name": "a minute past the end of the day",
+   "line": "a1b2c3d4\t1111100\t1440\t2026-12-01\t-\t-\tGym",
+   "habit": null
+  },
+  {
+   "name": "made on no real date",
+   "line": "a1b2c3d4\t1111100\t420\t2026-12-32\t-\t-\tGym",
+   "habit": null
+  },
+  {
+   "name": "ended on no real date",
+   "line": "a1b2c3d4\t1111100\t420\t2026-12-01\tsoon\t-\tGym",
+   "habit": null
+  },
+  {
+   "name": "no id",
+   "line": "\t1111100\t420\t2026-12-01\t-\t-\tGym",
+   "habit": null
+  },
+  {
+   "name": "seven fields and no name",
+   "line": "a1b2c3d4\t1111100\t420\t2026-12-01\t-\t-\t",
+   "habit": null
+  }
+ ],
+ "counts": [
+  {
+   "name": "days never changed: by its days",
+   "habit": {
+    "id": "a",
+    "name": "Gym",
+    "days": "0000100",
+    "minute": null,
+    "created": "2026-12-01",
+    "ended": null
+   },
+   "today": "2026-12-25",
+   "day": "2026-12-18",
+   "ticked": false,
+   "counts": true
+  },
+  {
+   "name": "days changed today, yesterday not ticked: not counted",
+   "habit": {
+    "id": "a",
+    "name": "Gym",
+    "days": "1111111",
+    "minute": null,
+    "created": "2026-12-01",
+    "ended": null,
+    "since": "2026-12-25"
+   },
+   "today": "2026-12-25",
+   "day": "2026-12-24",
+   "ticked": false,
+   "counts": false
+  },
+  {
+   "name": "days changed today, an earlier day ticked: counted",
+   "habit": {
+    "id": "a",
+    "name": "Gym",
+    "days": "1111111",
+    "minute": null,
+    "created": "2026-12-01",
+    "ended": null,
+    "since": "2026-12-25"
+   },
+   "today": "2026-12-25",
+   "day": "2026-12-23",
+   "ticked": true,
+   "counts": true
+  },
+  {
+   "name": "ticked before the change, on a day the new days leave out",
+   "habit": {
+    "id": "a",
+    "name": "Gym",
+    "days": "0000100",
+    "minute": null,
+    "created": "2026-12-01",
+    "ended": null,
+    "since": "2026-12-20"
+   },
+   "today": "2026-12-25",
+   "day": "2026-12-16",
+   "ticked": true,
+   "counts": true
+  },
+  {
+   "name": "not ticked before the change, on a day the new days keep",
+   "habit": {
+    "id": "a",
+    "name": "Gym",
+    "days": "0000100",
+    "minute": null,
+    "created": "2026-12-01",
+    "ended": null,
+    "since": "2026-12-20"
+   },
+   "today": "2026-12-25",
+   "day": "2026-12-18",
+   "ticked": false,
+   "counts": false
+  },
+  {
+   "name": "the day of the change goes by the new days",
+   "habit": {
+    "id": "a",
+    "name": "Gym",
+    "days": "0000100",
+    "minute": null,
+    "created": "2026-12-01",
+    "ended": null,
+    "since": "2026-12-20"
+   },
+   "today": "2026-12-25",
+   "day": "2026-12-20",
+   "ticked": false,
+   "counts": false
+  },
+  {
+   "name": "a tick there, on a day the new days leave out, is not counted",
+   "habit": {
+    "id": "a",
+    "name": "Gym",
+    "days": "0000100",
+    "minute": null,
+    "created": "2026-12-01",
+    "ended": null,
+    "since": "2026-12-20"
+   },
+   "today": "2026-12-25",
+   "day": "2026-12-20",
+   "ticked": true,
+   "counts": false
+  },
+  {
+   "name": "after the change: by its days",
+   "habit": {
+    "id": "a",
+    "name": "Gym",
+    "days": "1111111",
+    "minute": null,
+    "created": "2026-12-01",
+    "ended": null,
+    "since": "2026-12-20"
+   },
+   "today": "2026-12-25",
+   "day": "2026-12-22",
+   "ticked": false,
+   "counts": true
+  },
+  {
+   "name": "today goes by its days, even before the change",
+   "habit": {
+    "id": "a",
+    "name": "Gym",
+    "days": "1111111",
+    "minute": null,
+    "created": "2026-12-01",
+    "ended": null,
+    "since": "2026-12-27"
+   },
+   "today": "2026-12-25",
+   "day": "2026-12-25",
+   "ticked": false,
+   "counts": true
+  },
+  {
+   "name": "so does tomorrow",
+   "habit": {
+    "id": "a",
+    "name": "Gym",
+    "days": "1111111",
+    "minute": null,
+    "created": "2026-12-01",
+    "ended": null,
+    "since": "2026-12-27"
+   },
+   "today": "2026-12-25",
+   "day": "2026-12-26",
+   "ticked": false,
+   "counts": true
+  },
+  {
+   "name": "yesterday does not",
+   "habit": {
+    "id": "a",
+    "name": "Gym",
+    "days": "1111111",
+    "minute": null,
+    "created": "2026-12-01",
+    "ended": null,
+    "since": "2026-12-27"
+   },
+   "today": "2026-12-25",
+   "day": "2026-12-24",
+   "ticked": false,
+   "counts": false
+  },
+  {
+   "name": "before it was made, a tick does not count",
+   "habit": {
+    "id": "a",
+    "name": "Gym",
+    "days": "1111111",
+    "minute": null,
+    "created": "2026-12-10",
+    "ended": null,
+    "since": "2026-12-20"
+   },
+   "today": "2026-12-25",
+   "day": "2026-12-05",
+   "ticked": true,
+   "counts": false
+  },
+  {
+   "name": "after it ended, a tick does not count",
+   "habit": {
+    "id": "a",
+    "name": "Gym",
+    "days": "1111111",
+    "minute": null,
+    "created": "2026-12-01",
+    "ended": "2026-12-15",
+    "since": "2026-12-20"
+   },
+   "today": "2026-12-25",
+   "day": "2026-12-16",
+   "ticked": true,
+   "counts": false
+  }
+ ],
+ "marks": [
+  {
+   "name": "every day",
+   "habit": {
+    "id": "a",
+    "name": "Gym",
+    "days": "1111111",
+    "minute": null,
+    "created": "2026-12-01",
+    "ended": null
+   },
+   "done": [
+    "2026-12-19",
+    "2026-12-21",
+    "2026-12-25"
+   ],
+   "today": "2026-12-25",
+   "count": 7,
+   "marks": "xoxooox"
+  },
+  {
+   "name": "weekdays only",
+   "habit": {
+    "id": "a",
+    "name": "Gym",
+    "days": "1111100",
+    "minute": null,
+    "created": "2026-12-01",
+    "ended": null
+   },
+   "done": [
+    "2026-12-21",
+    "2026-12-22"
+   ],
+   "today": "2026-12-25",
+   "count": 7,
+   "marks": "--xxooo"
+  },
+  {
+   "name": "made three days ago",
+   "habit": {
+    "id": "a",
+    "name": "Gym",
+    "days": "1111111",
+    "minute": null,
+    "created": "2026-12-23",
+    "ended": null
+   },
+   "done": [],
+   "today": "2026-12-25",
+   "count": 7,
+   "marks": "----ooo"
+  },
+  {
+   "name": "days changed today: before that, only what was ticked",
+   "habit": {
+    "id": "a",
+    "name": "Gym",
+    "days": "1111111",
+    "minute": null,
+    "created": "2026-12-01",
+    "ended": null,
+    "since": "2026-12-25"
+   },
+   "done": [
+    "2026-12-22"
+   ],
+   "today": "2026-12-25",
+   "count": 7,
+   "marks": "---x--o"
+  },
+  {
+   "name": "days changed on Tuesday",
+   "habit": {
+    "id": "a",
+    "name": "Gym",
+    "days": "0010100",
+    "minute": null,
+    "created": "2026-12-01",
+    "ended": null,
+    "since": "2026-12-22"
+   },
+   "done": [
+    "2026-12-19",
+    "2026-12-23"
+   ],
+   "today": "2026-12-25",
+   "count": 7,
+   "marks": "x---x-o"
+  },
+  {
+   "name": "a tick on a day off the list is not shown",
+   "habit": {
+    "id": "a",
+    "name": "Gym",
+    "days": "1111100",
+    "minute": null,
+    "created": "2026-12-01",
+    "ended": null
+   },
+   "done": [
+    "2026-12-19"
+   ],
+   "today": "2026-12-25",
+   "count": 7,
+   "marks": "--ooooo"
+  },
+  {
+   "name": "ended yesterday",
+   "habit": {
+    "id": "a",
+    "name": "Gym",
+    "days": "1111111",
+    "minute": null,
+    "created": "2026-12-01",
+    "ended": "2026-12-24"
+   },
+   "done": [
+    "2026-12-20"
+   ],
+   "today": "2026-12-25",
+   "count": 7,
+   "marks": "oxooo--"
+  },
+  {
+   "name": "four weeks of Fridays",
+   "habit": {
+    "id": "a",
+    "name": "Gym",
+    "days": "0000100",
+    "minute": null,
+    "created": "2026-12-01",
+    "ended": null
+   },
+   "done": [
+    "2026-12-04",
+    "2026-12-18"
+   ],
+   "today": "2026-12-25",
+   "count": 28,
+   "marks": "------x------o------x------o"
+  },
+  {
+   "name": "one day",
+   "habit": {
+    "id": "a",
+    "name": "Gym",
+    "days": "1111111",
+    "minute": null,
+    "created": "2026-12-01",
+    "ended": null
+   },
+   "done": [],
+   "today": "2026-12-25",
+   "count": 1,
+   "marks": "o"
+  },
+  {
+   "name": "looking at Tuesday, days changed on Wednesday: only what was ticked",
+   "habit": {
+    "id": "a",
+    "name": "Gym",
+    "days": "1111111",
+    "minute": null,
+    "created": "2026-12-01",
+    "ended": null,
+    "since": "2026-12-23"
+   },
+   "done": [
+    "2026-12-19",
+    "2026-12-22"
+   ],
+   "today": "2026-12-25",
+   "until": "2026-12-22",
+   "count": 7,
+   "marks": "---x--x"
+  },
+  {
+   "name": "looking at Tuesday, days changed on Wednesday, nothing ticked",
+   "habit": {
+    "id": "a",
+    "name": "Gym",
+    "days": "1111111",
+    "minute": null,
+    "created": "2026-12-01",
+    "ended": null,
+    "since": "2026-12-23"
+   },
+   "done": [],
+   "today": "2026-12-25",
+   "until": "2026-12-22",
+   "count": 7,
+   "marks": "-------"
+  },
+  {
+   "name": "looking at Thursday, days changed on Wednesday",
+   "habit": {
+    "id": "a",
+    "name": "Gym",
+    "days": "1111111",
+    "minute": null,
+    "created": "2026-12-01",
+    "ended": null,
+    "since": "2026-12-23"
+   },
+   "done": [
+    "2026-12-23"
+   ],
+   "today": "2026-12-25",
+   "until": "2026-12-24",
+   "count": 7,
+   "marks": "-----xo"
+  },
+  {
+   "name": "looking at Tuesday, days never changed",
+   "habit": {
+    "id": "a",
+    "name": "Gym",
+    "days": "1111100",
+    "minute": null,
+    "created": "2026-12-01",
+    "ended": null
+   },
+   "done": [
+    "2026-12-21"
+   ],
+   "today": "2026-12-25",
+   "until": "2026-12-22",
+   "count": 7,
+   "marks": "ooo--xo"
+  }
+ ],
+ "listed": [
+  {
+   "name": "today: what applies",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Gym",
+     "days": "1111111",
+     "minute": null,
+     "created": "2026-12-01",
+     "ended": null
+    },
+    {
+     "id": "b",
+     "name": "Floss",
+     "days": "0000010",
+     "minute": null,
+     "created": "2026-12-01",
+     "ended": null
+    }
+   ],
+   "done": [],
+   "dayStart": 240,
+   "day": "2026-12-25",
+   "today": "2026-12-25",
+   "ids": [
+    "a"
+   ]
+  },
+  {
+   "name": "an earlier day, days never changed: what applied",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Gym",
+     "days": "1111111",
+     "minute": null,
+     "created": "2026-12-01",
+     "ended": null
+    },
+    {
+     "id": "b",
+     "name": "Floss",
+     "days": "0000010",
+     "minute": null,
+     "created": "2026-12-01",
+     "ended": null
+    }
+   ],
+   "done": [],
+   "dayStart": 240,
+   "day": "2026-12-19",
+   "today": "2026-12-25",
+   "ids": [
+    "a",
+    "b"
+   ]
+  },
+  {
+   "name": "before the days were changed: only what was ticked",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Gym",
+     "days": "1111111",
+     "minute": null,
+     "created": "2026-12-01",
+     "ended": null,
+     "since": "2026-12-24"
+    },
+    {
+     "id": "b",
+     "name": "Floss",
+     "days": "1111111",
+     "minute": null,
+     "created": "2026-12-01",
+     "ended": null,
+     "since": "2026-12-24"
+    }
+   ],
+   "done": [
+    "b"
+   ],
+   "dayStart": 240,
+   "day": "2026-12-22",
+   "today": "2026-12-25",
+   "ids": [
+    "b"
+   ]
+  },
+  {
+   "name": "before the days were changed, ticked on a day the new days leave out",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Gym",
+     "days": "0000100",
+     "minute": null,
+     "created": "2026-12-01",
+     "ended": null,
+     "since": "2026-12-24"
+    }
+   ],
+   "done": [
+    "a"
+   ],
+   "dayStart": 240,
+   "day": "2026-12-22",
+   "today": "2026-12-25",
+   "ids": [
+    "a"
+   ]
+  },
+  {
+   "name": "before the days were changed, nothing ticked: an empty list",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Gym",
+     "days": "1111111",
+     "minute": null,
+     "created": "2026-12-01",
+     "ended": null,
+     "since": "2026-12-24"
+    }
+   ],
+   "done": [],
+   "dayStart": 240,
+   "day": "2026-12-22",
+   "today": "2026-12-25",
+   "ids": []
+  },
+  {
+   "name": "the day the days were changed: by the new days",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Gym",
+     "days": "1111111",
+     "minute": null,
+     "created": "2026-12-01",
+     "ended": null,
+     "since": "2026-12-24"
+    }
+   ],
+   "done": [],
+   "dayStart": 240,
+   "day": "2026-12-24",
+   "today": "2026-12-25",
+   "ids": [
+    "a"
+   ]
+  },
+  {
+   "name": "before it was made: not there, ticked or not",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Gym",
+     "days": "1111111",
+     "minute": null,
+     "created": "2026-12-20",
+     "ended": null,
+     "since": "2026-12-24"
+    }
+   ],
+   "done": [
+    "a"
+   ],
+   "dayStart": 240,
+   "day": "2026-12-19",
+   "today": "2026-12-25",
+   "ids": []
+  },
+  {
+   "name": "timed first, on an earlier day too",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Gym",
+     "days": "1111111",
+     "minute": null,
+     "created": "2026-12-01",
+     "ended": null
+    },
+    {
+     "id": "b",
+     "name": "Floss",
+     "days": "1111111",
+     "minute": 420,
+     "created": "2026-12-01",
+     "ended": null
+    }
+   ],
+   "done": [],
+   "dayStart": 240,
+   "day": "2026-12-22",
+   "today": "2026-12-25",
+   "ids": [
+    "b",
+    "a"
+   ]
+  },
+  {
+   "name": "a clock set back past the change: today goes by its days",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Gym",
+     "days": "1111111",
+     "minute": null,
+     "created": "2026-12-01",
+     "ended": null,
+     "since": "2026-12-27"
+    }
+   ],
+   "done": [],
+   "dayStart": 240,
+   "day": "2026-12-25",
+   "today": "2026-12-25",
+   "ids": [
+    "a"
+   ]
+  },
+  {
+   "name": "before the change: a row the screen keeps stays, ticked or not",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Gym",
+     "days": "1111111",
+     "minute": null,
+     "created": "2026-12-01",
+     "ended": null,
+     "since": "2026-12-24"
+    },
+    {
+     "id": "b",
+     "name": "Floss",
+     "days": "1111111",
+     "minute": null,
+     "created": "2026-12-01",
+     "ended": null
+    }
+   ],
+   "done": [],
+   "keep": [
+    "a",
+    "b"
+   ],
+   "dayStart": 240,
+   "day": "2026-12-21",
+   "today": "2026-12-25",
+   "ids": [
+    "a",
+    "b"
+   ]
+  },
+  {
+   "name": "before the change: nothing kept, nothing ticked, not listed",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Gym",
+     "days": "1111111",
+     "minute": null,
+     "created": "2026-12-01",
+     "ended": null,
+     "since": "2026-12-24"
+    },
+    {
+     "id": "b",
+     "name": "Floss",
+     "days": "1111111",
+     "minute": null,
+     "created": "2026-12-01",
+     "ended": null
+    }
+   ],
+   "done": [],
+   "keep": [],
+   "dayStart": 240,
+   "day": "2026-12-21",
+   "today": "2026-12-25",
+   "ids": [
+    "b"
+   ]
+  },
+  {
+   "name": "a kept row that had ended by then stays off",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Gym",
+     "days": "1111111",
+     "minute": null,
+     "created": "2026-12-01",
+     "ended": "2026-12-20",
+     "since": "2026-12-24"
+    }
+   ],
+   "done": [],
+   "keep": [
+    "a"
+   ],
+   "dayStart": 240,
+   "day": "2026-12-21",
+   "today": "2026-12-25",
+   "ids": []
+  },
+  {
+   "name": "a kept row made after that day stays off",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Gym",
+     "days": "1111111",
+     "minute": null,
+     "created": "2026-12-22",
+     "ended": null,
+     "since": "2026-12-24"
+    }
+   ],
+   "done": [],
+   "keep": [
+    "a"
+   ],
+   "dayStart": 240,
+   "day": "2026-12-21",
+   "today": "2026-12-25",
+   "ids": []
+  },
+  {
+   "name": "from the change on the days decide, kept or not",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Gym",
+     "days": "0000100",
+     "minute": null,
+     "created": "2026-12-01",
+     "ended": null,
+     "since": "2026-12-23"
+    }
+   ],
+   "done": [],
+   "keep": [
+    "a"
+   ],
+   "dayStart": 240,
+   "day": "2026-12-24",
+   "today": "2026-12-25",
+   "ids": []
+  },
+  {
+   "name": "today the days decide, kept or not",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Gym",
+     "days": "0000010",
+     "minute": null,
+     "created": "2026-12-01",
+     "ended": null,
+     "since": "2026-12-27"
+    }
+   ],
+   "done": [],
+   "keep": [
+    "a"
+   ],
+   "dayStart": 240,
+   "day": "2026-12-25",
+   "today": "2026-12-25",
+   "ids": []
+  },
+  {
+   "name": "a habit that never changed goes by its days, kept or not",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Gym",
+     "days": "0000100",
+     "minute": null,
+     "created": "2026-12-01",
+     "ended": null
+    }
+   ],
+   "done": [],
+   "keep": [
+    "a"
+   ],
+   "dayStart": 240,
+   "day": "2026-12-21",
+   "today": "2026-12-25",
+   "ids": []
+  },
+  {
+   "name": "kept rows keep the order: timed first",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Gym",
+     "days": "1111111",
+     "minute": null,
+     "created": "2026-12-01",
+     "ended": null,
+     "since": "2026-12-24"
+    },
+    {
+     "id": "b",
+     "name": "Floss",
+     "days": "1111111",
+     "minute": 420,
+     "created": "2026-12-01",
+     "ended": null,
+     "since": "2026-12-24"
+    }
+   ],
+   "done": [
+    "a"
+   ],
+   "keep": [
+    "a",
+    "b"
+   ],
+   "dayStart": 240,
+   "day": "2026-12-21",
+   "today": "2026-12-25",
+   "ids": [
+    "b",
     "a"
    ]
   }

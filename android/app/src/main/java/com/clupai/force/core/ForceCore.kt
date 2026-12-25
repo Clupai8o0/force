@@ -42,12 +42,25 @@ data class Habit(
     val minute: Int?,
     val created: String,
     val ended: String?,
+    val since: String? = null,
 ) {
     fun applies(day: String): Boolean {
         val weekday = Day.weekday(day) ?: return false
         return created <= day && (ended == null || day < ended) &&
             days.length == 7 && days[weekday] == '1'
     }
+
+    fun counts(day: String, today: String, ticked: Boolean): Boolean =
+        if (since == null || day >= since || day >= today) applies(day)
+        else created <= day && (ended == null || day < ended) && ticked
+
+    /** [count] days ending on [until], the day shown, as they look from [today]. */
+    fun marks(today: String, count: Int, until: String = today, isDone: (String) -> Boolean): String =
+        if (count <= 0) "" else (count - 1 downTo 0).joinToString("") { offset ->
+            val day = Day.adding(-offset, until)
+            val ticked = isDone(day)
+            if (!counts(day, today, ticked)) "-" else if (ticked) "x" else "o"
+        }
 
     companion object {
         fun ordered(habits: List<Habit>, dayStart: Int): List<Habit> = habits.withIndex()
@@ -56,25 +69,60 @@ data class Habit(
                 .thenBy { it.index })
             .map { it.value }
 
+        /**
+         * The list of [day] as it looks from [today]: an earlier day holds what counted on it (D35).
+         * [keep] is the rows a screen already shows for that day. They stay as if ticked, so a tick taken
+         * off by mistake can be put back.
+         */
+        fun listed(
+            habits: List<Habit>,
+            day: String,
+            today: String,
+            dayStart: Int,
+            keep: Set<String> = emptySet(),
+            isDone: (String) -> Boolean,
+        ): List<Habit> = ordered(habits.filter { it.counts(day, today, it.id in keep || isDone(it.id)) }, dayStart)
+
         fun leftOpen(
             habits: List<Habit>,
             today: String,
             dayStart: Int,
+            nudge: Boolean = true,
             isDone: (String, String) -> Boolean,
-        ): List<Habit> = ordered(habits.filter { habit ->
+        ): List<Habit> = if (!nudge) emptyList() else ordered(habits.filter { habit ->
             if (!habit.applies(today) || isDone(habit.id, today)) {
                 return@filter false
             }
             for (offset in 1..7) {
                 val day = Day.adding(-offset, today)
-                if (habit.applies(day)) {
-                    return@filter !isDone(habit.id, day)
+                val ticked = isDone(habit.id, day)
+                if (habit.counts(day, today, ticked)) {
+                    return@filter !ticked
                 }
             }
             false
         }, dayStart)
     }
 }
+
+internal fun parseHabitLine(line: String): Habit? {
+    val fields = line.split('\t')
+    if (fields.size < 6 || fields[0].isEmpty() || fields[1].length != 7 ||
+        fields[1].any { it != '0' && it != '1' }) return null
+    val minute = fields[2].toIntOrNull()
+    val ended = fields[4].takeIf { it != "-" }
+    if ((fields[2] != "-" && minute !in 0..1439) || Day.weekday(fields[3]) == null ||
+        (ended != null && Day.weekday(ended) == null)) return null
+    val hasSince = fields.size >= 7 && (fields[5] == "-" || Day.weekday(fields[5]) != null)
+    val since = fields.getOrNull(5)?.takeIf { hasSince && it != "-" }
+    val name = fields.drop(if (hasSince) 6 else 5).joinToString("\t")
+    if (name.isEmpty()) return null
+    return Habit(fields[0], name, fields[1], minute, fields[3], ended, since)
+}
+
+internal fun habitLine(habit: Habit): String =
+    "${habit.id}\t${habit.days}\t${habit.minute ?: "-"}\t${habit.created}\t${habit.ended ?: "-"}\t" +
+        "${habit.since ?: "-"}\t${ListText.collapse(habit.name)}\n"
 
 object ListText {
     data class Line(val name: String, val days: String, val minute: Int?)
@@ -210,7 +258,11 @@ object ListText {
         val ids = habits.mapTo(mutableSetOf()) { it.id }
         val active = uniqueLines.mapIndexed { index, line ->
             val prior = matches[index]
-            Habit(prior?.id ?: newId(ids), line.name, line.days, line.minute, prior?.created ?: today, null)
+            val since = when {
+                prior == null || prior.days == line.days || prior.created >= today -> prior?.since
+                else -> today
+            }
+            Habit(prior?.id ?: newId(ids), line.name, line.days, line.minute, prior?.created ?: today, null, since)
         }
         val ended = habits.mapNotNull { habit ->
             when {
@@ -290,7 +342,7 @@ object ListText {
     }
 
     /** Tabs, new lines and control characters become spaces, and runs of space become one. */
-    private fun collapse(value: String): String =
+    internal fun collapse(value: String): String =
         value.map { if (it.isWhitespace() || it.isISOControl()) ' ' else it }.joinToString("")
             .split(' ').filter { it.isNotEmpty() }.joinToString(" ")
 
@@ -325,6 +377,7 @@ data class Settings(
     val remind: Boolean = true,
     /** The list kept in sight, outside the app. */
     val pin: Boolean = true,
+    val nudge: Boolean = true,
 )
 
 object Takeover {
@@ -438,9 +491,7 @@ class Store(private val folder: File) {
 
     fun save(text: String, today: String) {
         val updated = ListText.apply(text, habits, today)
-        write(HABITS, updated.joinToString("") { habit ->
-            "${habit.id}\t${habit.days}\t${habit.minute ?: "-"}\t${habit.created}\t${habit.ended ?: "-"}\t${habit.name}\n"
-        })
+        write(HABITS, updated.joinToString("") { habitLine(it) })
         habits = updated
     }
 
@@ -453,18 +504,26 @@ class Store(private val folder: File) {
             "dayStart" to tidy.dayStart.toString(),
             "remind" to if (tidy.remind) "1" else "0",
             "pin" to if (tidy.pin) "1" else "0",
+            "nudge" to if (tidy.nudge) "1" else "0",
         ) + unknownSettings
         write(SETTINGS, values.entries.joinToString("") { "${it.key}\t${it.value}\n" })
         this.settings = tidy
     }
 
-    fun items(day: String): List<Item> {
+    /**
+     * The list of [day]. Give [today] when [day] may be an earlier one (D35), and [keep] the rows already
+     * on screen for it.
+     */
+    fun items(day: String, today: String = day, keep: Set<String> = emptySet()): List<Item> {
         val ticks = month(day)
-        return Habit.ordered(habits.filter { it.applies(day) }, settings.dayStart)
-            .map { Item(it, ticks["$day\t${it.id}"]?.done ?: false) }
+        val done = { id: String -> ticks["$day\t$id"]?.done ?: false }
+        return Habit.listed(habits, day, today, settings.dayStart, keep, done).map { Item(it, done(it.id)) }
     }
 
     fun isDone(id: String, day: String): Boolean = month(day)["$day\t$id"]?.done ?: false
+
+    fun marks(habit: Habit, today: String, count: Int, until: String = today): String =
+        habit.marks(today, count, until) { day -> isDone(habit.id, day) }
 
     fun tick(id: String, day: String, done: Boolean, epoch: Long) {
         val ticks = month(day)
@@ -498,7 +557,7 @@ class Store(private val folder: File) {
 
     fun reminders(now: Moment, limit: Int): List<Reminder> = Reminder.next(habits, settings, now, limit, ::isDone)
 
-    fun leftOpen(today: String): List<Habit> = Habit.leftOpen(habits, today, settings.dayStart, ::isDone)
+    fun leftOpen(today: String): List<Habit> = Habit.leftOpen(habits, today, settings.dayStart, settings.nudge, ::isDone)
 
     // Reading
 
@@ -519,22 +578,12 @@ class Store(private val folder: File) {
     }
 
     private fun readHabit(fields: List<String>): Habit? {
-        if (fields.size != 6 || fields[0].isEmpty() || fields[5].isEmpty() ||
-            fields[1].length != 7 || fields[1].any { it != '0' && it != '1' }) {
-            return null
-        }
-        val minute = fields[2].toIntOrNull()
-        val ended = fields[4].takeIf { it != "-" }
-        if ((fields[2] != "-" && minute !in 0..1439) || Day.weekday(fields[3]) == null ||
-            (ended != null && Day.weekday(ended) == null)) {
-            return null
-        }
-        return Habit(fields[0], fields[5], fields[1], minute, fields[3], ended)
+        return parseHabitLine(fields.joinToString("\t"))
     }
 
     private fun readSettings(): Settings {
         val values = records(SETTINGS).filter { it.size >= 2 }.associate { it[0] to it.drop(1).joinToString("\t") }
-        unknownSettings = values - setOf("first", "every", "times", "dayStart", "remind", "pin")
+        unknownSettings = values - setOf("first", "every", "times", "dayStart", "remind", "pin", "nudge")
         val usual = Settings()
         return Settings(
             first = flag(values["first"]) ?: usual.first,
@@ -543,6 +592,7 @@ class Store(private val folder: File) {
             dayStart = values["dayStart"]?.toIntOrNull()?.takeIf { it in 0..1439 } ?: usual.dayStart,
             remind = flag(values["remind"]) ?: usual.remind,
             pin = flag(values["pin"]) ?: usual.pin,
+            nudge = flag(values["nudge"]) ?: usual.nudge,
         )
     }
 

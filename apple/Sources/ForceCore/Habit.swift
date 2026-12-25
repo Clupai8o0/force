@@ -9,8 +9,10 @@ public struct Habit: Identifiable, Equatable, Sendable
     public let created: String
     /// The first day it no longer applies.
     public var ended: String?
+    /// The day its days were last changed.
+    public var since: String?
 
-    public init(id: String, name: String, days: String, minute: Int?, created: String, ended: String?)
+    public init(id: String, name: String, days: String, minute: Int?, created: String, ended: String?, since: String? = nil)
     {
         self.id = id
         self.name = name
@@ -18,6 +20,7 @@ public struct Habit: Identifiable, Equatable, Sendable
         self.minute = minute
         self.created = created
         self.ended = ended
+        self.since = since
     }
 
     public func applies(on day: String) -> Bool
@@ -26,6 +29,30 @@ public struct Habit: Identifiable, Equatable, Sendable
             return false
         }
         return Array(days.utf8)[weekday] == UInt8(ascii: "1")
+    }
+
+    public func counts(on day: String, today: String, ticked: Bool) -> Bool
+    {
+        if since.map({ day >= $0 }) ?? true || day >= today {
+            return applies(on: day)
+        }
+        return created <= day && (ended.map({ day < $0 }) ?? true) && ticked
+    }
+
+    /// `count` days ending on `until`, the day shown, as they look from `today`.
+    public func marks(
+        today: String,
+        count: Int,
+        until: String? = nil,
+        isDone: (_ day: String) throws -> Bool
+    ) rethrows -> String
+    {
+        guard count > 0 else { return "" }
+        return try (0 ..< count).map { offset in
+            let day = Day.adding(offset - count + 1, to: until ?? today)
+            let ticked = try isDone(day)
+            return counts(on: day, today: today, ticked: ticked) ? (ticked ? "x" : "o") : "-"
+        }.joined()
     }
 
     /// Habits with a time first, by when they fall in the day, then the rest. File order breaks ties.
@@ -37,13 +64,33 @@ public struct Habit: Identifiable, Equatable, Sendable
         return keyed.sorted { ($0.0, $0.1) < ($1.0, $1.1) }.map(\.2)
     }
 
+    /// The list of `day` as it looks from `today`: an earlier day holds what counted on it (D35).
+    /// `keep` is the rows a screen already shows for that day. They stay as if ticked, so a tick
+    /// taken off by mistake can be put back.
+    public static func listed(
+        _ habits: [Habit],
+        on day: String,
+        today: String,
+        dayStart: Int,
+        keep: Set<String> = [],
+        isDone: (_ id: String) throws -> Bool
+    ) rethrows -> [Habit]
+    {
+        try ordered(
+            habits.filter { try $0.counts(on: day, today: today, ticked: keep.contains($0.id) || isDone($0.id)) },
+            dayStart: dayStart
+        )
+    }
+
     public static func leftOpen(
         _ habits: [Habit],
         today: String,
         dayStart: Int,
+        nudge: Bool = true,
         isDone: (_ id: String, _ day: String) throws -> Bool
     ) rethrows -> [Habit]
     {
+        guard nudge else { return [] }
         var left: [Habit] = []
         for habit in habits where habit.applies(on: today) {
             if try isDone(habit.id, today) {
@@ -51,8 +98,9 @@ public struct Habit: Identifiable, Equatable, Sendable
             }
             for offset in 1 ... 7 {
                 let day = Day.adding(-offset, to: today)
-                if habit.applies(on: day) {
-                    if try isDone(habit.id, day) == false {
+                let ticked = try isDone(habit.id, day)
+                if habit.counts(on: day, today: today, ticked: ticked) {
+                    if !ticked {
                         left.append(habit)
                     }
                     break
@@ -66,12 +114,15 @@ public struct Habit: Identifiable, Equatable, Sendable
 
     init?(line: Substring)
     {
-        let parts = line.split(separator: "\t", maxSplits: 5, omittingEmptySubsequences: false).map(String.init)
-        guard parts.count == 6, !parts[0].isEmpty, !parts[5].isEmpty,
+        let parts = line.split(separator: "\t", maxSplits: 6, omittingEmptySubsequences: false).map(String.init)
+        guard parts.count >= 6, !parts[0].isEmpty,
               parts[1].utf8.count == 7, parts[1].allSatisfy({ $0 == "0" || $0 == "1" }),
               Day.number(parts[3]) != nil, parts[4] == "-" || Day.number(parts[4]) != nil else {
             return nil
         }
+        let hasSince = parts.count == 7 && (parts[5] == "-" || Day.number(parts[5]) != nil)
+        let habitName = hasSince ? parts[6] : parts[5...].joined(separator: "\t")
+        guard !habitName.isEmpty else { return nil }
         if parts[2] == "-" {
             minute = nil
         } else if let value = Int(parts[2]), (0 ..< 1440).contains(value) {
@@ -83,11 +134,12 @@ public struct Habit: Identifiable, Equatable, Sendable
         days = parts[1]
         created = parts[3]
         ended = parts[4] == "-" ? nil : parts[4]
-        name = parts[5]
+        since = hasSince && parts[5] != "-" ? parts[5] : nil
+        name = habitName
     }
 
     var line: String {
-        [id, days, minute.map(String.init) ?? "-", created, ended ?? "-", ListText.tidy(name)]
+        [id, days, minute.map(String.init) ?? "-", created, ended ?? "-", since ?? "-", ListText.tidy(name)]
             .joined(separator: "\t") + "\n"
     }
 }

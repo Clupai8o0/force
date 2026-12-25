@@ -59,6 +59,87 @@ struct StoreTests
         #expect(try folder.store().habits == store.habits)
     }
 
+    @Test func sinceSurvivesSavingAndReopening() throws
+    {
+        try folder.write("habits.tsv", "a\t1111111\t-\t2026-12-01\t-\t2026-12-20\tGym\n")
+        let store = try folder.store()
+        try store.save(text: "Gym", today: day)
+        #expect(try folder.store().habits.first?.since == "2026-12-20")
+    }
+
+    @Test func legacyHabitLinesReadAndNextSaveWritesSevenFields() throws
+    {
+        try folder.write("habits.tsv", "a\t1111111\t-\t2026-12-01\t-\tGym\n")
+        let store = try folder.store()
+        #expect(store.habits.first?.name == "Gym")
+        #expect(store.habits.first?.since == nil)
+        try store.save(text: "Gym", today: day)
+        #expect(try folder.read("habits.tsv") == "a\t1111111\t-\t2026-12-01\t-\t-\tGym\n")
+    }
+
+    @Test func marksReadAcrossMonthFiles() throws
+    {
+        let store = try folder.store()
+        try folder.write("habits.tsv", "a\t1111111\t-\t2026-11-01\t-\t-\tGym\n")
+        let habit = try folder.store().habits[0]
+        try store.tick(habit.id, on: "2026-11-30", done: true, at: 1)
+        try store.tick(habit.id, on: "2026-12-01", done: true, at: 2)
+        #expect(try folder.store().marks(for: habit, today: "2026-12-01", count: 3) == "oxx")
+    }
+
+    @Test func anEarlierDayIsSeenFromToday() throws
+    {
+        // Gym went from Friday only to every day on the 24th. Floss never changed.
+        try folder.write("habits.tsv", "a\t1111111\t-\t2026-12-01\t-\t2026-12-24\tGym\nb\t1111111\t-\t2026-12-01\t-\t-\tFloss\n")
+        try folder.write("ticks-2026-12.tsv", "2026-12-21\ta\t1\t1\n")
+        let store = try folder.store()
+        let gym = store.habits[0]
+        #expect(try store.items(on: "2026-12-22", today: day).map(\.id) == ["b"])
+        #expect(try store.items(on: "2026-12-21", today: day).map(\.id) == ["a", "b"])
+        #expect(try store.items(on: "2026-12-21", today: day).map(\.done) == [true, false])
+        #expect(try store.items(on: "2026-12-24", today: day).map(\.id) == ["a", "b"])
+        #expect(try store.items(on: day).map(\.id) == ["a", "b"])
+        #expect(try store.marks(for: gym, today: day, count: 7, until: "2026-12-22") == "-----x-")
+        #expect(try store.marks(for: gym, today: day, count: 7) == "--x--oo")
+    }
+
+    @Test func aTickTakenOffAnEarlierDayLeavesItsRowWhileShown() throws
+    {
+        try folder.write("habits.tsv", "a\t1111111\t-\t2026-12-01\t-\t2026-12-24\tGym\nb\t1111111\t-\t2026-12-01\t-\t-\tFloss\n")
+        try folder.write("ticks-2026-12.tsv", "2026-12-21\ta\t1\t1\n")
+        let store = try folder.store()
+        let shown = Set(try store.items(on: "2026-12-21", today: day).map(\.id))
+        try store.tick("a", on: "2026-12-21", done: false, at: 2)
+        // The screen that showed it keeps it, open, so the tick can go back on.
+        #expect(try store.items(on: "2026-12-21", today: day, keep: shown).map(\.id) == ["a", "b"])
+        #expect(try store.items(on: "2026-12-21", today: day, keep: shown).map(\.done) == [false, false])
+        // Anything that shows the day afresh does not.
+        #expect(try store.items(on: "2026-12-21", today: day).map(\.id) == ["b"])
+        #expect(try store.marks(for: store.habits[0], today: day, count: 7, until: "2026-12-22") == "-------")
+        // Keeping adds no habit to a day before it was made.
+        #expect(try store.items(on: "2026-11-30", today: day, keep: shown).isEmpty)
+    }
+
+    @Test func savedNudgeOffDisablesLeftOpen() throws
+    {
+        let store = try folder.store()
+        try store.save(text: "Gym", today: "2026-12-01")
+        var settings = store.settings
+        settings.nudge = false
+        try store.save(settings)
+        #expect(try store.leftOpen(on: day).isEmpty)
+        #expect(try folder.store().settings.nudge == false)
+    }
+
+    @Test func changingDaysRecordsTodayAsSince() throws
+    {
+        try folder.write("habits.tsv", "a\t1111100\t-\t2026-12-01\t-\t-\tGym\n")
+        let store = try folder.store()
+        try store.save(text: "Gym", today: day)
+        #expect(store.habits[0].since == day)
+        #expect(try folder.read("habits.tsv") == "a\t1111111\t-\t2026-12-01\t-\t2026-12-25\tGym\n")
+    }
+
     @Test func ticksSurviveReopening() throws
     {
         let store = try folder.store()
@@ -159,7 +240,7 @@ struct StoreTests
         var settings = store.settings
         settings.times = [1260, 720, 1260]
         try store.save(settings)
-        #expect(try folder.read("settings.tsv") == "first\t0\nevery\t0\ntimes\t720,1260\ndayStart\t240\nremind\t1\npin\t1\nsound\tbell\t3\n")
+        #expect(try folder.read("settings.tsv") == "first\t0\nevery\t0\ntimes\t720,1260\ndayStart\t240\nremind\t1\npin\t1\nnudge\t1\nsound\tbell\t3\n")
     }
 
     @Test func closeAndWakeSurviveReopening() throws

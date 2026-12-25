@@ -25,6 +25,11 @@ final class ForceModel
     /// Today's open habits that were not ticked the last time they were on the list (D32).
     private(set) var leftOpen: [String] = []
     @ObservationIgnored private var isTicking = false
+    /// The rows shown so far for `keptDay`. On an earlier day a row stays once shown, so a tick taken
+    /// off by mistake can be put back (D35). Only for the screen: nothing is saved, and it starts
+    /// again with every other day.
+    @ObservationIgnored private var kept: Set<String> = []
+    @ObservationIgnored private var keptDay = ""
     /// False when `items` is empty only because the day couldn't be read.
     private(set) var isRead = false
     private(set) var settings = Settings()
@@ -123,8 +128,13 @@ final class ForceModel
         guard let store else {
             return
         }
+        if keptDay != day {
+            keptDay = day
+            kept = []
+        }
         do {
-            items = try store.items(on: day)
+            items = try store.items(on: day, today: today, keep: kept)
+            kept.formUnion(items.map(\.id))
             isRead = true
         } catch {
             items = []
@@ -208,13 +218,11 @@ final class ForceModel
 
     func week(for habit: Habit) -> [Mark]
     {
-        (-6 ... 0).map { offset in
-            let day = Day.adding(offset, to: day)
-            guard habit.applies(on: day) else {
-                return .off
-            }
-            return (try? store?.isDone(habit.id, on: day)) == true ? .done : .missed
+        // A week that can't be read shows no marks: a ring would say a day was left open.
+        guard let marks = try? store?.marks(for: habit, today: today, count: 7, until: day) else {
+            return Array(repeating: .off, count: 7)
         }
+        return marks.map { $0 == "x" ? .done : $0 == "o" ? .missed : .off }
     }
 
     // MARK: Changes

@@ -19,7 +19,8 @@ class VectorTest {
     fun everyVectorGroupHasCoverage() {
         val expected = setOf(
             "moments", "weekdays", "lines", "edits", "applies", "order", "ticks",
-            "takeover", "next", "settings", "reminders", "leftOpen",
+            "takeover", "next", "settings", "reminders", "leftOpen", "habitLines", "counts", "marks",
+            "listed",
         )
         assertEquals(expected, vectors.keys().asSequence().toSet())
     }
@@ -95,6 +96,7 @@ class VectorTest {
                 assertEquals(case.getString("name"), nullableInt(wanted, "minute"), got.minute)
                 assertEquals(case.getString("name"), wanted.getString("created"), got.created)
                 assertEquals(case.getString("name"), nullableString(wanted, "ended"), got.ended)
+                assertEquals(case.getString("name"), nullableString(wanted, "since"), got.since)
             }
         }
     }
@@ -214,9 +216,55 @@ class VectorTest {
                 .map { it.getString("id") to it.getString("day") }.toSet()
             val actual = Habit.leftOpen(
                 case.getJSONArray("habits").objects().map(::habit), case.getString("today"),
-                case.getInt("dayStart"),
+                case.getInt("dayStart"), case.optBoolean("nudge", true),
             ) { id, day -> (id to day) in done }.map { it.id }
             assertEquals(case.getString("name"), case.getJSONArray("left").strings().toList(), actual)
+        }
+    }
+
+    @Test
+    fun habitLines() {
+        for (case in group("habitLines").objects()) {
+            val actual = parseHabitLine(case.getString("line"))
+            val expected = if (case.isNull("habit")) null else habit(case.getJSONObject("habit"))
+            assertEquals(case.getString("name"), expected, actual)
+            if (case.has("written")) {
+                assertEquals(case.getString("name"), case.getString("written") + "\n", actual?.let(::habitLine))
+            }
+        }
+    }
+
+    @Test
+    fun counts() {
+        for (case in group("counts").objects()) {
+            val item = habit(case.getJSONObject("habit"))
+            assertEquals(case.getString("name"), case.getBoolean("counts"), item.counts(case.getString("day"), case.getString("today"), case.getBoolean("ticked")))
+        }
+    }
+
+    @Test
+    fun marks() {
+        for (case in group("marks").objects()) {
+            val item = habit(case.getJSONObject("habit"))
+            val done = case.getJSONArray("done").strings().toSet()
+            val today = case.getString("today")
+            val until = if (case.has("until")) case.getString("until") else today
+            assertEquals(case.getString("name"), case.getString("marks"), item.marks(today, case.getInt("count"), until) { it in done })
+        }
+    }
+
+    @Test
+    fun listed() {
+        val cases = group("listed")
+        assertTrue("listed has no cases", cases.length() > 0)
+        for (case in cases.objects()) {
+            val done = case.getJSONArray("done").strings().toSet()
+            val keep = case.optJSONArray("keep")?.strings()?.toSet() ?: emptySet()
+            val actual = Habit.listed(
+                case.getJSONArray("habits").objects().map(::habit), case.getString("day"), case.getString("today"),
+                case.getInt("dayStart"), keep,
+            ) { it in done }.map { it.id }
+            assertEquals(case.getString("name"), case.getJSONArray("ids").strings().toList(), actual)
         }
     }
 
@@ -227,7 +275,7 @@ class VectorTest {
 
     private fun habit(value: JSONObject): Habit = Habit(
         nullableString(value, "id") ?: "", value.getString("name"), value.getString("days"),
-        nullableInt(value, "minute"), value.getString("created"), nullableString(value, "ended"),
+        nullableInt(value, "minute"), value.getString("created"), nullableString(value, "ended"), nullableString(value, "since"),
     )
 
     private fun moment(value: JSONObject): Moment = Moment(
@@ -237,7 +285,7 @@ class VectorTest {
     private fun settings(value: JSONObject): Settings = Settings(
         value.getBoolean("first"), value.getBoolean("every"),
         value.getJSONArray("times").ints(), value.getInt("dayStart"),
-        value.optBoolean("remind", true), value.optBoolean("pin", true),
+        value.optBoolean("remind", true), value.optBoolean("pin", true), value.optBoolean("nudge", true),
     )
 
     private fun nullableInt(value: JSONObject, key: String): Int? =

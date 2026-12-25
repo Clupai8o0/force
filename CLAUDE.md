@@ -6,10 +6,11 @@ unlock, for as long as something is still open. Native apps for the Mac, iPhone 
 
 ## What wins
 
-1. [`FORCE-V2.md`](FORCE-V2.md): the decision record. Section 0b (D25 to D34) is what Force is now. New
+1. [`FORCE-V2.md`](FORCE-V2.md): the decision record. Section 0b (D25 to D37) is what Force is now. New
    decisions go there, numbered, with the reasoning.
 2. [`spec/CORE.md`](spec/CORE.md) and [`spec/SCREENS.md`](spec/SCREENS.md): the rules, files, screens and every
    word on them. [`spec/vectors.json`](spec/vectors.json) is the shared test cases.
+   [`spec/ENGINE.md`](spec/ENGINE.md) is the engine's rules, with its cases in `engine/cases.json`.
 3. The code.
 
 Not decided? Ask, or write it under "Open" below. Don't build it quietly.
@@ -27,6 +28,8 @@ Not decided? Ask, or write it under "Open" below. Don't build it quietly.
 | `apple/Shots` | draws the Mac screens to PNG. Never shipped |
 | `apple/project.yml` | makes `Force.xcodeproj`, which is not in git |
 | `android/` | the Android app: plain Views, no libraries |
+| `engine/` | the AI engine (D37): plain JavaScript on Node, no packages. Never part of an app |
+| `apple/Sources/force-record` | prints the record the engine reads. Never shipped |
 | `docs/`, `design/`, `plans/`, `spikes/` | the parked design. `docs/PARKED-RULES.md` says what it was |
 | `force-old/` | v1. Reference only |
 
@@ -38,9 +41,10 @@ Not decided? Ask, or write it under "Open" below. Don't build it quietly.
 ./force iphone     # build and install on the connected iPhone
 ./force android    # build and install on the connected Android phone
 ./force shots DIR  # Mac screens as pictures, without touching the display
+./force engine line   # what the engine would say (also: review 7, talk "…", facts line, record)
 ```
 
-- Needs Xcode 27, `xcodegen`, Java 21 and the Android SDK. Warnings are errors on both sides.
+- Needs Xcode 27, `xcodegen`, Java 21, the Android SDK and Node 22. Warnings are errors on both sides.
 - Try the Mac app on another list with `-folder PATH`. The real list is in
   `~/Library/Application Support/com.clupai.force`. `~/Library/Application Support/Force` is v1's: leave it.
 - The Android signing key is in `~/.config/force`. Another key means reinstalling, which wipes the list.
@@ -58,6 +62,10 @@ Not decided? Ask, or write it under "Open" below. Don't build it quietly.
 - **D17:** text people read is 15 px or more, 4.5:1 contrast, and follows the system text size.
 - **D19:** Ash colours only (`Ash.swift`, `Ash.kt`). `accent` is unused for now.
 - **No libraries, no network, no analytics.** Android says "it has no internet access". Keep that true.
+  The engine is the one part that calls out, and it is never built into an app (D37).
+- **The engine shows nothing it can't check.** Every number and day in a model's words has to be in the
+  record, or the record's own sentence is used. It keeps no memory of what it said (D8). Its keys stay in
+  `~/.config/force/engine.env`, never in the repo and never printed.
 - Words on screen: short and plain. No dividers where space does the job.
 - A failed read is never shown as an empty list, and never written over.
 
@@ -88,7 +96,8 @@ Not decided? Ask, or write it under "Open" below. Don't build it quietly.
   settings" is chosen in App info. Force doesn't say so yet. Installing with `./force android` should avoid it.
 - **Android, calls inside other apps** (WhatsApp and the like): Force steps aside once the phone says it is
   ringing or in a call. Whether those apps always say so needs a try on a real phone.
-- **A habit whose days were changed:** past days are judged by the new days. `Gym @ fri` changed to every day
-  can read as left open yesterday in the line of D32, and shows as empty rings. Nothing records when the days
-  changed.
+- **The engine's words on a screen.** It is a command on the Mac. Where its line goes in the apps, and whether
+  the phones get it through a server, is not decided (D37).
+- **The engine with a real model.** Tested with made-up answers only. The first run on real keys should be
+  read by a person: `./force engine line --json`.
 - Which parked parts come back, if any.

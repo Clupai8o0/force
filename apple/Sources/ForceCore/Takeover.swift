@@ -13,6 +13,8 @@ public struct Settings: Equatable, Sendable
     public var remind = true
     /// The list kept in sight, outside the app.
     public var pin = true
+    /// Whether to show the left-open line.
+    public var nudge = true
     /// Lines a newer version wrote. Kept as they were.
     var unknown: [String] = []
 
@@ -33,6 +35,7 @@ public struct Settings: Equatable, Sendable
             case "dayStart": dayStart = Self.minute(value) ?? dayStart
             case "remind": remind = Self.flag(value) ?? remind
             case "pin": pin = Self.flag(value) ?? pin
+            case "nudge": nudge = Self.flag(value) ?? nudge
             default: unknown.append(String(line))
             }
         }
@@ -46,6 +49,7 @@ public struct Settings: Equatable, Sendable
             "dayStart\t\(dayStart)",
             "remind\t\(remind ? 1 : 0)",
             "pin\t\(pin ? 1 : 0)",
+            "nudge\t\(nudge ? 1 : 0)",
         ]
         return (known + unknown).map { $0 + "\n" }.joined()
     }

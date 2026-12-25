@@ -44,7 +44,7 @@ became a reflex — scroll, tick, close.
 
 ## 0b. What Force is now (25 Dec 2026)
 
-Ten decisions that change the ones below. Where they disagree with an older decision, these win.
+Thirteen decisions that change the ones below. Where they disagree with an older decision, these win.
 
 ### D25 — Force is a habit tracker: one daily checklist
 The owner's call, in their words: *"Make force the habit tracker. Focusing on just the core feature
@@ -164,7 +164,7 @@ Why this shape:
 - It is worked out from the files and the clock, like the takeover (D8). There is nothing to dismiss or remember.
 
 What stays of D12: the ring for a missed day is still just empty, and nothing is said in a notification, on the
-iPhone's cover or in the menu bar. There is no switch for the line yet. Add one if it grates.
+iPhone's cover or in the menu bar. The line has a switch since D36.
 
 ### D33 — Android says when it can't cover the screen
 The owner's call (25 Dec 2026). With Accessibility off for Force the takeover never comes, and only Settings said
@@ -180,6 +180,79 @@ call until `Not now`. With the Phone permission (`READ_PHONE_STATE`) Android rep
 It is asked for only from a row in Settings, after one screen that says what it is for, because Android's own
 question reads "make and manage phone calls". Force declares nothing that could place a call, and Android gives
 it no number. Without the permission Force works as before.
+
+### D35 — A habit remembers the day its days were changed
+The owner's call (25 Dec 2026): *"Record the date the days changed and skip earlier days."*
+
+The file holds a habit's days as they are now. So `Gym @ fri`, changed to every day, was judged on every earlier
+day as if it had always been daily: a week of empty rings, and the line of D32 the next morning for a day it
+was never due.
+
+Each habit now keeps `since`, the day its days were last changed. Before that day it counts only where it was
+ticked. A tick proves it was on the list that day, and nothing else about those days is known. So an old tick
+still shows, an old gap shows as a day off, and the line of D32 never comes from a day before the change.
+
+- One more field in `habits.tsv`. A file from before still reads, and gets the field at the next save.
+- A new name or time changes nothing. A habit made today has no earlier days to protect.
+- Today and later always go by the days as written, so a clock set back takes nothing off today's list (D8).
+- Looking back at an earlier day works the same way: its list shows a changed habit only if it was ticked that
+  day. The day is judged from the real today, never from the day on screen.
+- A row on screen stays until another day is shown. Untick such a habit by mistake and its row is still there
+  to tick again. Only the screen knows this; the rings and the line of D32 never do (D8).
+- A month of ticks that can't be read shows as a blank week, not as a week left open.
+- Not kept: every set of days it ever had. One date answers what was asked, and a second change moves it.
+
+### D36 — The line of D32 has a switch
+The owner's call (25 Dec 2026): *"Add one: one more row in Settings on all three."*
+
+Settings has `Say what I left open last time`, on at first. Off, the line is not shown, in the app or in the
+takeover. The rings, the reminders and the takeover stay as they are. It is saved like the other settings, so
+each device has its own.
+
+### D37 — The AI comes back as an engine, outside the apps
+The owner's call (25 Dec 2026): *"Also the AI we wanted to build, make the engine now ill connect you to api
+via claude and gpt."* **Brings back part of what D25 parked:** D3, D11 and the second and third miss of D12,
+fitted to habits and ticks. The rules are in [`spec/ENGINE.md`](spec/ENGINE.md), the code in `engine/`.
+
+It reads which days each habit was ticked and can be asked three things:
+
+| Ask | What comes back |
+|---|---|
+| `line` | One sentence, only when the record earns it: a habit open today that was left open on its last 2 days, its last 3, or the last 3 of today's weekday |
+| `review` | A longer read of the 7 or 28 days before today |
+| `talk` | An answer to something the person wrote, from the record. This is the Counsel |
+
+Why this shape:
+
+- **The apps stay as they are.** No network, no key and no library in any of them (D25), and Android's "it has
+  no internet access" stays true. The engine is a command on the Mac. No screen shows its words yet.
+- **Nothing is remembered** (D8). Whether a line is earned comes from the ticks and today's date. Open on its
+  last 2 days: it says so. Open on its last 3: it asks `Is the habit wrong, or is this week wrong?` A fourth:
+  nothing. That is D3's "push once, then drop it", with no "already said" flag to get stuck.
+- **A first miss still gets nothing from the engine** (D12). The line of D32 is the app's own, and has its
+  switch (D36).
+- **It can say only what the record proves** (Principle 3, D11). The model is given a few lines of facts and
+  nothing else. Its reply is checked before anyone sees it: every number, weekday, month and time of day has to
+  be in the facts, and praise, comfort, grades, streaks, guessed feelings and advice are refused. A reply that
+  fails is asked for once more, then dropped.
+- **A habit's name lends nothing to the check.** Names are taken out of the reply and the facts first, so the
+  `20` in `Read 20 pages` or the `Monday` in `Monday yoga` can't stand in for a number or a day of the record.
+- **The check proves less than it sounds.** It proves every number and day in the reply is in the facts. It
+  does not prove the sentence is true: `ticked 2, left open 5` passes when the facts say the reverse. So the
+  rules ask for the facts' own words, and the first runs on a real model are read by a person.
+- **A review counts a habit from the day its days were changed** (D35), and says so: `Gym, since its days were
+  changed on Wednesday 23 December`. Before that day the record can't say what was due.
+- **It works with no model** (D11). No key, no network, a refusal or a failed check all end the same way: a
+  plain sentence built from the record, or silence.
+- **Claude first, GPT second**, on the owner's keys, which are kept outside the repo. Plain web requests with
+  no SDK, because the project has no libraries and each call is one request.
+- **Only habit names and which days were ticked leave the Mac**, plus what the person wrote in a talk, and
+  only when the command is run. `./force engine facts line` prints the message a model would get, and sends
+  nothing. The fixed rules that go with every message are in `engine/prompt.js`.
+
+Not built, because not decided: the words on a screen, a server so the phones can ask (the parked plan, that
+every model call goes through a server and no key ships in an app, still stands), and proposals that quote the
+person (D9), since there is no testimony to quote now.
 
 ---
 

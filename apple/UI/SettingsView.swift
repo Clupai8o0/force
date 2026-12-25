@@ -28,8 +28,9 @@ struct SettingsView<Permission: View>: View
                         .padding(.top, 20)
                     notifications
                         .padding(.top, 20)
-                    row(dayStart)
+                    row(Toggle("Say what I left open last time", isOn: bind(\.nudge)))
                         .padding(.top, 20)
+                    row(dayStart)
                     row(permission)
                         .padding(.top, 20)
                     if let message = model.message {

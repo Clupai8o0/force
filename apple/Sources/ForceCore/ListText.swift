@@ -227,6 +227,9 @@ public enum ListText
             var habit = matches[index]
                 ?? Habit(id: newId(&used), name: "", days: "", minute: nil, created: today, ended: nil)
             habit.name = line.name
+            if habit.days != line.days, habit.created < today {
+                habit.since = today
+            }
             habit.days = line.days
             habit.minute = line.minute
             return habit

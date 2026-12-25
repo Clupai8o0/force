@@ -48,6 +48,8 @@ class ListScreen(
 ) : Page(context) {
     private var today = ""
     private var day = ""
+    private var kept = emptySet<String>()
+    private var keptDay = ""
     private var showsWeek = false
 
     private val weekday = context.label("", HEADING, bold = true).apply { isAccessibilityHeading = true }
@@ -180,9 +182,17 @@ class ListScreen(
         show()
     }
 
-    /** Null when the files are there but can't be read. */
+    /**
+     * Null when the files are there but can't be read. On an earlier day a row stays once shown, so a tick
+     * taken off by mistake can be put back (D35). Only for the screen: nothing is saved, and it starts again
+     * with every other day.
+     */
     private fun read(): List<Item>? = try {
-        app.store?.items(day)
+        if (keptDay != day) {
+            keptDay = day
+            kept = emptySet()
+        }
+        app.store?.items(day, today, kept)?.also { items -> kept = kept + items.map { it.habit.id } }
     } catch (_: IOException) {
         null
     }
@@ -261,17 +271,14 @@ class ListScreen(
     }
 
     /** Seven days, oldest first, ending on the day shown. Null is a day the habit was not on the list. */
-    private fun marks(habit: Habit): List<Boolean?> = (-6..0).map { offset ->
-        val day = Day.adding(offset, day)
-        if (habit.applies(day)) {
-            try {
-                app.store?.isDone(habit.id, day)
-            } catch (_: IOException) {
-                false
-            }
-        } else {
+    private fun marks(habit: Habit): List<Boolean?> {
+        val marks = try {
+            app.store?.marks(habit, today, 7, day)
+        } catch (_: IOException) {
             null
         }
+        // A week that can't be read shows no marks: a ring would say a day was left open.
+        return marks?.map { if (it == 'x') true else if (it == 'o') false else null } ?: List(7) { null }
     }
 
     // Back means "Not now" in the takeover. The activity handles its own.

@@ -53,6 +53,7 @@
     <string name="settings_remind">Remind me at each habit\'s time</string>
     <string name="settings_pin">Keep the list in my notifications</string>
     <string name="settings_allow_notices">Allow notifications</string>
+    <string name="settings_nudge">Say what I left open last time</string>
     <string name="settings_day_start">New day starts at</string>
     <string name="settings_value">%1$s, %2$s</string>
     <string name="settings_permission">Let Force cover the screen</string>

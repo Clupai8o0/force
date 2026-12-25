@@ -26,12 +26,21 @@ Force 2: a daily checklist that takes over the screen. Built on 25 December 2026
 - Phones: the list says when Force has not been allowed to cover the screen, with a way to turn it on (D33).
 - Android: with the Phone permission, asked for in Settings, Force steps aside for a call that rings on silent
   or vibrate (D34).
+- A habit keeps the day its days were last changed. Earlier days are judged only by their ticks, so a changed
+  schedule no longer shows a week of empty rings or brings the line of D32 for a day it was never due (D35).
+  An earlier day's list shows a changed habit only if it was ticked that day, and keeps its row while that day
+  is on screen, so a tick taken off by mistake can be put back.
+- Settings: `Say what I left open last time` turns the line of D32 off (D36).
+- The engine, outside the apps: `./force engine line`, `review` and `talk` say something about the record of
+  ticks through Claude or GPT, on your own keys. Every reply is checked against the record before it is shown,
+  and without a model it falls back to a sentence built from the record, or to nothing (D37). The check
+  proves each number and day is in the record, not that the sentence is true, so read the first real runs.
 - One set of rules in `spec/`, with test cases both the Swift and the Kotlin tests read.
 - `./force`: checks, builds and installs.
 
 ### Changed
 
-- D25 to D34 in [FORCE-V2.md](FORCE-V2.md): Force tracks habits, runs native apps instead of Flutter, and you
+- D25 to D37 in [FORCE-V2.md](FORCE-V2.md): Force tracks habits, runs native apps instead of Flutter, and you
   choose when it takes over.
 - The earlier design (claims, voice, the Counsel) is parked in `docs/`, `design/`, `plans/` and `spikes/`.
 

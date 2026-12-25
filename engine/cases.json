@@ -1,0 +1,4655 @@
+{
+ "days": [
+  {
+   "day": "2026-12-25",
+   "weekday": "Friday",
+   "short": "25 December",
+   "long": "Friday 25 December",
+   "full": "Friday 25 December 2026",
+   "back": 1,
+   "is": "2026-12-24"
+  },
+  {
+   "day": "2026-12-25",
+   "weekday": "Friday",
+   "short": "25 December",
+   "long": "Friday 25 December",
+   "full": "Friday 25 December 2026",
+   "back": 28,
+   "is": "2026-11-27"
+  },
+  {
+   "day": "2027-01-02",
+   "weekday": "Saturday",
+   "short": "2 January",
+   "long": "Saturday 2 January",
+   "full": "Saturday 2 January 2027",
+   "back": 7,
+   "is": "2026-12-26"
+  },
+  {
+   "day": "2028-03-01",
+   "weekday": "Wednesday",
+   "short": "1 March",
+   "long": "Wednesday 1 March",
+   "full": "Wednesday 1 March 2028",
+   "back": 1,
+   "is": "2028-02-29"
+  },
+  {
+   "day": "2027-03-01",
+   "weekday": "Monday",
+   "short": "1 March",
+   "long": "Monday 1 March",
+   "full": "Monday 1 March 2027",
+   "back": 1,
+   "is": "2027-02-28"
+  },
+  {
+   "day": "2026-05-04",
+   "weekday": "Monday",
+   "short": "4 May",
+   "long": "Monday 4 May",
+   "full": "Monday 4 May 2026",
+   "back": 34,
+   "is": "2026-03-31"
+  },
+  {
+   "day": "2026-08-09",
+   "weekday": "Sunday",
+   "short": "9 August",
+   "long": "Sunday 9 August",
+   "full": "Sunday 9 August 2026",
+   "back": 0,
+   "is": "2026-08-09"
+  },
+  {
+   "day": "2026-11-10",
+   "weekday": "Tuesday",
+   "short": "10 November",
+   "long": "Tuesday 10 November",
+   "full": "Tuesday 10 November 2026",
+   "back": 366,
+   "is": "2025-11-09"
+  }
+ ],
+ "records": [
+  {
+   "name": "one habit",
+   "value": {
+    "today": "2026-12-25",
+    "habits": [
+     {
+      "id": "a",
+      "name": "Floss",
+      "marks": "xo-"
+     }
+    ]
+   },
+   "record": {
+    "today": "2026-12-25",
+    "habits": [
+     {
+      "id": "a",
+      "name": "Floss",
+      "marks": "xo-",
+      "since": null
+     }
+    ]
+   },
+   "error": null
+  },
+  {
+   "name": "no habits",
+   "value": {
+    "today": "2026-12-25",
+    "habits": []
+   },
+   "record": {
+    "today": "2026-12-25",
+    "habits": []
+   },
+   "error": null
+  },
+  {
+   "name": "other keys are dropped",
+   "value": {
+    "today": "2026-12-25",
+    "days": 3,
+    "habits": [
+     {
+      "id": "a",
+      "name": "Floss",
+      "marks": "xo-",
+      "time": "21:45",
+      "on": "1111111"
+     }
+    ]
+   },
+   "record": {
+    "today": "2026-12-25",
+    "habits": [
+     {
+      "id": "a",
+      "name": "Floss",
+      "marks": "xo-",
+      "since": null
+     }
+    ]
+   },
+   "error": null
+  },
+  {
+   "name": "366 marks",
+   "value": {
+    "today": "2026-12-25",
+    "habits": [
+     {
+      "id": "a",
+      "name": "Floss",
+      "marks": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+     }
+    ]
+   },
+   "record": {
+    "today": "2026-12-25",
+    "habits": [
+     {
+      "id": "a",
+      "name": "Floss",
+      "marks": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "since": null
+     }
+    ]
+   },
+   "error": null
+  },
+  {
+   "name": "a list is not a record",
+   "value": [
+    {
+     "today": "2026-12-25",
+     "habits": [
+      {
+       "id": "a",
+       "name": "Floss",
+       "marks": "xo-"
+      }
+     ]
+    }
+   ],
+   "record": null,
+   "error": "bad record: today"
+  },
+  {
+   "name": "nothing",
+   "value": null,
+   "record": null,
+   "error": "bad record: today"
+  },
+  {
+   "name": "no today",
+   "value": {
+    "habits": []
+   },
+   "record": null,
+   "error": "bad record: today"
+  },
+  {
+   "name": "today is not a day",
+   "value": {
+    "today": "2026-02-30",
+    "habits": []
+   },
+   "record": null,
+   "error": "bad record: today"
+  },
+  {
+   "name": "today is not text",
+   "value": {
+    "today": 20261225,
+    "habits": []
+   },
+   "record": null,
+   "error": "bad record: today"
+  },
+  {
+   "name": "today has a time",
+   "value": {
+    "today": "2026-12-25T10:00",
+    "habits": []
+   },
+   "record": null,
+   "error": "bad record: today"
+  },
+  {
+   "name": "no habits key",
+   "value": {
+    "today": "2026-12-25"
+   },
+   "record": null,
+   "error": "bad record: habits"
+  },
+  {
+   "name": "habits is not a list",
+   "value": {
+    "today": "2026-12-25",
+    "habits": {
+     "a": {
+      "id": "a",
+      "name": "Floss",
+      "marks": "x"
+     }
+    }
+   },
+   "record": null,
+   "error": "bad record: habits"
+  },
+  {
+   "name": "a habit that is text",
+   "value": {
+    "today": "2026-12-25",
+    "habits": [
+     {
+      "id": "a",
+      "name": "Floss",
+      "marks": "x"
+     },
+     "Floss"
+    ]
+   },
+   "record": null,
+   "error": "bad record: habit 2 id"
+  },
+  {
+   "name": "empty id",
+   "value": {
+    "today": "2026-12-25",
+    "habits": [
+     {
+      "id": "",
+      "name": "Floss",
+      "marks": "x"
+     }
+    ]
+   },
+   "record": null,
+   "error": "bad record: habit 1 id"
+  },
+  {
+   "name": "id is a number",
+   "value": {
+    "today": "2026-12-25",
+    "habits": [
+     {
+      "id": "a",
+      "name": "Floss",
+      "marks": "x"
+     },
+     {
+      "id": 7,
+      "name": "Gym",
+      "marks": "x"
+     }
+    ]
+   },
+   "record": null,
+   "error": "bad record: habit 2 id"
+  },
+  {
+   "name": "no name",
+   "value": {
+    "today": "2026-12-25",
+    "habits": [
+     {
+      "id": "a",
+      "marks": "x"
+     }
+    ]
+   },
+   "record": null,
+   "error": "bad record: habit 1 name"
+  },
+  {
+   "name": "empty name",
+   "value": {
+    "today": "2026-12-25",
+    "habits": [
+     {
+      "id": "a",
+      "name": "",
+      "marks": "x"
+     }
+    ]
+   },
+   "record": null,
+   "error": "bad record: habit 1 name"
+  },
+  {
+   "name": "a mark that is not one",
+   "value": {
+    "today": "2026-12-25",
+    "habits": [
+     {
+      "id": "a",
+      "name": "Floss",
+      "marks": "xo-"
+     },
+     {
+      "id": "b",
+      "name": "Floss",
+      "marks": "xOx"
+     },
+     {
+      "id": "c",
+      "name": "Floss",
+      "marks": "?"
+     }
+    ]
+   },
+   "record": null,
+   "error": "bad record: habit 2 marks"
+  },
+  {
+   "name": "no marks",
+   "value": {
+    "today": "2026-12-25",
+    "habits": [
+     {
+      "id": "a",
+      "name": "Floss",
+      "marks": ""
+     }
+    ]
+   },
+   "record": null,
+   "error": "bad record: habit 1 marks"
+  },
+  {
+   "name": "367 marks",
+   "value": {
+    "today": "2026-12-25",
+    "habits": [
+     {
+      "id": "a",
+      "name": "Floss",
+      "marks": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+     }
+    ]
+   },
+   "record": null,
+   "error": "bad record: habit 1 marks"
+  },
+  {
+   "name": "marks that are a list",
+   "value": {
+    "today": "2026-12-25",
+    "habits": [
+     {
+      "id": "a",
+      "name": "Floss",
+      "marks": [
+       "x",
+       "o"
+      ]
+     }
+    ]
+   },
+   "record": null,
+   "error": "bad record: habit 1 marks"
+  },
+  {
+   "name": "two lengths",
+   "value": {
+    "today": "2026-12-25",
+    "habits": [
+     {
+      "id": "a",
+      "name": "Floss",
+      "marks": "xxo"
+     },
+     {
+      "id": "b",
+      "name": "Floss",
+      "marks": "xo"
+     }
+    ]
+   },
+   "record": null,
+   "error": "bad record: length"
+  },
+  {
+   "name": "since is a day",
+   "value": {
+    "today": "2026-12-25",
+    "habits": [
+     {
+      "id": "a",
+      "name": "Floss",
+      "marks": "xo-",
+      "since": "2026-12-24"
+     }
+    ]
+   },
+   "record": {
+    "today": "2026-12-25",
+    "habits": [
+     {
+      "id": "a",
+      "name": "Floss",
+      "marks": "xo-",
+      "since": "2026-12-24"
+     }
+    ]
+   },
+   "error": null
+  },
+  {
+   "name": "since is nothing",
+   "value": {
+    "today": "2026-12-25",
+    "habits": [
+     {
+      "id": "a",
+      "name": "Floss",
+      "marks": "xo-",
+      "since": null
+     }
+    ]
+   },
+   "record": {
+    "today": "2026-12-25",
+    "habits": [
+     {
+      "id": "a",
+      "name": "Floss",
+      "marks": "xo-",
+      "since": null
+     }
+    ]
+   },
+   "error": null
+  },
+  {
+   "name": "since after today is kept",
+   "value": {
+    "today": "2026-12-25",
+    "habits": [
+     {
+      "id": "a",
+      "name": "Floss",
+      "marks": "xo-",
+      "since": "2027-01-01"
+     }
+    ]
+   },
+   "record": {
+    "today": "2026-12-25",
+    "habits": [
+     {
+      "id": "a",
+      "name": "Floss",
+      "marks": "xo-",
+      "since": "2027-01-01"
+     }
+    ]
+   },
+   "error": null
+  },
+  {
+   "name": "since is not a day",
+   "value": {
+    "today": "2026-12-25",
+    "habits": [
+     {
+      "id": "a",
+      "name": "Floss",
+      "marks": "xo-"
+     },
+     {
+      "id": "b",
+      "name": "Floss",
+      "marks": "xo-",
+      "since": "2026-02-30"
+     }
+    ]
+   },
+   "record": null,
+   "error": "bad record: habit 2 since"
+  },
+  {
+   "name": "since is a dash",
+   "value": {
+    "today": "2026-12-25",
+    "habits": [
+     {
+      "id": "a",
+      "name": "Floss",
+      "marks": "xo-",
+      "since": "-"
+     }
+    ]
+   },
+   "record": null,
+   "error": "bad record: habit 1 since"
+  },
+  {
+   "name": "since is a number",
+   "value": {
+    "today": "2026-12-25",
+    "habits": [
+     {
+      "id": "a",
+      "name": "Floss",
+      "marks": "xo-",
+      "since": 20261224
+     }
+    ]
+   },
+   "record": null,
+   "error": "bad record: habit 1 since"
+  },
+  {
+   "name": "marks are named before since",
+   "value": {
+    "today": "2026-12-25",
+    "habits": [
+     {
+      "id": "a",
+      "name": "Floss",
+      "marks": "x?",
+      "since": "soon"
+     }
+    ]
+   },
+   "record": null,
+   "error": "bad record: habit 1 marks"
+  },
+  {
+   "name": "a bad habit is named before the lengths",
+   "value": {
+    "today": "2026-12-25",
+    "habits": [
+     {
+      "id": "a",
+      "name": "Floss",
+      "marks": "xxo"
+     },
+     {
+      "id": "b",
+      "name": "Floss",
+      "marks": "xo"
+     },
+     {
+      "id": "",
+      "name": "Floss",
+      "marks": "x"
+     }
+    ]
+   },
+   "record": null,
+   "error": "bad record: habit 3 id"
+  }
+ ],
+ "findings": [
+  {
+   "name": "open on its last 2 days",
+   "today": "2026-12-25",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Floss",
+     "marks": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxooo"
+    }
+   ],
+   "findings": [
+    {
+     "kind": "two",
+     "id": "a",
+     "name": "Floss",
+     "days": [
+      "2026-12-23",
+      "2026-12-24"
+     ],
+     "before": "2026-12-22",
+     "ticked": [],
+     "key": "two:a:2026-12-25"
+    }
+   ]
+  },
+  {
+   "name": "open on its last 3 days",
+   "today": "2026-12-25",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Floss",
+     "marks": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxoooo"
+    }
+   ],
+   "findings": [
+    {
+     "kind": "three",
+     "id": "a",
+     "name": "Floss",
+     "days": [
+      "2026-12-22",
+      "2026-12-23",
+      "2026-12-24"
+     ],
+     "before": "2026-12-21",
+     "ticked": [],
+     "key": "three:a:2026-12-25"
+    }
+   ]
+  },
+  {
+   "name": "open yesterday only: nothing",
+   "today": "2026-12-25",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Floss",
+     "marks": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxoo"
+    }
+   ],
+   "findings": []
+  },
+  {
+   "name": "open yesterday only, and the last 3 Fridays: weekday",
+   "today": "2026-12-25",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Floss",
+     "marks": "xxxxxxxxxxxxxoxxxxxxoxxxxxxoxxxxxoo"
+    }
+   ],
+   "findings": [
+    {
+     "kind": "weekday",
+     "id": "a",
+     "name": "Floss",
+     "days": [
+      "2026-12-04",
+      "2026-12-11",
+      "2026-12-18"
+     ],
+     "before": null,
+     "ticked": [
+      "2026-12-19",
+      "2026-12-20",
+      "2026-12-21",
+      "2026-12-22",
+      "2026-12-23"
+     ],
+     "key": "weekday:a:2026-12-25"
+    }
+   ]
+  },
+  {
+   "name": "open on its last 4 days, and the last 3 Fridays: nothing",
+   "today": "2026-12-25",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Floss",
+     "marks": "xxxxxxxxxxxxxoxxxxxxoxxxxxxoxxooooo"
+    }
+   ],
+   "findings": []
+  },
+  {
+   "name": "open on its last 4 days: dropped",
+   "today": "2026-12-25",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Floss",
+     "marks": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxooooo"
+    }
+   ],
+   "findings": []
+  },
+  {
+   "name": "open on every day: dropped",
+   "today": "2026-12-25",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Floss",
+     "marks": "ooooooooooooooooooooooooooooooooooo"
+    }
+   ],
+   "findings": []
+  },
+  {
+   "name": "ticked today: nothing",
+   "today": "2026-12-25",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Floss",
+     "marks": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxoox"
+    }
+   ],
+   "findings": []
+  },
+  {
+   "name": "not on today's list: nothing",
+   "today": "2026-12-25",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Floss",
+     "marks": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxoo-"
+    }
+   ],
+   "findings": []
+  },
+  {
+   "name": "days off the list are stepped over",
+   "today": "2026-12-25",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Floss",
+     "marks": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxo--oo"
+    }
+   ],
+   "findings": [
+    {
+     "kind": "two",
+     "id": "a",
+     "name": "Floss",
+     "days": [
+      "2026-12-21",
+      "2026-12-24"
+     ],
+     "before": "2026-12-20",
+     "ticked": [],
+     "key": "two:a:2026-12-25"
+    }
+   ]
+  },
+  {
+   "name": "days off the list on both sides",
+   "today": "2026-12-25",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Floss",
+     "marks": "xxxxxxxxxxxxxxxxxxxxxxxxxxx-o-o-o-o"
+    }
+   ],
+   "findings": [
+    {
+     "kind": "three",
+     "id": "a",
+     "name": "Floss",
+     "days": [
+      "2026-12-19",
+      "2026-12-21",
+      "2026-12-23"
+     ],
+     "before": "2026-12-17",
+     "ticked": [],
+     "key": "three:a:2026-12-25"
+    }
+   ]
+  },
+  {
+   "name": "the marks end inside the run",
+   "today": "2026-12-25",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Floss",
+     "marks": "ooo"
+    }
+   ],
+   "findings": [
+    {
+     "kind": "two",
+     "id": "a",
+     "name": "Floss",
+     "days": [
+      "2026-12-23",
+      "2026-12-24"
+     ],
+     "before": null,
+     "ticked": [],
+     "key": "two:a:2026-12-25"
+    }
+   ]
+  },
+  {
+   "name": "made 2 days ago",
+   "today": "2026-12-25",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Floss",
+     "marks": "--------------------------------ooo"
+    }
+   ],
+   "findings": [
+    {
+     "kind": "two",
+     "id": "a",
+     "name": "Floss",
+     "days": [
+      "2026-12-23",
+      "2026-12-24"
+     ],
+     "before": null,
+     "ticked": [],
+     "key": "two:a:2026-12-25"
+    }
+   ]
+  },
+  {
+   "name": "made 3 days ago",
+   "today": "2026-12-25",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Floss",
+     "marks": "-------------------------------oooo"
+    }
+   ],
+   "findings": [
+    {
+     "kind": "three",
+     "id": "a",
+     "name": "Floss",
+     "days": [
+      "2026-12-22",
+      "2026-12-23",
+      "2026-12-24"
+     ],
+     "before": null,
+     "ticked": [],
+     "key": "three:a:2026-12-25"
+    }
+   ]
+  },
+  {
+   "name": "made today",
+   "today": "2026-12-25",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Floss",
+     "marks": "----------------------------------o"
+    }
+   ],
+   "findings": []
+  },
+  {
+   "name": "one mark",
+   "today": "2026-12-25",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Floss",
+     "marks": "o"
+    }
+   ],
+   "findings": []
+  },
+  {
+   "name": "no habits",
+   "today": "2026-12-25",
+   "habits": [],
+   "findings": []
+  },
+  {
+   "name": "the last 3 Fridays",
+   "today": "2026-12-25",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Floss",
+     "marks": "xxxxxxxxxxxxxoxxxxxxoxxxxxxoxxxxxxo"
+    }
+   ],
+   "findings": [
+    {
+     "kind": "weekday",
+     "id": "a",
+     "name": "Floss",
+     "days": [
+      "2026-12-04",
+      "2026-12-11",
+      "2026-12-18"
+     ],
+     "before": null,
+     "ticked": [
+      "2026-12-19",
+      "2026-12-20",
+      "2026-12-21",
+      "2026-12-22",
+      "2026-12-23",
+      "2026-12-24"
+     ],
+     "key": "weekday:a:2026-12-25"
+    }
+   ]
+  },
+  {
+   "name": "the last 3 Fridays, off the list the one before",
+   "today": "2026-12-25",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Floss",
+     "marks": "xxxxxx-xxxxxxoxxxxxxoxxxxxxoxxxxxxo"
+    }
+   ],
+   "findings": [
+    {
+     "kind": "weekday",
+     "id": "a",
+     "name": "Floss",
+     "days": [
+      "2026-12-04",
+      "2026-12-11",
+      "2026-12-18"
+     ],
+     "before": null,
+     "ticked": [
+      "2026-12-19",
+      "2026-12-20",
+      "2026-12-21",
+      "2026-12-22",
+      "2026-12-23",
+      "2026-12-24"
+     ],
+     "key": "weekday:a:2026-12-25"
+    }
+   ]
+  },
+  {
+   "name": "a fourth Friday: dropped",
+   "today": "2026-12-25",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Floss",
+     "marks": "xxxxxxoxxxxxxoxxxxxxoxxxxxxoxxxxxxo"
+    }
+   ],
+   "findings": []
+  },
+  {
+   "name": "29 marks are enough",
+   "today": "2026-12-25",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Floss",
+     "marks": "xxxxxxxoxxxxxxoxxxxxxoxxxxxxo"
+    }
+   ],
+   "findings": [
+    {
+     "kind": "weekday",
+     "id": "a",
+     "name": "Floss",
+     "days": [
+      "2026-12-04",
+      "2026-12-11",
+      "2026-12-18"
+     ],
+     "before": null,
+     "ticked": [
+      "2026-12-19",
+      "2026-12-20",
+      "2026-12-21",
+      "2026-12-22",
+      "2026-12-23",
+      "2026-12-24"
+     ],
+     "key": "weekday:a:2026-12-25"
+    }
+   ]
+  },
+  {
+   "name": "28 marks are not",
+   "today": "2026-12-25",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Floss",
+     "marks": "xxxxxxoxxxxxxoxxxxxxoxxxxxxo"
+    }
+   ],
+   "findings": []
+  },
+  {
+   "name": "3 Fridays but nothing ticked this week",
+   "today": "2026-12-25",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Floss",
+     "marks": "xxxxxxxxxxxxxoxxxxxxoxxxxxxo------o"
+    }
+   ],
+   "findings": []
+  },
+  {
+   "name": "3 Fridays and one tick this week",
+   "today": "2026-12-25",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Floss",
+     "marks": "xxxxxxxxxxxxxoxxxxxxoxxxxxxo---x--o"
+    }
+   ],
+   "findings": [
+    {
+     "kind": "weekday",
+     "id": "a",
+     "name": "Floss",
+     "days": [
+      "2026-12-04",
+      "2026-12-11",
+      "2026-12-18"
+     ],
+     "before": null,
+     "ticked": [
+      "2026-12-22"
+     ],
+     "key": "weekday:a:2026-12-25"
+    }
+   ]
+  },
+  {
+   "name": "3 Fridays and open yesterday",
+   "today": "2026-12-25",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Floss",
+     "marks": "xxxxxxxxxxxxxoxxxxxxoxxxxxxoxxxxxoo"
+    }
+   ],
+   "findings": [
+    {
+     "kind": "weekday",
+     "id": "a",
+     "name": "Floss",
+     "days": [
+      "2026-12-04",
+      "2026-12-11",
+      "2026-12-18"
+     ],
+     "before": null,
+     "ticked": [
+      "2026-12-19",
+      "2026-12-20",
+      "2026-12-21",
+      "2026-12-22",
+      "2026-12-23"
+     ],
+     "key": "weekday:a:2026-12-25"
+    }
+   ]
+  },
+  {
+   "name": "2 Fridays and one off the list",
+   "today": "2026-12-25",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Floss",
+     "marks": "xxxxxxxxxxxxxoxxxxxx-xxxxxxoxxxxxxo"
+    }
+   ],
+   "findings": []
+  },
+  {
+   "name": "3 Fridays but ticked today",
+   "today": "2026-12-25",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Floss",
+     "marks": "xxxxxxxxxxxxxoxxxxxxoxxxxxxoxxxxxxx"
+    }
+   ],
+   "findings": []
+  },
+  {
+   "name": "a habit for Fridays, open the last 2",
+   "today": "2026-12-25",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Gym",
+     "marks": "-------------x------o------o------o"
+    }
+   ],
+   "findings": [
+    {
+     "kind": "two",
+     "id": "a",
+     "name": "Gym",
+     "days": [
+      "2026-12-11",
+      "2026-12-18"
+     ],
+     "before": "2026-12-04",
+     "ticked": [],
+     "key": "two:a:2026-12-25"
+    }
+   ]
+  },
+  {
+   "name": "a habit for Fridays, open the last 3",
+   "today": "2026-12-25",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Gym",
+     "marks": "------x------o------o------o------o"
+    }
+   ],
+   "findings": [
+    {
+     "kind": "three",
+     "id": "a",
+     "name": "Gym",
+     "days": [
+      "2026-12-04",
+      "2026-12-11",
+      "2026-12-18"
+     ],
+     "before": "2026-11-27",
+     "ticked": [],
+     "key": "three:a:2026-12-25"
+    }
+   ]
+  },
+  {
+   "name": "a habit for Fridays, open the last 4",
+   "today": "2026-12-25",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Gym",
+     "marks": "------o------o------o------o------o"
+    }
+   ],
+   "findings": []
+  },
+  {
+   "name": "three first, then two, then weekday, each in list order",
+   "today": "2026-12-25",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Gym",
+     "marks": "xxxxxxxxxxxxxoxxxxxxoxxxxxxoxxxxxxo"
+    },
+    {
+     "id": "b",
+     "name": "Floss",
+     "marks": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxooo"
+    },
+    {
+     "id": "c",
+     "name": "Read",
+     "marks": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxoox"
+    },
+    {
+     "id": "d",
+     "name": "Vitamins",
+     "marks": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxoooo"
+    },
+    {
+     "id": "e",
+     "name": "Walk",
+     "marks": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx-oo-o"
+    },
+    {
+     "id": "f",
+     "name": "Stretch",
+     "marks": "-------------------------------oooo"
+    }
+   ],
+   "findings": [
+    {
+     "kind": "three",
+     "id": "d",
+     "name": "Vitamins",
+     "days": [
+      "2026-12-22",
+      "2026-12-23",
+      "2026-12-24"
+     ],
+     "before": "2026-12-21",
+     "ticked": [],
+     "key": "three:d:2026-12-25"
+    },
+    {
+     "kind": "three",
+     "id": "f",
+     "name": "Stretch",
+     "days": [
+      "2026-12-22",
+      "2026-12-23",
+      "2026-12-24"
+     ],
+     "before": null,
+     "ticked": [],
+     "key": "three:f:2026-12-25"
+    },
+    {
+     "kind": "two",
+     "id": "b",
+     "name": "Floss",
+     "days": [
+      "2026-12-23",
+      "2026-12-24"
+     ],
+     "before": "2026-12-22",
+     "ticked": [],
+     "key": "two:b:2026-12-25"
+    },
+    {
+     "kind": "two",
+     "id": "e",
+     "name": "Walk",
+     "days": [
+      "2026-12-22",
+      "2026-12-23"
+     ],
+     "before": "2026-12-20",
+     "ticked": [],
+     "key": "two:e:2026-12-25"
+    },
+    {
+     "kind": "weekday",
+     "id": "a",
+     "name": "Gym",
+     "days": [
+      "2026-12-04",
+      "2026-12-11",
+      "2026-12-18"
+     ],
+     "before": null,
+     "ticked": [
+      "2026-12-19",
+      "2026-12-20",
+      "2026-12-21",
+      "2026-12-22",
+      "2026-12-23",
+      "2026-12-24"
+     ],
+     "key": "weekday:a:2026-12-25"
+    }
+   ]
+  }
+ ],
+ "lines": [
+  {
+   "name": "two, and the day before them",
+   "today": "2026-12-25",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Floss",
+     "marks": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxooo"
+    }
+   ],
+   "key": "two:a:2026-12-25",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "fallback": "Floss was left open on its last 2 days: Wednesday 23 December and Thursday 24 December."
+  },
+  {
+   "name": "two, nothing before them",
+   "today": "2026-12-25",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Floss",
+     "marks": "--------------------------------ooo"
+    }
+   ],
+   "key": "two:a:2026-12-25",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).",
+   "fallback": "Floss was left open on its last 2 days: Wednesday 23 December and Thursday 24 December."
+  },
+  {
+   "name": "three in the week before today",
+   "today": "2026-12-25",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Floss",
+     "marks": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxoooo"
+    }
+   ],
+   "key": "three:a:2026-12-25",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 3 days on the list: Tuesday 22 December, Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Monday 21 December.",
+   "fallback": "Floss was left open on its last 3 days: Tuesday 22 December, Wednesday 23 December and Thursday 24 December. Is the habit wrong, or is this week wrong?"
+  },
+  {
+   "name": "three with days off between",
+   "today": "2026-12-25",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Gym",
+     "marks": "xxxxxxxxxxxxxxxxxxxxxxxxxxxo---o-oo"
+    }
+   ],
+   "key": "three:a:2026-12-25",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Gym\nIt is on today's list and not ticked yet.\nIt was left open on its last 3 days on the list: Friday 18 December, Tuesday 22 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Thursday 17 December.",
+   "fallback": "Gym was left open on its last 3 days: Friday 18 December, Tuesday 22 December and Thursday 24 December. Is the habit wrong, or is this week wrong?"
+  },
+  {
+   "name": "three, the oldest exactly 7 days before",
+   "today": "2026-12-25",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Gym",
+     "marks": "xxxxxxxxxxxxxxxxxxxxxxxxxxxo----ooo"
+    }
+   ],
+   "key": "three:a:2026-12-25",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Gym\nIt is on today's list and not ticked yet.\nIt was left open on its last 3 days on the list: Friday 18 December, Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Thursday 17 December.",
+   "fallback": "Gym was left open on its last 3 days: Friday 18 December, Wednesday 23 December and Thursday 24 December. Is the habit wrong, or is this week wrong?"
+  },
+  {
+   "name": "three, the oldest 8 days before",
+   "today": "2026-12-25",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Gym",
+     "marks": "xxxxxxxxxxxxxxxxxxxxxxxxxxo-----ooo"
+    }
+   ],
+   "key": "three:a:2026-12-25",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Gym\nIt is on today's list and not ticked yet.\nIt was left open on its last 3 days on the list: Thursday 17 December, Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Wednesday 16 December.",
+   "fallback": "Gym was left open on its last 3 days: Thursday 17 December, Wednesday 23 December and Thursday 24 December. Is the habit wrong, or is the day wrong?"
+  },
+  {
+   "name": "three Fridays running",
+   "today": "2026-12-25",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Gym",
+     "marks": "------x------o------o------o------o"
+    }
+   ],
+   "key": "three:a:2026-12-25",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Gym\nIt is on today's list and not ticked yet.\nIt was left open on its last 3 days on the list: Friday 4 December, Friday 11 December and Friday 18 December.\nBefore that it was ticked on Friday 27 November.",
+   "fallback": "Gym was left open on its last 3 days: Friday 4 December, Friday 11 December and Friday 18 December. Is the habit wrong, or is the day wrong?"
+  },
+  {
+   "name": "the last 3 Fridays",
+   "today": "2026-12-25",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Gym",
+     "marks": "xxxxxxxxxxxxxoxxxxxxoxxxxxxoxxxxxxo"
+    }
+   ],
+   "key": "weekday:a:2026-12-25",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Gym\nIt is on today's list and not ticked yet.\nIt was left open on the last 3 Fridays: 4 December, 11 December and 18 December.\nIn the 7 days before today it was ticked on: Saturday 19 December, Sunday 20 December, Monday 21 December, Tuesday 22 December, Wednesday 23 December and Thursday 24 December (yesterday).",
+   "fallback": "Gym was left open on the last 3 Fridays: 4 December, 11 December and 18 December."
+  },
+  {
+   "name": "the last 3 Fridays, ticked once this week",
+   "today": "2026-12-25",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Gym",
+     "marks": "xxxxxxxxxxxxxoxxxxxxoxxxxxxo---x--o"
+    }
+   ],
+   "key": "weekday:a:2026-12-25",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Gym\nIt is on today's list and not ticked yet.\nIt was left open on the last 3 Fridays: 4 December, 11 December and 18 December.\nIn the 7 days before today it was ticked on: Tuesday 22 December.",
+   "fallback": "Gym was left open on the last 3 Fridays: 4 December, 11 December and 18 December."
+  },
+  {
+   "name": "the last 3 Fridays, ticked yesterday only",
+   "today": "2026-12-25",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Gym",
+     "marks": "xxxxxxxxxxxxxoxxxxxxoxxxxxxooooooxo"
+    }
+   ],
+   "key": "weekday:a:2026-12-25",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Gym\nIt is on today's list and not ticked yet.\nIt was left open on the last 3 Fridays: 4 December, 11 December and 18 December.\nIn the 7 days before today it was ticked on: Thursday 24 December (yesterday).",
+   "fallback": "Gym was left open on the last 3 Fridays: 4 December, 11 December and 18 December."
+  },
+  {
+   "name": "across the new year",
+   "today": "2027-01-02",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Read 20 pages",
+     "marks": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxooo"
+    }
+   ],
+   "key": "two:a:2027-01-02",
+   "facts": "Today is Saturday 2 January 2027.\nHabit: Read 20 pages\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Thursday 31 December and Friday 1 January (yesterday).\nBefore that it was ticked on Wednesday 30 December.",
+   "fallback": "Read 20 pages was left open on its last 2 days: Thursday 31 December and Friday 1 January."
+  },
+  {
+   "name": "the first of March",
+   "today": "2028-03-01",
+   "habits": [
+    {
+     "id": "a",
+     "name": "No sugar!",
+     "marks": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxoooo"
+    }
+   ],
+   "key": "three:a:2028-03-01",
+   "facts": "Today is Wednesday 1 March 2028.\nHabit: No sugar!\nIt is on today's list and not ticked yet.\nIt was left open on its last 3 days on the list: Sunday 27 February, Monday 28 February and Tuesday 29 February (yesterday).\nBefore that it was ticked on Saturday 26 February.",
+   "fallback": "No sugar! was left open on its last 3 days: Sunday 27 February, Monday 28 February and Tuesday 29 February. Is the habit wrong, or is this week wrong?"
+  },
+  {
+   "name": "the second habit earns it",
+   "today": "2026-12-25",
+   "habits": [
+    {
+     "id": "r",
+     "name": "Read",
+     "marks": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxoo"
+    },
+    {
+     "id": "f",
+     "name": "Floss after brushing",
+     "marks": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxooo"
+    }
+   ],
+   "key": "two:f:2026-12-25",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss after brushing\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "fallback": "Floss after brushing was left open on its last 2 days: Wednesday 23 December and Thursday 24 December."
+  }
+ ],
+ "reviews": [
+  {
+   "name": "7 days, three habits",
+   "today": "2026-12-25",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Floss",
+     "marks": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxooo"
+    },
+    {
+     "id": "b",
+     "name": "Gym",
+     "marks": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxx--xxxx"
+    },
+    {
+     "id": "c",
+     "name": "Read",
+     "marks": "xxxxxxxxxxxxxxxxxxxxxxxxxxx-o------"
+    }
+   ],
+   "span": 7,
+   "facts": "Today is Friday 25 December 2026.\nThe 7 days before today: Friday 18 December to Thursday 24 December (yesterday).\nFloss: on the list 7 days, ticked 5, left open 2: Wednesday 23 December and Thursday 24 December (yesterday).\nGym: on the list 5 days, ticked 5.\nRead: on the list 1 day, ticked 0, left open 1: Saturday 19 December.",
+   "fallback": "The 7 days before today: Friday 18 December to Thursday 24 December (yesterday).\nFloss: on the list 7 days, ticked 5, left open 2: Wednesday 23 December and Thursday 24 December (yesterday).\nGym: on the list 5 days, ticked 5.\nRead: on the list 1 day, ticked 0, left open 1: Saturday 19 December."
+  },
+  {
+   "name": "28 days",
+   "today": "2026-12-25",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Floss",
+     "marks": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxooo"
+    },
+    {
+     "id": "b",
+     "name": "Gym",
+     "marks": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxx--xxxx"
+    },
+    {
+     "id": "c",
+     "name": "Read",
+     "marks": "xxxxxxxxxxxxxxxxxxxxxxxxxxx-o------"
+    }
+   ],
+   "span": 28,
+   "facts": "Today is Friday 25 December 2026.\nThe 28 days before today: Friday 27 November to Thursday 24 December (yesterday).\nFloss: on the list 28 days, ticked 26, left open 2: Wednesday 23 December and Thursday 24 December (yesterday).\nGym: on the list 26 days, ticked 26.\nRead: on the list 22 days, ticked 21, left open 1: Saturday 19 December.",
+   "fallback": "The 28 days before today: Friday 27 November to Thursday 24 December (yesterday).\nFloss: on the list 28 days, ticked 26, left open 2: Wednesday 23 December and Thursday 24 December (yesterday).\nGym: on the list 26 days, ticked 26.\nRead: on the list 22 days, ticked 21, left open 1: Saturday 19 December."
+  },
+  {
+   "name": "a habit off the list all week is left out",
+   "today": "2026-12-25",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Floss",
+     "marks": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxooo"
+    },
+    {
+     "id": "b",
+     "name": "Gym",
+     "marks": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxx--xxxx"
+    },
+    {
+     "id": "c",
+     "name": "Read",
+     "marks": "xxxxxxxxxxxxxxxxxxxxxxxxxxx-o------"
+    },
+    {
+     "id": "d",
+     "name": "Walk",
+     "marks": "-----------------------------------"
+    }
+   ],
+   "span": 7,
+   "facts": "Today is Friday 25 December 2026.\nThe 7 days before today: Friday 18 December to Thursday 24 December (yesterday).\nFloss: on the list 7 days, ticked 5, left open 2: Wednesday 23 December and Thursday 24 December (yesterday).\nGym: on the list 5 days, ticked 5.\nRead: on the list 1 day, ticked 0, left open 1: Saturday 19 December.",
+   "fallback": "The 7 days before today: Friday 18 December to Thursday 24 December (yesterday).\nFloss: on the list 7 days, ticked 5, left open 2: Wednesday 23 December and Thursday 24 December (yesterday).\nGym: on the list 5 days, ticked 5.\nRead: on the list 1 day, ticked 0, left open 1: Saturday 19 December."
+  },
+  {
+   "name": "nothing on the list: no facts",
+   "today": "2026-12-25",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Floss",
+     "marks": "----------------------------------o"
+    }
+   ],
+   "span": 7,
+   "facts": null,
+   "fallback": null
+  },
+  {
+   "name": "no habits: no facts",
+   "today": "2026-12-25",
+   "habits": [],
+   "span": 7,
+   "facts": null,
+   "fallback": null
+  },
+  {
+   "name": "one mark: no facts",
+   "today": "2026-12-25",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Floss",
+     "marks": "o"
+    }
+   ],
+   "span": 7,
+   "facts": null,
+   "fallback": null
+  },
+  {
+   "name": "5 marks: the 4 days before today",
+   "today": "2026-12-25",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Floss",
+     "marks": "xoxxo"
+    }
+   ],
+   "span": 7,
+   "facts": "Today is Friday 25 December 2026.\nThe 4 days before today: Monday 21 December to Thursday 24 December (yesterday).\nFloss: on the list 4 days, ticked 3, left open 1: Tuesday 22 December.",
+   "fallback": "The 4 days before today: Monday 21 December to Thursday 24 December (yesterday).\nFloss: on the list 4 days, ticked 3, left open 1: Tuesday 22 December."
+  },
+  {
+   "name": "2 marks: the day before today",
+   "today": "2026-12-25",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Floss",
+     "marks": "oo"
+    }
+   ],
+   "span": 28,
+   "facts": "Today is Friday 25 December 2026.\nThe day before today: Thursday 24 December (yesterday).\nFloss: on the list 1 day, ticked 0, left open 1: Thursday 24 December (yesterday).",
+   "fallback": "The day before today: Thursday 24 December (yesterday).\nFloss: on the list 1 day, ticked 0, left open 1: Thursday 24 December (yesterday)."
+  },
+  {
+   "name": "everything ticked",
+   "today": "2026-12-25",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Floss",
+     "marks": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    }
+   ],
+   "span": 7,
+   "facts": "Today is Friday 25 December 2026.\nThe 7 days before today: Friday 18 December to Thursday 24 December (yesterday).\nFloss: on the list 7 days, ticked 7.",
+   "fallback": "The 7 days before today: Friday 18 December to Thursday 24 December (yesterday).\nFloss: on the list 7 days, ticked 7."
+  },
+  {
+   "name": "nothing ticked",
+   "today": "2026-12-25",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Floss",
+     "marks": "ooooooooooooooooooooooooooooooooooo"
+    }
+   ],
+   "span": 7,
+   "facts": "Today is Friday 25 December 2026.\nThe 7 days before today: Friday 18 December to Thursday 24 December (yesterday).\nFloss: on the list 7 days, ticked 0, left open 7: Friday 18 December, Saturday 19 December, Sunday 20 December, Monday 21 December, Tuesday 22 December, Wednesday 23 December and Thursday 24 December (yesterday).",
+   "fallback": "The 7 days before today: Friday 18 December to Thursday 24 December (yesterday).\nFloss: on the list 7 days, ticked 0, left open 7: Friday 18 December, Saturday 19 December, Sunday 20 December, Monday 21 December, Tuesday 22 December, Wednesday 23 December and Thursday 24 December (yesterday)."
+  },
+  {
+   "name": "across the new year",
+   "today": "2027-01-02",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Read 20 pages",
+     "marks": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxoxoxoxo"
+    }
+   ],
+   "span": 7,
+   "facts": "Today is Saturday 2 January 2027.\nThe 7 days before today: Saturday 26 December to Friday 1 January (yesterday).\nRead 20 pages: on the list 7 days, ticked 4, left open 3: Sunday 27 December, Tuesday 29 December and Thursday 31 December.",
+   "fallback": "The 7 days before today: Saturday 26 December to Friday 1 January (yesterday).\nRead 20 pages: on the list 7 days, ticked 4, left open 3: Sunday 27 December, Tuesday 29 December and Thursday 31 December."
+  },
+  {
+   "name": "28 days with 35 marks",
+   "today": "2026-12-25",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Floss",
+     "marks": "xxxxxooxxxxxxxxxxxxxxxxxxxxxxxxxxox"
+    }
+   ],
+   "span": 28,
+   "facts": "Today is Friday 25 December 2026.\nThe 28 days before today: Friday 27 November to Thursday 24 December (yesterday).\nFloss: on the list 28 days, ticked 26, left open 2: Friday 27 November and Thursday 24 December (yesterday).",
+   "fallback": "The 28 days before today: Friday 27 November to Thursday 24 December (yesterday).\nFloss: on the list 28 days, ticked 26, left open 2: Friday 27 November and Thursday 24 December (yesterday)."
+  },
+  {
+   "name": "days changed inside the week: counted from then",
+   "today": "2026-12-25",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Gym",
+     "marks": "xxxxxxxxxxxxxxxxxxxxxxxxxxxx--x-xoo",
+     "since": "2026-12-23"
+    },
+    {
+     "id": "b",
+     "name": "Floss",
+     "marks": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxooo"
+    }
+   ],
+   "span": 7,
+   "facts": "Today is Friday 25 December 2026.\nThe 7 days before today: Friday 18 December to Thursday 24 December (yesterday).\nGym, since its days were changed on Wednesday 23 December: on the list 2 days, ticked 1, left open 1: Thursday 24 December (yesterday).\nFloss: on the list 7 days, ticked 5, left open 2: Wednesday 23 December and Thursday 24 December (yesterday).",
+   "fallback": "The 7 days before today: Friday 18 December to Thursday 24 December (yesterday).\nGym, since its days were changed on Wednesday 23 December: on the list 2 days, ticked 1, left open 1: Thursday 24 December (yesterday).\nFloss: on the list 7 days, ticked 5, left open 2: Wednesday 23 December and Thursday 24 December (yesterday)."
+  },
+  {
+   "name": "days changed yesterday",
+   "today": "2026-12-25",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Gym",
+     "marks": "xxxxxxxxxxxxxxxxxxxxxxxxxxxx--x--oo",
+     "since": "2026-12-24"
+    }
+   ],
+   "span": 7,
+   "facts": "Today is Friday 25 December 2026.\nThe 7 days before today: Friday 18 December to Thursday 24 December (yesterday).\nGym, since its days were changed on Thursday 24 December (yesterday): on the list 1 day, ticked 0, left open 1: Thursday 24 December (yesterday).",
+   "fallback": "The 7 days before today: Friday 18 December to Thursday 24 December (yesterday).\nGym, since its days were changed on Thursday 24 December (yesterday): on the list 1 day, ticked 0, left open 1: Thursday 24 December (yesterday)."
+  },
+  {
+   "name": "days changed on the first day of the week: nothing to say about it",
+   "today": "2026-12-25",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Gym",
+     "marks": "xxxxxxxxxxxxxxxxxxxxxxxxxxxoxxxxxoo",
+     "since": "2026-12-18"
+    }
+   ],
+   "span": 7,
+   "facts": "Today is Friday 25 December 2026.\nThe 7 days before today: Friday 18 December to Thursday 24 December (yesterday).\nGym: on the list 7 days, ticked 5, left open 2: Friday 18 December and Thursday 24 December (yesterday).",
+   "fallback": "The 7 days before today: Friday 18 December to Thursday 24 December (yesterday).\nGym: on the list 7 days, ticked 5, left open 2: Friday 18 December and Thursday 24 December (yesterday)."
+  },
+  {
+   "name": "days changed before the week",
+   "today": "2026-12-25",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Gym",
+     "marks": "xxxxxxxxxxxxxxxxxxxxxxxxxxxoxxxxxoo",
+     "since": "2026-12-01"
+    }
+   ],
+   "span": 7,
+   "facts": "Today is Friday 25 December 2026.\nThe 7 days before today: Friday 18 December to Thursday 24 December (yesterday).\nGym: on the list 7 days, ticked 5, left open 2: Friday 18 December and Thursday 24 December (yesterday).",
+   "fallback": "The 7 days before today: Friday 18 December to Thursday 24 December (yesterday).\nGym: on the list 7 days, ticked 5, left open 2: Friday 18 December and Thursday 24 December (yesterday)."
+  },
+  {
+   "name": "days changed today: no line for it",
+   "today": "2026-12-25",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Gym",
+     "marks": "xxxxxxxxxxxxxxxxxxxxxxxxxxxx--x---o",
+     "since": "2026-12-25"
+    },
+    {
+     "id": "b",
+     "name": "Floss",
+     "marks": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxooo"
+    }
+   ],
+   "span": 7,
+   "facts": "Today is Friday 25 December 2026.\nThe 7 days before today: Friday 18 December to Thursday 24 December (yesterday).\nFloss: on the list 7 days, ticked 5, left open 2: Wednesday 23 December and Thursday 24 December (yesterday).",
+   "fallback": "The 7 days before today: Friday 18 December to Thursday 24 December (yesterday).\nFloss: on the list 7 days, ticked 5, left open 2: Wednesday 23 December and Thursday 24 December (yesterday)."
+  },
+  {
+   "name": "days changed today, the only habit: no facts",
+   "today": "2026-12-25",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Gym",
+     "marks": "xxxxxxxxxxxxxxxxxxxxxxxxxxxx--x---o",
+     "since": "2026-12-25"
+    }
+   ],
+   "span": 7,
+   "facts": null,
+   "fallback": null
+  },
+  {
+   "name": "days changed, and off the list since: no line for it",
+   "today": "2026-12-25",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Gym",
+     "marks": "xxxxxxxxxxxxxxxxxxxxxxxxxxxx--x---o",
+     "since": "2026-12-22"
+    },
+    {
+     "id": "b",
+     "name": "Floss",
+     "marks": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxooo"
+    }
+   ],
+   "span": 7,
+   "facts": "Today is Friday 25 December 2026.\nThe 7 days before today: Friday 18 December to Thursday 24 December (yesterday).\nFloss: on the list 7 days, ticked 5, left open 2: Wednesday 23 December and Thursday 24 December (yesterday).",
+   "fallback": "The 7 days before today: Friday 18 December to Thursday 24 December (yesterday).\nFloss: on the list 7 days, ticked 5, left open 2: Wednesday 23 December and Thursday 24 December (yesterday)."
+  },
+  {
+   "name": "days changed inside the 28 days, not inside the 7",
+   "today": "2026-12-25",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Gym",
+     "marks": "xxxxxxxxxxxxxxxxxxxxxxxxxxxoxxxxxoo",
+     "since": "2026-12-10"
+    }
+   ],
+   "span": 28,
+   "facts": "Today is Friday 25 December 2026.\nThe 28 days before today: Friday 27 November to Thursday 24 December (yesterday).\nGym, since its days were changed on Thursday 10 December: on the list 15 days, ticked 13, left open 2: Friday 18 December and Thursday 24 December (yesterday).",
+   "fallback": "The 28 days before today: Friday 27 November to Thursday 24 December (yesterday).\nGym, since its days were changed on Thursday 10 December: on the list 15 days, ticked 13, left open 2: Friday 18 December and Thursday 24 December (yesterday)."
+  },
+  {
+   "name": "days changed after today",
+   "today": "2026-12-25",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Gym",
+     "marks": "xxxxxxxxxxxxxxxxxxxxxxxxxxxoxxxxxoo",
+     "since": "2027-01-03"
+    }
+   ],
+   "span": 7,
+   "facts": null,
+   "fallback": null
+  }
+ ],
+ "talks": [
+  {
+   "name": "the 28 days, and today so far",
+   "today": "2026-12-25",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Floss",
+     "marks": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxooo"
+    },
+    {
+     "id": "b",
+     "name": "Gym",
+     "marks": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxx--xxxx"
+    },
+    {
+     "id": "c",
+     "name": "Read",
+     "marks": "xxxxxxxxxxxxxxxxxxxxxxxxxxx-o------"
+    }
+   ],
+   "facts": "Today is Friday 25 December 2026.\nThe 28 days before today: Friday 27 November to Thursday 24 December (yesterday).\nFloss: on the list 28 days, ticked 26, left open 2: Wednesday 23 December and Thursday 24 December (yesterday).\nGym: on the list 26 days, ticked 26.\nRead: on the list 22 days, ticked 21, left open 1: Saturday 19 December.\nToday so far: Floss open, Gym ticked."
+  },
+  {
+   "name": "nothing before today",
+   "today": "2026-12-25",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Floss",
+     "marks": "o"
+    },
+    {
+     "id": "b",
+     "name": "Gym",
+     "marks": "x"
+    },
+    {
+     "id": "c",
+     "name": "Read",
+     "marks": "-"
+    }
+   ],
+   "facts": "Today is Friday 25 December 2026.\nToday so far: Floss open, Gym ticked."
+  },
+  {
+   "name": "nothing on today's list",
+   "today": "2026-12-25",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Floss",
+     "marks": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxo-"
+    }
+   ],
+   "facts": "Today is Friday 25 December 2026.\nThe 28 days before today: Friday 27 November to Thursday 24 December (yesterday).\nFloss: on the list 28 days, ticked 27, left open 1: Thursday 24 December (yesterday)."
+  },
+  {
+   "name": "nothing at all",
+   "today": "2026-12-25",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Floss",
+     "marks": "-----------------------------------"
+    }
+   ],
+   "facts": "Today is Friday 25 December 2026."
+  },
+  {
+   "name": "days changed two days ago",
+   "today": "2026-12-25",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Gym",
+     "marks": "xxxxxxxxxxxxxxxxxxxxxxxxxxxx--x-xoo",
+     "since": "2026-12-23"
+    },
+    {
+     "id": "b",
+     "name": "Floss",
+     "marks": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxoox"
+    }
+   ],
+   "facts": "Today is Friday 25 December 2026.\nThe 28 days before today: Friday 27 November to Thursday 24 December (yesterday).\nGym, since its days were changed on Wednesday 23 December: on the list 2 days, ticked 1, left open 1: Thursday 24 December (yesterday).\nFloss: on the list 28 days, ticked 26, left open 2: Wednesday 23 December and Thursday 24 December (yesterday).\nToday so far: Gym open, Floss ticked."
+  },
+  {
+   "name": "no habits",
+   "today": "2026-12-25",
+   "habits": [],
+   "facts": "Today is Friday 25 December 2026."
+  }
+ ],
+ "checks": [
+  {
+   "name": "a plain line",
+   "ask": "line",
+   "text": "Floss was left open on Wednesday and Thursday.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": true
+  },
+  {
+   "name": "a line with a question",
+   "ask": "line",
+   "text": "Floss was ticked on Tuesday, then left open Wednesday and yesterday. What changed?",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": true
+  },
+  {
+   "name": "the number as a word",
+   "ask": "line",
+   "text": "Floss has been open two days running, 23 and 24 December.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": true
+  },
+  {
+   "name": "the count as a digit",
+   "ask": "line",
+   "text": "Floss: open on its last 2 days.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": true
+  },
+  {
+   "name": "spaces around it",
+   "ask": "line",
+   "text": "  \n Floss was left open on Wednesday and Thursday.  \n",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": true
+  },
+  {
+   "name": "nothing",
+   "ask": "line",
+   "text": "",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "empty"
+  },
+  {
+   "name": "only spaces",
+   "ask": "line",
+   "text": "  \n\t ",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "empty"
+  },
+  {
+   "name": "241 characters",
+   "ask": "line",
+   "text": "Floss was left open on Wednesday and Thursday, and on Thursday, and on Thursday, and on Thursday, and on Thursday, and on Thursday, and on Thursday, and on Thursday, and on Thursday, and on Thursday, and on Thursday, and on Thursday.........",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "long"
+  },
+  {
+   "name": "240 characters",
+   "ask": "line",
+   "text": "Floss was left open on Wednesday and Thursday, and on Thursday, and on Thursday, and on Thursday, and on Thursday, and on Thursday, and on Thursday, and on Thursday, and on Thursday, and on Thursday, and on Thursday, and on Thursday........",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": true
+  },
+  {
+   "name": "240 characters and spaces around them",
+   "ask": "line",
+   "text": "  Floss was left open on Wednesday and Thursday, and on Thursday, and on Thursday, and on Thursday, and on Thursday, and on Thursday, and on Thursday, and on Thursday, and on Thursday, and on Thursday, and on Thursday, and on Thursday........\n",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": true
+  },
+  {
+   "name": "the habit is not named",
+   "ask": "line",
+   "text": "It was left open on Wednesday and Thursday.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "name"
+  },
+  {
+   "name": "the habit in another case",
+   "ask": "line",
+   "text": "floss was left open on Wednesday and Thursday.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "name"
+  },
+  {
+   "name": "an exclamation mark",
+   "ask": "line",
+   "text": "Floss was left open on Wednesday and Thursday!",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "shape"
+  },
+  {
+   "name": "bold",
+   "ask": "line",
+   "text": "**Floss** was left open on Wednesday and Thursday.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "shape"
+  },
+  {
+   "name": "an emoji",
+   "ask": "line",
+   "text": "Floss was left open on Wednesday and Thursday 🦷",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "shape"
+  },
+  {
+   "name": "a sun",
+   "ask": "line",
+   "text": "Floss was left open on Wednesday and Thursday ☀️",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "shape"
+  },
+  {
+   "name": "two lines",
+   "ask": "line",
+   "text": "Floss was left open on Wednesday.\nAnd on Thursday.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "shape"
+  },
+  {
+   "name": "two questions",
+   "ask": "line",
+   "text": "Floss was open Wednesday and Thursday. Bad days? Busy days?",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "shape"
+  },
+  {
+   "name": "praise",
+   "ask": "line",
+   "text": "Floss was left open on Wednesday and Thursday. Keep going.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "banned",
+   "what": "keep going"
+  },
+  {
+   "name": "comfort with a curly apostrophe",
+   "ask": "line",
+   "text": "Floss was left open Wednesday and Thursday, and that’s okay.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "banned",
+   "what": "that's okay"
+  },
+  {
+   "name": "comfort, the short form",
+   "ask": "line",
+   "text": "Floss was left open Wednesday and Thursday, that's ok.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "banned",
+   "what": "that's ok"
+  },
+  {
+   "name": "a streak",
+   "ask": "line",
+   "text": "Floss: your streak ended on Wednesday.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "banned",
+   "what": "streak"
+  },
+  {
+   "name": "a percentage",
+   "ask": "line",
+   "text": "Floss was ticked 2% of the time.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "banned",
+   "what": "%"
+  },
+  {
+   "name": "a guessed feeling",
+   "ask": "line",
+   "text": "Floss was open Wednesday and Thursday. You must be tired.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "banned",
+   "what": "you must be"
+  },
+  {
+   "name": "a clever word",
+   "ask": "line",
+   "text": "Floss was open Wednesday and Thursday. Optimise the evening.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "banned",
+   "what": "optimi"
+  },
+  {
+   "name": "advice in a line",
+   "ask": "line",
+   "text": "Floss was open Wednesday and Thursday. Try to do it after dinner.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "banned",
+   "what": "try to"
+  },
+  {
+   "name": "tomorrow in a line",
+   "ask": "line",
+   "text": "Floss was open Wednesday and Thursday. Tomorrow is another one.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "banned",
+   "what": "tomorrow"
+  },
+  {
+   "name": "a phrase inside another word passes",
+   "ask": "line",
+   "text": "Floss was underscored and left open on Wednesday and Thursday, upgraded to open.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": true
+  },
+  {
+   "name": "a phrase that starts a word fails",
+   "ask": "line",
+   "text": "Floss was left open on Wednesday and Thursday, scored by nobody.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "banned",
+   "what": "score"
+  },
+  {
+   "name": "a number that is not there",
+   "ask": "line",
+   "text": "Floss was left open 4 days this week.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "number",
+   "what": "4"
+  },
+  {
+   "name": "a number word with a capital",
+   "ask": "line",
+   "text": "Floss. Three open days.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "number",
+   "what": "Three"
+  },
+  {
+   "name": "praise in capitals",
+   "ask": "line",
+   "text": "Floss was left open on Wednesday and Thursday. KEEP GOING.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "banned",
+   "what": "keep going"
+  },
+  {
+   "name": "the first banned phrase in the list's order",
+   "ask": "line",
+   "text": "Floss: no worries, great job.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "banned",
+   "what": "great job"
+  },
+  {
+   "name": "a line break that is a return",
+   "ask": "line",
+   "text": "Floss was left open on Wednesday.\rAnd on Thursday.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "shape"
+  },
+  {
+   "name": "a dash inside a sentence is not a list",
+   "ask": "line",
+   "text": "Floss - left open on Wednesday and Thursday.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": true
+  },
+  {
+   "name": "a number word that is not there",
+   "ask": "line",
+   "text": "Floss was left open three days running.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "number",
+   "what": "three"
+  },
+  {
+   "name": "twice is 2",
+   "ask": "line",
+   "text": "Floss was left open twice, Wednesday and Thursday.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": true
+  },
+  {
+   "name": "third is 3, which is not there",
+   "ask": "line",
+   "text": "Floss: Thursday was the third day.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "number",
+   "what": "third"
+  },
+  {
+   "name": "leading zeros",
+   "ask": "line",
+   "text": "Floss was left open on 023 and 24 December.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": true
+  },
+  {
+   "name": "one, first and second are not checked",
+   "ask": "line",
+   "text": "Floss: one tick on Tuesday, then the first and second open days.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": true
+  },
+  {
+   "name": "a weekday that is not there",
+   "ask": "line",
+   "text": "Floss was left open on Monday.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "day",
+   "what": "Monday"
+  },
+  {
+   "name": "a weekday in the plural and small letters",
+   "ask": "line",
+   "text": "Floss was left open on wednesdays.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": true
+  },
+  {
+   "name": "a month that is not there",
+   "ask": "line",
+   "text": "Floss was left open on 23 November.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "day",
+   "what": "November"
+  },
+  {
+   "name": "may in small letters is a word",
+   "ask": "line",
+   "text": "Floss may be the one left open on Wednesday and Thursday. May I ask why?",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": true
+  },
+  {
+   "name": "May after a word, in a question, is a month",
+   "ask": "line",
+   "text": "Floss was left open on Wednesday and Thursday. Is May the reason?",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "day",
+   "what": "May"
+  },
+  {
+   "name": "march without a capital is not a month",
+   "ask": "line",
+   "text": "Floss: two open days on the march, Wednesday and Thursday.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": true
+  },
+  {
+   "name": "yesterday is in the facts",
+   "ask": "line",
+   "text": "Floss was left open yesterday and on Wednesday.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": true
+  },
+  {
+   "name": "yesterday is not in the facts",
+   "ask": "line",
+   "text": "Gym was left open yesterday.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Gym\nIt is on today's list and not ticked yet.\nIt was left open on the last 3 Fridays: 4 December, 11 December and 18 December.\nIn the 7 days before today it was ticked on: Tuesday 22 December.",
+   "names": [
+    "Gym"
+   ],
+   "ok": false,
+   "why": "day",
+   "what": "yesterday"
+  },
+  {
+   "name": "Yesterday with a capital",
+   "ask": "line",
+   "text": "Yesterday Gym was left open.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Gym\nIt is on today's list and not ticked yet.\nIt was left open on the last 3 Fridays: 4 December, 11 December and 18 December.\nIn the 7 days before today it was ticked on: Tuesday 22 December.",
+   "names": [
+    "Gym"
+   ],
+   "ok": false,
+   "why": "day",
+   "what": "Yesterday"
+  },
+  {
+   "name": "Fridays in the facts allow Friday",
+   "ask": "line",
+   "text": "Gym has been left open every Friday since 4 December.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Gym\nIt is on today's list and not ticked yet.\nIt was left open on the last 3 Fridays: 4 December, 11 December and 18 December.\nIn the 7 days before today it was ticked on: Saturday 19 December, Sunday 20 December, Monday 21 December, Tuesday 22 December, Wednesday 23 December and Thursday 24 December (yesterday).",
+   "names": [
+    "Gym"
+   ],
+   "ok": true
+  },
+  {
+   "name": "3 Fridays as a word",
+   "ask": "line",
+   "text": "Gym was left open on the last three Fridays, and ticked on Tuesday and Wednesday.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Gym\nIt is on today's list and not ticked yet.\nIt was left open on the last 3 Fridays: 4 December, 11 December and 18 December.\nIn the 7 days before today it was ticked on: Saturday 19 December, Sunday 20 December, Monday 21 December, Tuesday 22 December, Wednesday 23 December and Thursday 24 December (yesterday).",
+   "names": [
+    "Gym"
+   ],
+   "ok": true
+  },
+  {
+   "name": "a name with a number and a mark in it",
+   "ask": "line",
+   "text": "Read 20 pages! was left open on Wednesday and Thursday.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Read 20 pages!"
+   ],
+   "ok": true
+  },
+  {
+   "name": "a name with a weekday and a banned word in it",
+   "ask": "line",
+   "text": "Monday score check was left open on Wednesday and Thursday.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Monday score check"
+   ],
+   "ok": true
+  },
+  {
+   "name": "the longest name is cut first",
+   "ask": "review",
+   "text": "Gym was ticked 5 times. Gym 9 times was not on the list.",
+   "facts": "Today is Friday 25 December 2026.\nThe 7 days before today: Friday 18 December to Thursday 24 December (yesterday).\nFloss: on the list 7 days, ticked 5, left open 2: Wednesday 23 December and Thursday 24 December (yesterday).\nGym: on the list 5 days, ticked 5.\nRead: on the list 1 day, ticked 0, left open 1: Saturday 19 December.",
+   "names": [
+    "Gym",
+    "Gym 9 times"
+   ],
+   "ok": true
+  },
+  {
+   "name": "a name that is not in the names is read like any words",
+   "ask": "review",
+   "text": "Gym 9 times was not on the list.",
+   "facts": "Today is Friday 25 December 2026.\nThe 7 days before today: Friday 18 December to Thursday 24 December (yesterday).\nFloss: on the list 7 days, ticked 5, left open 2: Wednesday 23 December and Thursday 24 December (yesterday).\nGym: on the list 5 days, ticked 5.\nRead: on the list 1 day, ticked 0, left open 1: Saturday 19 December.",
+   "names": [
+    "Gym"
+   ],
+   "ok": false,
+   "why": "number",
+   "what": "9"
+  },
+  {
+   "name": "a review in two paragraphs",
+   "ask": "review",
+   "text": "Floss was on the list 7 days and you ticked 5. The 2 open days were Wednesday and Thursday, the last two before today.\n\nGym was ticked on all 5 of its days. Read was on the list once, on Saturday 19 December, and was left open. What happened on Saturday?",
+   "facts": "Today is Friday 25 December 2026.\nThe 7 days before today: Friday 18 December to Thursday 24 December (yesterday).\nFloss: on the list 7 days, ticked 5, left open 2: Wednesday 23 December and Thursday 24 December (yesterday).\nGym: on the list 5 days, ticked 5.\nRead: on the list 1 day, ticked 0, left open 1: Saturday 19 December.",
+   "names": [
+    "Floss",
+    "Gym",
+    "Read"
+   ],
+   "ok": true
+  },
+  {
+   "name": "a review with a list",
+   "ask": "review",
+   "text": "Here is the week.\n- Floss: 5 of 7\n- Gym: 5 of 5",
+   "facts": "Today is Friday 25 December 2026.\nThe 7 days before today: Friday 18 December to Thursday 24 December (yesterday).\nFloss: on the list 7 days, ticked 5, left open 2: Wednesday 23 December and Thursday 24 December (yesterday).\nGym: on the list 5 days, ticked 5.\nRead: on the list 1 day, ticked 0, left open 1: Saturday 19 December.",
+   "names": [
+    "Floss",
+    "Gym",
+    "Read"
+   ],
+   "ok": false,
+   "why": "shape"
+  },
+  {
+   "name": "a review with a numbered list",
+   "ask": "review",
+   "text": "The week.\n1. Floss, 5 of 7",
+   "facts": "Today is Friday 25 December 2026.\nThe 7 days before today: Friday 18 December to Thursday 24 December (yesterday).\nFloss: on the list 7 days, ticked 5, left open 2: Wednesday 23 December and Thursday 24 December (yesterday).\nGym: on the list 5 days, ticked 5.\nRead: on the list 1 day, ticked 0, left open 1: Saturday 19 December.",
+   "names": [
+    "Floss",
+    "Gym",
+    "Read"
+   ],
+   "ok": false,
+   "why": "shape"
+  },
+  {
+   "name": "a review with a dotted list",
+   "ask": "review",
+   "text": "The week.\n  • Floss, 5 of 7",
+   "facts": "Today is Friday 25 December 2026.\nThe 7 days before today: Friday 18 December to Thursday 24 December (yesterday).\nFloss: on the list 7 days, ticked 5, left open 2: Wednesday 23 December and Thursday 24 December (yesterday).\nGym: on the list 5 days, ticked 5.\nRead: on the list 1 day, ticked 0, left open 1: Saturday 19 December.",
+   "names": [
+    "Floss",
+    "Gym",
+    "Read"
+   ],
+   "ok": false,
+   "why": "shape"
+  },
+  {
+   "name": "a review with a bracketed list",
+   "ask": "review",
+   "text": "The week.\n2) Floss, 5 of 7",
+   "facts": "Today is Friday 25 December 2026.\nThe 7 days before today: Friday 18 December to Thursday 24 December (yesterday).\nFloss: on the list 7 days, ticked 5, left open 2: Wednesday 23 December and Thursday 24 December (yesterday).\nGym: on the list 5 days, ticked 5.\nRead: on the list 1 day, ticked 0, left open 1: Saturday 19 December.",
+   "names": [
+    "Floss",
+    "Gym",
+    "Read"
+   ],
+   "ok": false,
+   "why": "shape"
+  },
+  {
+   "name": "a review with two questions",
+   "ask": "review",
+   "text": "Floss was left open on Wednesday and Thursday. Late nights? Or something else?",
+   "facts": "Today is Friday 25 December 2026.\nThe 7 days before today: Friday 18 December to Thursday 24 December (yesterday).\nFloss: on the list 7 days, ticked 5, left open 2: Wednesday 23 December and Thursday 24 December (yesterday).\nGym: on the list 5 days, ticked 5.\nRead: on the list 1 day, ticked 0, left open 1: Saturday 19 December.",
+   "names": [
+    "Floss",
+    "Gym",
+    "Read"
+   ],
+   "ok": false,
+   "why": "day",
+   "what": "nights"
+  },
+  {
+   "name": "a review with three questions",
+   "ask": "review",
+   "text": "Floss? Gym? Read?",
+   "facts": "Today is Friday 25 December 2026.\nThe 7 days before today: Friday 18 December to Thursday 24 December (yesterday).\nFloss: on the list 7 days, ticked 5, left open 2: Wednesday 23 December and Thursday 24 December (yesterday).\nGym: on the list 5 days, ticked 5.\nRead: on the list 1 day, ticked 0, left open 1: Saturday 19 December.",
+   "names": [
+    "Floss",
+    "Gym",
+    "Read"
+   ],
+   "ok": false,
+   "why": "shape"
+  },
+  {
+   "name": "a review with advice",
+   "ask": "review",
+   "text": "Floss was left open on Wednesday and Thursday. You should tie it to brushing.",
+   "facts": "Today is Friday 25 December 2026.\nThe 7 days before today: Friday 18 December to Thursday 24 December (yesterday).\nFloss: on the list 7 days, ticked 5, left open 2: Wednesday 23 December and Thursday 24 December (yesterday).\nGym: on the list 5 days, ticked 5.\nRead: on the list 1 day, ticked 0, left open 1: Saturday 19 December.",
+   "names": [
+    "Floss",
+    "Gym",
+    "Read"
+   ],
+   "ok": false,
+   "why": "banned",
+   "what": "you should"
+  },
+  {
+   "name": "a review with a made-up count",
+   "ask": "review",
+   "text": "Floss was ticked on 6 of 7 days.",
+   "facts": "Today is Friday 25 December 2026.\nThe 7 days before today: Friday 18 December to Thursday 24 December (yesterday).\nFloss: on the list 7 days, ticked 5, left open 2: Wednesday 23 December and Thursday 24 December (yesterday).\nGym: on the list 5 days, ticked 5.\nRead: on the list 1 day, ticked 0, left open 1: Saturday 19 December.",
+   "names": [
+    "Floss",
+    "Gym",
+    "Read"
+   ],
+   "ok": false,
+   "why": "number",
+   "what": "6"
+  },
+  {
+   "name": "a review over the limit",
+   "ask": "review",
+   "text": "Floss was left open on Wednesday and Thursday. Floss was left open on Wednesday and Thursday. Floss was left open on Wednesday and Thursday. Floss was left open on Wednesday and Thursday. Floss was left open on Wednesday and Thursday. Floss was left open on Wednesday and Thursday. Floss was left open on Wednesday and Thursday. Floss was left open on Wednesday and Thursday. Floss was left open on Wednesday and Thursday. Floss was left open on Wednesday and Thursday. Floss was left open on Wednesday and Thursday. Floss was left open on Wednesday and Thursday. Floss was left open on Wednesday and Thursday. Floss was left open on Wednesday and Thursday. Floss was left open on Wednesday and Thursday. Floss was left open on Wednesday and Thursday. Floss was left open on Wednesday and Thursday. Floss was left open on Wednesday and Thursday. Floss was left open on Wednesday and Thursday. Floss was left open on Wednesday and Thursday. Floss was left open on Wednesday and Thursday. Floss was left open on Wednesday and Thursday. Floss was left open on Wednesday and Thursday. Floss was left open on Wednesday and Thursday. Floss was left open on Wednesday and Thursday. Floss was left open on Wednesday and Thursday. Floss was left open on Wednesday and Thursday. Floss was left open on Wednesday and Thursday. Floss was left open on Wednesday and Thursday. Floss was left open on Wednesday and Thursday. Floss was left open on Wednesday and Thursday. Floss was left open on Wednesday and Thursday. Floss was left open on Wednesday and Thursday. Floss was left open on Wednesday and Thursday. Floss was left open on Wednesday and Thursday. Floss was left open on Wednesday and Thursday. Floss was left open on Wednesday and Thursday. Floss was left open on Wednesday and Thursday. Floss was left open on Wednesday and Thursday. ",
+   "facts": "Today is Friday 25 December 2026.\nThe 7 days before today: Friday 18 December to Thursday 24 December (yesterday).\nFloss: on the list 7 days, ticked 5, left open 2: Wednesday 23 December and Thursday 24 December (yesterday).\nGym: on the list 5 days, ticked 5.\nRead: on the list 1 day, ticked 0, left open 1: Saturday 19 December.",
+   "names": [
+    "Floss",
+    "Gym",
+    "Read"
+   ],
+   "ok": false,
+   "why": "long"
+  },
+  {
+   "name": "a talk may give advice",
+   "ask": "talk",
+   "text": "The record shows Floss open on Wednesday and Thursday. You should tie it to brushing, if evenings are the hard part.",
+   "facts": "Today is Friday 25 December 2026.\nThe 28 days before today: Friday 27 November to Thursday 24 December (yesterday).\nFloss: on the list 28 days, ticked 26, left open 2: Wednesday 23 December and Thursday 24 December (yesterday).\nGym: on the list 26 days, ticked 26.\nRead: on the list 22 days, ticked 21, left open 1: Saturday 19 December.\nToday so far: Floss open, Gym ticked.\nwhy do I keep missing Fridays, I did 40 minutes on Monday",
+   "names": [
+    "Floss",
+    "Gym",
+    "Read"
+   ],
+   "ok": false,
+   "why": "day",
+   "what": "evenings"
+  },
+  {
+   "name": "a talk may use the person's own numbers",
+   "ask": "talk",
+   "text": "You wrote 40 minutes on Monday. The record has no Fridays in it for Gym this week, so it can't say.",
+   "facts": "Today is Friday 25 December 2026.\nThe 28 days before today: Friday 27 November to Thursday 24 December (yesterday).\nFloss: on the list 28 days, ticked 26, left open 2: Wednesday 23 December and Thursday 24 December (yesterday).\nGym: on the list 26 days, ticked 26.\nRead: on the list 22 days, ticked 21, left open 1: Saturday 19 December.\nToday so far: Floss open, Gym ticked.\nwhy do I keep missing Fridays, I did 40 minutes on Monday",
+   "names": [
+    "Floss",
+    "Gym",
+    "Read"
+   ],
+   "ok": true
+  },
+  {
+   "name": "a talk may not praise",
+   "ask": "talk",
+   "text": "Gym was ticked on all 5 days. Well done.",
+   "facts": "Today is Friday 25 December 2026.\nThe 28 days before today: Friday 27 November to Thursday 24 December (yesterday).\nFloss: on the list 28 days, ticked 26, left open 2: Wednesday 23 December and Thursday 24 December (yesterday).\nGym: on the list 26 days, ticked 26.\nRead: on the list 22 days, ticked 21, left open 1: Saturday 19 December.\nToday so far: Floss open, Gym ticked.\nwhy do I keep missing Fridays, I did 40 minutes on Monday",
+   "names": [
+    "Floss",
+    "Gym",
+    "Read"
+   ],
+   "ok": false,
+   "why": "banned",
+   "what": "well done"
+  },
+  {
+   "name": "a talk over the limit",
+   "ask": "talk",
+   "text": "Floss was left open on Wednesday and Thursday. Floss was left open on Wednesday and Thursday. Floss was left open on Wednesday and Thursday. Floss was left open on Wednesday and Thursday. Floss was left open on Wednesday and Thursday. Floss was left open on Wednesday and Thursday. Floss was left open on Wednesday and Thursday. Floss was left open on Wednesday and Thursday. Floss was left open on Wednesday and Thursday. Floss was left open on Wednesday and Thursday. Floss was left open on Wednesday and Thursday. Floss was left open on Wednesday and Thursday. Floss was left open on Wednesday and Thursday. Floss was left open on Wednesday and Thursday. Floss was left open on Wednesday and Thursday. Floss was left open on Wednesday and Thursday. Floss was left open on Wednesday and Thursday. Floss was left open on Wednesday and Thursday. Floss was left open on Wednesday and Thursday. Floss was left open on Wednesday and Thursday. ",
+   "facts": "Today is Friday 25 December 2026.\nThe 28 days before today: Friday 27 November to Thursday 24 December (yesterday).\nFloss: on the list 28 days, ticked 26, left open 2: Wednesday 23 December and Thursday 24 December (yesterday).\nGym: on the list 26 days, ticked 26.\nRead: on the list 22 days, ticked 21, left open 1: Saturday 19 December.\nToday so far: Floss open, Gym ticked.\nwhy do I keep missing Fridays, I did 40 minutes on Monday",
+   "names": [
+    "Floss",
+    "Gym",
+    "Read"
+   ],
+   "ok": false,
+   "why": "long"
+  },
+  {
+   "name": "a talk with a table",
+   "ask": "talk",
+   "text": "Floss | 5 of 7",
+   "facts": "Today is Friday 25 December 2026.\nThe 28 days before today: Friday 27 November to Thursday 24 December (yesterday).\nFloss: on the list 28 days, ticked 26, left open 2: Wednesday 23 December and Thursday 24 December (yesterday).\nGym: on the list 26 days, ticked 26.\nRead: on the list 22 days, ticked 21, left open 1: Saturday 19 December.\nToday so far: Floss open, Gym ticked.\nwhy do I keep missing Fridays, I did 40 minutes on Monday",
+   "names": [
+    "Floss",
+    "Gym",
+    "Read"
+   ],
+   "ok": false,
+   "why": "shape"
+  },
+  {
+   "name": "a word that is also a part of the language passes",
+   "ask": "line",
+   "text": "Floss, the constructor of clean teeth, was left open on Wednesday and Thursday. valueOf nothing.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": true
+  },
+  {
+   "name": "a digit from another script is still a number",
+   "ask": "line",
+   "text": "Floss was left open ４ days.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "number",
+   "what": "４"
+  },
+  {
+   "name": "a digit from another script is not the one in the facts",
+   "ask": "line",
+   "text": "Floss was left open on its last ２ days.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "number",
+   "what": "２"
+  },
+  {
+   "name": "thirteen is a number",
+   "ask": "line",
+   "text": "Floss was left open thirteen days.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "number",
+   "what": "thirteen"
+  },
+  {
+   "name": "twenty is 20, which is not there",
+   "ask": "line",
+   "text": "Floss was left open twenty days.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "number",
+   "what": "twenty"
+  },
+  {
+   "name": "twenty-three is not 23",
+   "ask": "line",
+   "text": "Floss was left open on the twenty-third of December.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "number",
+   "what": "twenty"
+  },
+  {
+   "name": "a dozen is 12",
+   "ask": "line",
+   "text": "Floss was left open a dozen days.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "number",
+   "what": "dozen"
+  },
+  {
+   "name": "half is not in the facts",
+   "ask": "line",
+   "text": "Floss was left open half of this week.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "number",
+   "what": "half"
+  },
+  {
+   "name": "a short weekday that is there",
+   "ask": "line",
+   "text": "Floss was left open on Wed and Thu.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": true
+  },
+  {
+   "name": "a short weekday that is not there",
+   "ask": "line",
+   "text": "Floss was left open on Wed and Mon.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "day",
+   "what": "Mon"
+  },
+  {
+   "name": "a short month that is there",
+   "ask": "line",
+   "text": "Floss was left open on 23 Dec and 24 Dec.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": true
+  },
+  {
+   "name": "a short month that is not there",
+   "ask": "line",
+   "text": "Floss was left open on 23 Nov.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "day",
+   "what": "Nov"
+  },
+  {
+   "name": "sat and sun without a capital are words",
+   "ask": "line",
+   "text": "Floss sat open in the sun on Wednesday and Thursday.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": true
+  },
+  {
+   "name": "a time of day is not on record",
+   "ask": "line",
+   "text": "Floss was left open on Wednesday night and Thursday.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "day",
+   "what": "night"
+  },
+  {
+   "name": "mornings is a time of day",
+   "ask": "line",
+   "text": "Floss was left open on the mornings of Wednesday and Thursday.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "day",
+   "what": "mornings"
+  },
+  {
+   "name": "the weekend is not on record",
+   "ask": "review",
+   "text": "Read was left open at the weekend.",
+   "facts": "Today is Friday 25 December 2026.\nThe 7 days before today: Friday 18 December to Thursday 24 December (yesterday).\nFloss: on the list 7 days, ticked 5, left open 2: Wednesday 23 December and Thursday 24 December (yesterday).\nGym: on the list 5 days, ticked 5.\nRead: on the list 1 day, ticked 0, left open 1: Saturday 19 December.",
+   "names": [
+    "Floss",
+    "Gym",
+    "Read"
+   ],
+   "ok": false,
+   "why": "day",
+   "what": "weekend"
+  },
+  {
+   "name": "a talk may use the person's own time of day",
+   "ask": "talk",
+   "text": "You asked about nights. The record holds days only: Floss was open on Wednesday and Thursday.",
+   "facts": "Today is Friday 25 December 2026.\nThe 28 days before today: Friday 27 November to Thursday 24 December (yesterday).\nFloss: on the list 28 days, ticked 26, left open 2: Wednesday 23 December and Thursday 24 December (yesterday).\nGym: on the list 26 days, ticked 26.\nRead: on the list 22 days, ticked 21, left open 1: Saturday 19 December.\nToday so far: Floss open, Gym ticked.\nwhy do I keep missing Fridays, I did 40 minutes on Monday at night",
+   "names": [
+    "Floss",
+    "Gym",
+    "Read"
+   ],
+   "ok": true
+  },
+  {
+   "name": "a talk may not bring its own time of day",
+   "ask": "talk",
+   "text": "Floss was open on Wednesday evening.",
+   "facts": "Today is Friday 25 December 2026.\nThe 28 days before today: Friday 27 November to Thursday 24 December (yesterday).\nFloss: on the list 28 days, ticked 26, left open 2: Wednesday 23 December and Thursday 24 December (yesterday).\nGym: on the list 26 days, ticked 26.\nRead: on the list 22 days, ticked 21, left open 1: Saturday 19 December.\nToday so far: Floss open, Gym ticked.\nwhy do I keep missing Fridays, I did 40 minutes on Monday",
+   "names": [
+    "Floss",
+    "Gym",
+    "Read"
+   ],
+   "ok": false,
+   "why": "day",
+   "what": "evening"
+  },
+  {
+   "name": "a name is a word of its own: Flossing is not Floss",
+   "ask": "line",
+   "text": "Flossing was left open on Wednesday and Thursday.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "name"
+  },
+  {
+   "name": "a name next to marks is still the name",
+   "ask": "line",
+   "text": "(Floss) was left open on Wednesday and Thursday; Floss's days.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": true
+  },
+  {
+   "name": "a name called Sat does not hide Saturday",
+   "ask": "line",
+   "text": "Sat was left open on Saturday.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Sat\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Sat"
+   ],
+   "ok": false,
+   "why": "day",
+   "what": "Saturday"
+  },
+  {
+   "name": "a name called Sat may be written",
+   "ask": "line",
+   "text": "Sat was left open on Wednesday and Thursday.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Sat\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Sat"
+   ],
+   "ok": true
+  },
+  {
+   "name": "a weekday in a name is not a day on record",
+   "ask": "review",
+   "text": "Monday yoga was left open on Monday.",
+   "facts": "Today is Friday 25 December 2026.\nThe 7 days before today: Friday 18 December to Thursday 24 December (yesterday).\nMonday yoga: on the list 7 days, ticked 5, left open 2: Wednesday 23 December and Thursday 24 December (yesterday).",
+   "names": [
+    "Monday yoga"
+   ],
+   "ok": false,
+   "why": "day",
+   "what": "Monday"
+  },
+  {
+   "name": "a weekday in a name, the name alone",
+   "ask": "review",
+   "text": "Monday yoga was left open on Wednesday and Thursday.",
+   "facts": "Today is Friday 25 December 2026.\nThe 7 days before today: Friday 18 December to Thursday 24 December (yesterday).\nMonday yoga: on the list 7 days, ticked 5, left open 2: Wednesday 23 December and Thursday 24 December (yesterday).",
+   "names": [
+    "Monday yoga"
+   ],
+   "ok": true
+  },
+  {
+   "name": "a number and a time of day in names are not on record",
+   "ask": "review",
+   "text": "Morning run was ticked 20 times, always in the morning.",
+   "facts": "Today is Friday 25 December 2026.\nThe 7 days before today: Friday 18 December to Thursday 24 December (yesterday).\nMorning run: on the list 7 days, ticked 5, left open 2: Wednesday 23 December and Thursday 24 December (yesterday).\nRead 20 pages: on the list 7 days, ticked 7.",
+   "names": [
+    "Morning run",
+    "Read 20 pages"
+   ],
+   "ok": false,
+   "why": "number",
+   "what": "20"
+  },
+  {
+   "name": "a time of day in a name is not on record",
+   "ask": "review",
+   "text": "Morning run was left open on 2 days, each in the morning.",
+   "facts": "Today is Friday 25 December 2026.\nThe 7 days before today: Friday 18 December to Thursday 24 December (yesterday).\nMorning run: on the list 7 days, ticked 5, left open 2: Wednesday 23 December and Thursday 24 December (yesterday).\nRead 20 pages: on the list 7 days, ticked 7.",
+   "names": [
+    "Morning run",
+    "Read 20 pages"
+   ],
+   "ok": false,
+   "why": "day",
+   "what": "morning"
+  },
+  {
+   "name": "names with a number and a time of day, written whole",
+   "ask": "review",
+   "text": "Morning run was left open on 2 days. Read 20 pages was ticked on all 7.",
+   "facts": "Today is Friday 25 December 2026.\nThe 7 days before today: Friday 18 December to Thursday 24 December (yesterday).\nMorning run: on the list 7 days, ticked 5, left open 2: Wednesday 23 December and Thursday 24 December (yesterday).\nRead 20 pages: on the list 7 days, ticked 7.",
+   "names": [
+    "Morning run",
+    "Read 20 pages"
+   ],
+   "ok": true
+  },
+  {
+   "name": "a name with a curly apostrophe, written curly",
+   "ask": "line",
+   "text": "Mum’s call was left open on Wednesday and Thursday.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Mum’s call\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Mum’s call"
+   ],
+   "ok": true
+  },
+  {
+   "name": "a name with a curly apostrophe, written straight",
+   "ask": "line",
+   "text": "Mum's call was left open on Wednesday and Thursday.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Mum’s call\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Mum’s call"
+   ],
+   "ok": true
+  },
+  {
+   "name": "a name with a straight apostrophe, written curly",
+   "ask": "line",
+   "text": "Mum’s call was left open on Wednesday and Thursday.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Mum's call\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Mum's call"
+   ],
+   "ok": true
+  },
+  {
+   "name": "short weekdays in capitals",
+   "ask": "line",
+   "text": "Floss was left open on WED and THURS.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": true
+  },
+  {
+   "name": "a short weekday in capitals that is not there",
+   "ask": "line",
+   "text": "Floss was left open on MON and TUES.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "day",
+   "what": "MON"
+  },
+  {
+   "name": "Weds is Wednesday",
+   "ask": "line",
+   "text": "Floss was left open on Weds and Thurs.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": true
+  },
+  {
+   "name": "thus is not Thursday",
+   "ask": "line",
+   "text": "Floss was thus left open on Wednesday and Thursday.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": true
+  },
+  {
+   "name": "a month in small letters",
+   "ask": "line",
+   "text": "Floss was left open on 23 december and 24 DECEMBER.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": true
+  },
+  {
+   "name": "a month in small letters that is not there",
+   "ask": "line",
+   "text": "Floss was left open on january 23.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "day",
+   "what": "january"
+  },
+  {
+   "name": "a month in capitals that is not there",
+   "ask": "line",
+   "text": "Floss was left open on 23 JANUARY.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "day",
+   "what": "JANUARY"
+  },
+  {
+   "name": "March with a capital is a month",
+   "ask": "line",
+   "text": "Floss was left open in March.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "day",
+   "what": "March"
+  },
+  {
+   "name": "a short month in small letters",
+   "ask": "line",
+   "text": "Floss was left open on 23 nov.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "day",
+   "what": "nov"
+  },
+  {
+   "name": "mar without a capital is a word",
+   "ask": "line",
+   "text": "Floss: nothing to mar Wednesday and Thursday.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": true
+  },
+  {
+   "name": "May next to a number is a month",
+   "ask": "line",
+   "text": "Floss was left open on 24 May.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "day",
+   "what": "May"
+  },
+  {
+   "name": "May before a number is a month",
+   "ask": "line",
+   "text": "Floss was left open on May 24.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "day",
+   "what": "May"
+  },
+  {
+   "name": "May after a date with letters is a month",
+   "ask": "line",
+   "text": "Floss was left open on the 24th of May.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "day",
+   "what": "May"
+  },
+  {
+   "name": "May at the start of a sentence is a word",
+   "ask": "line",
+   "text": "May Floss rest. It was left open on Wednesday and Thursday.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": true
+  },
+  {
+   "name": "May in the facts allows May",
+   "ask": "line",
+   "text": "Floss was left open on 3 May and 4 May.",
+   "facts": "Today is Wednesday 5 May 2027.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Monday 3 May and Tuesday 4 May (yesterday).\nBefore that it was ticked on Sunday 2 May.",
+   "names": [
+    "Floss"
+   ],
+   "ok": true
+  },
+  {
+   "name": "a named day is not on record",
+   "ask": "line",
+   "text": "Floss was left open on Christmas Eve.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "day",
+   "what": "Christmas"
+  },
+  {
+   "name": "Xmas is a named day",
+   "ask": "line",
+   "text": "Floss was left open before Xmas.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "day",
+   "what": "Xmas"
+  },
+  {
+   "name": "weekdays is not on record",
+   "ask": "line",
+   "text": "Floss is left open on weekdays.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "day",
+   "what": "weekdays"
+  },
+  {
+   "name": "the same weekday says nothing new",
+   "ask": "line",
+   "text": "Floss was left open on Wednesday and Thursday, never the same weekday.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": true
+  },
+  {
+   "name": "weeknights are not on record",
+   "ask": "line",
+   "text": "Floss is left open on weeknights.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "day",
+   "what": "weeknights"
+  },
+  {
+   "name": "midday, bedtime and overnight are times of day",
+   "ask": "line",
+   "text": "Floss was left open at bedtime.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "day",
+   "what": "bedtime"
+  },
+  {
+   "name": "a clock time is not on record",
+   "ask": "line",
+   "text": "Floss was left open at 2 pm on Wednesday.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "day",
+   "what": "2 pm"
+  },
+  {
+   "name": "a clock time with no space",
+   "ask": "line",
+   "text": "Floss was left open at 2pm.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "day",
+   "what": "2pm"
+  },
+  {
+   "name": "a clock time with dots",
+   "ask": "line",
+   "text": "Floss was left open at 2 p.m. on Wednesday.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "day",
+   "what": "2 p.m."
+  },
+  {
+   "name": "a clock time with a colon fails on its number first",
+   "ask": "line",
+   "text": "Floss was left open at 7:30.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "number",
+   "what": "7"
+  },
+  {
+   "name": "a clock time whose digits are on record",
+   "ask": "line",
+   "text": "Floss was left open at 23:24.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "day",
+   "what": "23:24"
+  },
+  {
+   "name": "o'clock is a time",
+   "ask": "line",
+   "text": "Floss was left open at 2 o’clock.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "day",
+   "what": "2 o'clock"
+  },
+  {
+   "name": "I am is not a time",
+   "ask": "talk",
+   "text": "The record has 2 open days. I am not able to say why.",
+   "facts": "Today is Friday 25 December 2026.\nThe 28 days before today: Friday 27 November to Thursday 24 December (yesterday).\nFloss: on the list 28 days, ticked 26, left open 2: Wednesday 23 December and Thursday 24 December (yesterday).\nGym: on the list 26 days, ticked 26.\nRead: on the list 22 days, ticked 21, left open 1: Saturday 19 December.\nToday so far: Floss open, Gym ticked.\nwhy do I keep missing Fridays, I did 40 minutes on Monday",
+   "names": [
+    "Floss",
+    "Gym",
+    "Read"
+   ],
+   "ok": true
+  },
+  {
+   "name": "a talk may use the person's own clock time",
+   "ask": "talk",
+   "text": "You wrote 7:30. The record holds days only.",
+   "facts": "Today is Friday 25 December 2026.\nThe 28 days before today: Friday 27 November to Thursday 24 December (yesterday).\nFloss: on the list 28 days, ticked 26, left open 2: Wednesday 23 December and Thursday 24 December (yesterday).\nGym: on the list 26 days, ticked 26.\nRead: on the list 22 days, ticked 21, left open 1: Saturday 19 December.\nToday so far: Floss open, Gym ticked.\nwhy do I keep missing Fridays, I did 40 minutes on Monday\nI do it at 7:30",
+   "names": [
+    "Floss",
+    "Gym",
+    "Read"
+   ],
+   "ok": true
+  },
+  {
+   "name": "a talk may not bring its own clock time",
+   "ask": "talk",
+   "text": "Floss was left open at 5 pm.",
+   "facts": "Today is Friday 25 December 2026.\nThe 28 days before today: Friday 27 November to Thursday 24 December (yesterday).\nFloss: on the list 28 days, ticked 26, left open 2: Wednesday 23 December and Thursday 24 December (yesterday).\nGym: on the list 26 days, ticked 26.\nRead: on the list 22 days, ticked 21, left open 1: Saturday 19 December.\nToday so far: Floss open, Gym ticked.\nwhy do I keep missing Fridays, I did 40 minutes on Monday",
+   "names": [
+    "Floss",
+    "Gym",
+    "Read"
+   ],
+   "ok": false,
+   "why": "number",
+   "what": "5"
+  },
+  {
+   "name": "zero is 0, which a review holds",
+   "ask": "review",
+   "text": "Read was ticked zero times.",
+   "facts": "Today is Friday 25 December 2026.\nThe 7 days before today: Friday 18 December to Thursday 24 December (yesterday).\nFloss: on the list 7 days, ticked 5, left open 2: Wednesday 23 December and Thursday 24 December (yesterday).\nGym: on the list 5 days, ticked 5.\nRead: on the list 1 day, ticked 0, left open 1: Saturday 19 December.",
+   "names": [
+    "Floss",
+    "Gym",
+    "Read"
+   ],
+   "ok": true
+  },
+  {
+   "name": "zero is not in a line's facts",
+   "ask": "line",
+   "text": "Floss was ticked zero times.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "number",
+   "what": "zero"
+  },
+  {
+   "name": "thirteenth is 13",
+   "ask": "line",
+   "text": "Floss was left open on the thirteenth.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "number",
+   "what": "thirteenth"
+  },
+  {
+   "name": "twentieth is 20",
+   "ask": "line",
+   "text": "Floss was left open on the twentieth.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "number",
+   "what": "twentieth"
+  },
+  {
+   "name": "a couple is 2",
+   "ask": "line",
+   "text": "Floss was left open a couple of days, Wednesday and Thursday.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": true
+  },
+  {
+   "name": "a couple is 2, which is not there",
+   "ask": "line",
+   "text": "Gym was left open a couple of times.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Gym\nIt is on today's list and not ticked yet.\nIt was left open on the last 3 Fridays: 4 December, 11 December and 18 December.\nIn the 7 days before today it was ticked on: Saturday 19 December, Sunday 20 December, Monday 21 December, Tuesday 22 December, Wednesday 23 December and Thursday 24 December (yesterday).",
+   "names": [
+    "Gym"
+   ],
+   "ok": false,
+   "why": "number",
+   "what": "couple"
+  },
+  {
+   "name": "a fortnight is 14",
+   "ask": "line",
+   "text": "Floss was left open for a fortnight.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "number",
+   "what": "fortnight"
+  },
+  {
+   "name": "double is 2 and triple is 3",
+   "ask": "line",
+   "text": "Floss: double the open days, then triple.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "number",
+   "what": "triple"
+  },
+  {
+   "name": "threefold is 3",
+   "ask": "line",
+   "text": "Floss was left open threefold.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "number",
+   "what": "threefold"
+  },
+  {
+   "name": "twofold is 2",
+   "ask": "line",
+   "text": "Floss was left open twofold, Wednesday and Thursday.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": true
+  },
+  {
+   "name": "manifold is a word",
+   "ask": "line",
+   "text": "Floss, in its manifold ways, was left open on Wednesday and Thursday.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": true
+  },
+  {
+   "name": "dozens is not a number on record",
+   "ask": "line",
+   "text": "Floss was left open dozens of times.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "number",
+   "what": "dozens"
+  },
+  {
+   "name": "hundreds is not a number on record",
+   "ask": "line",
+   "text": "Floss was left open hundreds of times.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "number",
+   "what": "hundreds"
+  },
+  {
+   "name": "a quarter is not on record",
+   "ask": "line",
+   "text": "Floss was left open a quarter of the days.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "number",
+   "what": "quarter"
+  },
+  {
+   "name": "a half sign is not on record",
+   "ask": "line",
+   "text": "Floss was left open ½ the days.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "number",
+   "what": "½"
+  },
+  {
+   "name": "a circled number is not on record",
+   "ask": "line",
+   "text": "Floss was left open ② days.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "number",
+   "what": "②"
+  },
+  {
+   "name": "a Roman number sign is not on record",
+   "ask": "line",
+   "text": "Floss was left open Ⅳ days.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "number",
+   "what": "Ⅳ"
+  },
+  {
+   "name": "a talk may use the person's own half",
+   "ask": "talk",
+   "text": "You wrote half. The record holds 2 open days.",
+   "facts": "Today is Friday 25 December 2026.\nThe 28 days before today: Friday 27 November to Thursday 24 December (yesterday).\nFloss: on the list 28 days, ticked 26, left open 2: Wednesday 23 December and Thursday 24 December (yesterday).\nGym: on the list 26 days, ticked 26.\nRead: on the list 22 days, ticked 21, left open 1: Saturday 19 December.\nToday so far: Floss open, Gym ticked.\nwhy do I keep missing Fridays, I did 40 minutes on Monday\nhalf the week",
+   "names": [
+    "Floss",
+    "Gym",
+    "Read"
+   ],
+   "ok": true
+  },
+  {
+   "name": "a list after a return",
+   "ask": "review",
+   "text": "The week.\r- Floss, 5 of 7",
+   "facts": "Today is Friday 25 December 2026.\nThe 7 days before today: Friday 18 December to Thursday 24 December (yesterday).\nFloss: on the list 7 days, ticked 5, left open 2: Wednesday 23 December and Thursday 24 December (yesterday).\nGym: on the list 5 days, ticked 5.\nRead: on the list 1 day, ticked 0, left open 1: Saturday 19 December.",
+   "names": [
+    "Floss",
+    "Gym",
+    "Read"
+   ],
+   "ok": false,
+   "why": "shape"
+  },
+  {
+   "name": "a review may count from the change of days",
+   "ask": "review",
+   "text": "Since Wednesday 23 December Gym was on the list 2 days: ticked 1, left open on Thursday.",
+   "facts": "Today is Friday 25 December 2026.\nThe 7 days before today: Friday 18 December to Thursday 24 December (yesterday).\nGym, since its days were changed on Wednesday 23 December: on the list 2 days, ticked 1, left open 1: Thursday 24 December (yesterday).",
+   "names": [
+    "Gym"
+   ],
+   "ok": true
+  },
+  {
+   "name": "a review may not count before the change of days",
+   "ask": "review",
+   "text": "Gym was ticked on Monday 21 December and left open on Thursday.",
+   "facts": "Today is Friday 25 December 2026.\nThe 7 days before today: Friday 18 December to Thursday 24 December (yesterday).\nGym, since its days were changed on Wednesday 23 December: on the list 2 days, ticked 1, left open 1: Thursday 24 December (yesterday).",
+   "names": [
+    "Gym"
+   ],
+   "ok": false,
+   "why": "number",
+   "what": "21"
+  },
+  {
+   "name": "no names at all: a line can't hold one",
+   "ask": "line",
+   "text": "Floss was left open on Wednesday and Thursday.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [],
+   "ok": false,
+   "why": "name"
+  },
+  {
+   "name": "two thirds: the 3 is not on record",
+   "ask": "line",
+   "text": "Floss was left open on two thirds of the days.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "number",
+   "what": "thirds"
+  },
+  {
+   "name": "thirds alone is 3",
+   "ask": "line",
+   "text": "Floss was left open in thirds.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "number",
+   "what": "thirds"
+  },
+  {
+   "name": "a fraction with a hyphen",
+   "ask": "line",
+   "text": "Floss was left open on two-fifths of the days.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "number",
+   "what": "fifths"
+  },
+  {
+   "name": "twos is 2",
+   "ask": "line",
+   "text": "Floss was left open in twos, Wednesday and Thursday.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": true
+  },
+  {
+   "name": "sixes is 6",
+   "ask": "line",
+   "text": "Floss was left open in sixes.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "number",
+   "what": "sixes"
+  },
+  {
+   "name": "twenties is 20",
+   "ask": "line",
+   "text": "Floss was left open in the twenties.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "number",
+   "what": "twenties"
+  },
+  {
+   "name": "tens and a unit run together",
+   "ask": "line",
+   "text": "Floss was left open twentythree times.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "number",
+   "what": "twentythree"
+  },
+  {
+   "name": "tens and one run together",
+   "ask": "line",
+   "text": "Floss was left open twentyone times.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "number",
+   "what": "twentyone"
+  },
+  {
+   "name": "tens and a unit run together, both on record",
+   "ask": "talk",
+   "text": "You wrote 20 and 3: twentythree.",
+   "facts": "Today is Friday 25 December 2026.\nThe 28 days before today: Friday 27 November to Thursday 24 December (yesterday).\nFloss: on the list 28 days, ticked 26, left open 2: Wednesday 23 December and Thursday 24 December (yesterday).\nGym: on the list 26 days, ticked 26.\nRead: on the list 22 days, ticked 21, left open 1: Saturday 19 December.\nToday so far: Floss open, Gym ticked.\nwhy do I keep missing Fridays, I did 40 minutes on Monday\n20 and 3",
+   "names": [
+    "Floss",
+    "Gym",
+    "Read"
+   ],
+   "ok": true
+  },
+  {
+   "name": "halved needs half on record",
+   "ask": "line",
+   "text": "Floss was halved on Wednesday and Thursday.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "number",
+   "what": "halved"
+  },
+  {
+   "name": "halfway needs half on record",
+   "ask": "line",
+   "text": "Floss was left open halfway through.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "number",
+   "what": "halfway"
+  },
+  {
+   "name": "a talk may say halfway after the person's half",
+   "ask": "talk",
+   "text": "You wrote half. Halfway is not in the record.",
+   "facts": "Today is Friday 25 December 2026.\nThe 28 days before today: Friday 27 November to Thursday 24 December (yesterday).\nFloss: on the list 28 days, ticked 26, left open 2: Wednesday 23 December and Thursday 24 December (yesterday).\nGym: on the list 26 days, ticked 26.\nRead: on the list 22 days, ticked 21, left open 1: Saturday 19 December.\nToday so far: Floss open, Gym ticked.\nwhy do I keep missing Fridays, I did 40 minutes on Monday\nhalf the week",
+   "names": [
+    "Floss",
+    "Gym",
+    "Read"
+   ],
+   "ok": true
+  },
+  {
+   "name": "tripled is 3",
+   "ask": "line",
+   "text": "Floss: the open days tripled.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "number",
+   "what": "tripled"
+  },
+  {
+   "name": "doubled is 2",
+   "ask": "line",
+   "text": "Floss: the open days doubled, Wednesday and Thursday.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": true
+  },
+  {
+   "name": "quadrupled is 4",
+   "ask": "line",
+   "text": "Floss: the open days quadrupled.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "number",
+   "what": "quadrupled"
+  },
+  {
+   "name": "seconds is not a number",
+   "ask": "line",
+   "text": "Floss was left open on Wednesday and Thursday, seconds apart.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": true
+  },
+  {
+   "name": "a clock time after a hard space",
+   "ask": "line",
+   "text": "Floss was left open at 2 pm.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "day",
+   "what": "2 pm"
+  },
+  {
+   "name": "a clock time after a narrow hard space",
+   "ask": "line",
+   "text": "Floss was left open at 2 pm.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "day",
+   "what": "2 pm"
+  },
+  {
+   "name": "a clock time after two spaces",
+   "ask": "line",
+   "text": "Floss was left open at 2  pm.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "day",
+   "what": "2  pm"
+  },
+  {
+   "name": "a clock time after a hyphen",
+   "ask": "line",
+   "text": "Floss was left open at 2-pm.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "day",
+   "what": "2-pm"
+  },
+  {
+   "name": "a clock time in capitals",
+   "ask": "line",
+   "text": "Floss was left open at 2 PM.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "day",
+   "what": "2 PM"
+  },
+  {
+   "name": "a clock time written with h",
+   "ask": "line",
+   "text": "Floss was left open at 23h.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "day",
+   "what": "23h"
+  },
+  {
+   "name": "a number and a word that starts with h",
+   "ask": "line",
+   "text": "Floss was left open on 2 hot days, Wednesday and Thursday.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": true
+  },
+  {
+   "name": "an hour is not on record",
+   "ask": "line",
+   "text": "Floss was left open for 2 hours.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "day",
+   "what": "hours"
+  },
+  {
+   "name": "a minute is not on record",
+   "ask": "line",
+   "text": "Floss was left open for a minute.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "day",
+   "what": "minute"
+  },
+  {
+   "name": "May after a hyphen is a month",
+   "ask": "line",
+   "text": "Floss was left open on 24-May.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "day",
+   "what": "May"
+  },
+  {
+   "name": "May after two spaces is a month",
+   "ask": "line",
+   "text": "Floss was left open on the 24th  May.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "day",
+   "what": "May"
+  },
+  {
+   "name": "May after a line break is a month",
+   "ask": "review",
+   "text": "Floss was left open on 24\nMay.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "day",
+   "what": "May"
+  },
+  {
+   "name": "May before the and a number is a month",
+   "ask": "line",
+   "text": "Floss was left open on May the 24th.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "day",
+   "what": "May"
+  },
+  {
+   "name": "May and a comma before a number is a month",
+   "ask": "line",
+   "text": "Floss was left open in May, 24 of them.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "day",
+   "what": "May"
+  },
+  {
+   "name": "May after a full stop is a word",
+   "ask": "line",
+   "text": "Floss was left open on its last 2. May it rest.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": true
+  },
+  {
+   "name": "New Year is a named day",
+   "ask": "line",
+   "text": "Floss was left open on New Year's Day.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "day",
+   "what": "New Year"
+  },
+  {
+   "name": "new-year in small letters is a named day",
+   "ask": "line",
+   "text": "Floss was left open at new-year.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "day",
+   "what": "new-year"
+  },
+  {
+   "name": "Boxing Day is a named day",
+   "ask": "line",
+   "text": "Floss was left open on Boxing Day.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "day",
+   "what": "Boxing Day"
+  },
+  {
+   "name": "a talk may use the person's own Boxing Day",
+   "ask": "talk",
+   "text": "You wrote Boxing Day. The record has 2 open days.",
+   "facts": "Today is Friday 25 December 2026.\nThe 28 days before today: Friday 27 November to Thursday 24 December (yesterday).\nFloss: on the list 28 days, ticked 26, left open 2: Wednesday 23 December and Thursday 24 December (yesterday).\nGym: on the list 26 days, ticked 26.\nRead: on the list 22 days, ticked 21, left open 1: Saturday 19 December.\nToday so far: Floss open, Gym ticked.\nwhy do I keep missing Fridays, I did 40 minutes on Monday\nboxing day was hard",
+   "names": [
+    "Floss",
+    "Gym",
+    "Read"
+   ],
+   "ok": true
+  },
+  {
+   "name": "midweek is not on record",
+   "ask": "line",
+   "text": "Floss is left open midweek.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "day",
+   "what": "midweek"
+  },
+  {
+   "name": "nightly is a time of day",
+   "ask": "line",
+   "text": "Floss is left open nightly.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "day",
+   "what": "nightly"
+  },
+  {
+   "name": "Diwali is a named day",
+   "ask": "line",
+   "text": "Floss was left open over Diwali.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "day",
+   "what": "Diwali"
+  },
+  {
+   "name": "Valentine's is a named day",
+   "ask": "line",
+   "text": "Floss was left open on Valentine’s Day.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "day",
+   "what": "Valentine"
+  },
+  {
+   "name": "a talk may say the person's own time",
+   "ask": "talk",
+   "text": "You wrote 2 pm. The record has 2 open days.",
+   "facts": "Today is Friday 25 December 2026.\nThe 28 days before today: Friday 27 November to Thursday 24 December (yesterday).\nFloss: on the list 28 days, ticked 26, left open 2: Wednesday 23 December and Thursday 24 December (yesterday).\nGym: on the list 26 days, ticked 26.\nRead: on the list 22 days, ticked 21, left open 1: Saturday 19 December.\nToday so far: Floss open, Gym ticked.\nwhy do I keep missing Fridays, I did 40 minutes on Monday\nat 2 pm I stop",
+   "names": [
+    "Floss",
+    "Gym",
+    "Read"
+   ],
+   "ok": true
+  },
+  {
+   "name": "the same time written another way",
+   "ask": "talk",
+   "text": "You wrote 2 P.M. The record has 2 open days.",
+   "facts": "Today is Friday 25 December 2026.\nThe 28 days before today: Friday 27 November to Thursday 24 December (yesterday).\nFloss: on the list 28 days, ticked 26, left open 2: Wednesday 23 December and Thursday 24 December (yesterday).\nGym: on the list 26 days, ticked 26.\nRead: on the list 22 days, ticked 21, left open 1: Saturday 19 December.\nToday so far: Floss open, Gym ticked.\nwhy do I keep missing Fridays, I did 40 minutes on Monday\nat 2pm I stop",
+   "names": [
+    "Floss",
+    "Gym",
+    "Read"
+   ],
+   "ok": true
+  },
+  {
+   "name": "am is not the pm the person wrote",
+   "ask": "talk",
+   "text": "You wrote 2 am. The record has 2 open days.",
+   "facts": "Today is Friday 25 December 2026.\nThe 28 days before today: Friday 27 November to Thursday 24 December (yesterday).\nFloss: on the list 28 days, ticked 26, left open 2: Wednesday 23 December and Thursday 24 December (yesterday).\nGym: on the list 26 days, ticked 26.\nRead: on the list 22 days, ticked 21, left open 1: Saturday 19 December.\nToday so far: Floss open, Gym ticked.\nwhy do I keep missing Fridays, I did 40 minutes on Monday\nat 2 pm I stop",
+   "names": [
+    "Floss",
+    "Gym",
+    "Read"
+   ],
+   "ok": false,
+   "why": "day",
+   "what": "2 am"
+  },
+  {
+   "name": "12 pm is not 2 pm",
+   "ask": "talk",
+   "text": "You wrote 2 pm. The record has 2 open days.",
+   "facts": "Today is Friday 25 December 2026.\nThe 28 days before today: Friday 27 November to Thursday 24 December (yesterday).\nFloss: on the list 28 days, ticked 26, left open 2: Wednesday 23 December and Thursday 24 December (yesterday).\nGym: on the list 26 days, ticked 26.\nRead: on the list 22 days, ticked 21, left open 1: Saturday 19 December.\nToday so far: Floss open, Gym ticked.\nwhy do I keep missing Fridays, I did 40 minutes on Monday\nat 12 pm I stop",
+   "names": [
+    "Floss",
+    "Gym",
+    "Read"
+   ],
+   "ok": false,
+   "why": "day",
+   "what": "2 pm"
+  },
+  {
+   "name": "7:30 pm is not the 7:30 the person wrote",
+   "ask": "talk",
+   "text": "You wrote 7:30 pm. The record has 2 open days.",
+   "facts": "Today is Friday 25 December 2026.\nThe 28 days before today: Friday 27 November to Thursday 24 December (yesterday).\nFloss: on the list 28 days, ticked 26, left open 2: Wednesday 23 December and Thursday 24 December (yesterday).\nGym: on the list 26 days, ticked 26.\nRead: on the list 22 days, ticked 21, left open 1: Saturday 19 December.\nToday so far: Floss open, Gym ticked.\nwhy do I keep missing Fridays, I did 40 minutes on Monday\nat 7:30 I stop",
+   "names": [
+    "Floss",
+    "Gym",
+    "Read"
+   ],
+   "ok": false,
+   "why": "day",
+   "what": "7:30 pm"
+  },
+  {
+   "name": "7:30 after the person's 7:30",
+   "ask": "talk",
+   "text": "You wrote 7:30. The record has 2 open days.",
+   "facts": "Today is Friday 25 December 2026.\nThe 28 days before today: Friday 27 November to Thursday 24 December (yesterday).\nFloss: on the list 28 days, ticked 26, left open 2: Wednesday 23 December and Thursday 24 December (yesterday).\nGym: on the list 26 days, ticked 26.\nRead: on the list 22 days, ticked 21, left open 1: Saturday 19 December.\nToday so far: Floss open, Gym ticked.\nwhy do I keep missing Fridays, I did 40 minutes on Monday\nat 7:30 I stop",
+   "names": [
+    "Floss",
+    "Gym",
+    "Read"
+   ],
+   "ok": true
+  },
+  {
+   "name": "14:00 is not the 2 pm the person wrote",
+   "ask": "talk",
+   "text": "You wrote 14:00. The record has 2 open days.",
+   "facts": "Today is Friday 25 December 2026.\nThe 28 days before today: Friday 27 November to Thursday 24 December (yesterday).\nFloss: on the list 28 days, ticked 26, left open 2: Wednesday 23 December and Thursday 24 December (yesterday).\nGym: on the list 26 days, ticked 26.\nRead: on the list 22 days, ticked 21, left open 1: Saturday 19 December.\nToday so far: Floss open, Gym ticked.\nwhy do I keep missing Fridays, I did 40 minutes on Monday\nat 2 pm I stop, 14 and 00",
+   "names": [
+    "Floss",
+    "Gym",
+    "Read"
+   ],
+   "ok": false,
+   "why": "day",
+   "what": "14:00"
+  },
+  {
+   "name": "o'clock after the person's o'clock",
+   "ask": "talk",
+   "text": "You wrote 7 o’clock. The record has 2 open days.",
+   "facts": "Today is Friday 25 December 2026.\nThe 28 days before today: Friday 27 November to Thursday 24 December (yesterday).\nFloss: on the list 28 days, ticked 26, left open 2: Wednesday 23 December and Thursday 24 December (yesterday).\nGym: on the list 26 days, ticked 26.\nRead: on the list 22 days, ticked 21, left open 1: Saturday 19 December.\nToday so far: Floss open, Gym ticked.\nwhy do I keep missing Fridays, I did 40 minutes on Monday\nat 7 oclock I stop",
+   "names": [
+    "Floss",
+    "Gym",
+    "Read"
+   ],
+   "ok": true
+  },
+  {
+   "name": "May after a word is a month",
+   "ask": "line",
+   "text": "Floss was left open back in May.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "day",
+   "what": "May"
+  },
+  {
+   "name": "May after last is a month",
+   "ask": "line",
+   "text": "Floss was left open since last May.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "day",
+   "what": "May"
+  },
+  {
+   "name": "May opening a question is a word",
+   "ask": "line",
+   "text": "Floss was left open on Wednesday and Thursday. May I ask why?",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": true
+  },
+  {
+   "name": "May after a slash is a month",
+   "ask": "line",
+   "text": "Floss was left open on 24/May.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "day",
+   "what": "May"
+  },
+  {
+   "name": "May after an en dash is a month",
+   "ask": "line",
+   "text": "Floss was left open on 24–May.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "day",
+   "what": "May"
+  },
+  {
+   "name": "a clock time after an en dash",
+   "ask": "line",
+   "text": "Floss was left open at 2–pm.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "day",
+   "what": "2–pm"
+  },
+  {
+   "name": "a.m. with no number",
+   "ask": "line",
+   "text": "Floss was left open in the a.m.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "day",
+   "what": "a.m."
+  },
+  {
+   "name": "PM with no number",
+   "ask": "line",
+   "text": "Floss was left open in the PM.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "day",
+   "what": "PM"
+  },
+  {
+   "name": "am in small letters is a word",
+   "ask": "talk",
+   "text": "I am reading the record: 2 open days.",
+   "facts": "Today is Friday 25 December 2026.\nThe 28 days before today: Friday 27 November to Thursday 24 December (yesterday).\nFloss: on the list 28 days, ticked 26, left open 2: Wednesday 23 December and Thursday 24 December (yesterday).\nGym: on the list 26 days, ticked 26.\nRead: on the list 22 days, ticked 21, left open 1: Saturday 19 December.\nToday so far: Floss open, Gym ticked.\nwhy do I keep missing Fridays, I did 40 minutes on Monday",
+   "names": [
+    "Floss",
+    "Gym",
+    "Read"
+   ],
+   "ok": true
+  },
+  {
+   "name": "a time written 22h23",
+   "ask": "line",
+   "text": "Floss was left open at 22h23.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "day",
+   "what": "22h23"
+  },
+  {
+   "name": "hrs is hours",
+   "ask": "line",
+   "text": "Floss was left open for 2 hrs.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "day",
+   "what": "hrs"
+  },
+  {
+   "name": "mins is minutes",
+   "ask": "line",
+   "text": "Floss was left open for 2 mins.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "day",
+   "what": "mins"
+  },
+  {
+   "name": "before bed is a time of day",
+   "ask": "line",
+   "text": "Floss was left open before bed.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "day",
+   "what": "bed"
+  },
+  {
+   "name": "lunch is a time of day",
+   "ask": "line",
+   "text": "Floss was left open after lunch.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "day",
+   "what": "lunch"
+  },
+  {
+   "name": "breakfast is a time of day",
+   "ask": "line",
+   "text": "Floss was left open at breakfast.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "day",
+   "what": "breakfast"
+  },
+  {
+   "name": "mid-week with a hyphen",
+   "ask": "line",
+   "text": "Floss is left open mid-week.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "day",
+   "what": "mid-week"
+  },
+  {
+   "name": "week-end with a hyphen",
+   "ask": "line",
+   "text": "Floss is left open at the week-end.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "day",
+   "what": "week-end"
+  },
+  {
+   "name": "week-ends is weekends",
+   "ask": "talk",
+   "text": "You wrote weekends. Week-ends are not in the record.",
+   "facts": "Today is Friday 25 December 2026.\nThe 28 days before today: Friday 27 November to Thursday 24 December (yesterday).\nFloss: on the list 28 days, ticked 26, left open 2: Wednesday 23 December and Thursday 24 December (yesterday).\nGym: on the list 26 days, ticked 26.\nRead: on the list 22 days, ticked 21, left open 1: Saturday 19 December.\nToday so far: Floss open, Gym ticked.\nwhy do I keep missing Fridays, I did 40 minutes on Monday\nweekends are hard",
+   "names": [
+    "Floss",
+    "Gym",
+    "Read"
+   ],
+   "ok": true
+  },
+  {
+   "name": "New Year across a hard space",
+   "ask": "line",
+   "text": "Floss was left open at New Year.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "day",
+   "what": "New Year"
+  },
+  {
+   "name": "New Year across two spaces",
+   "ask": "line",
+   "text": "Floss was left open at New  Year.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "day",
+   "what": "New  Year"
+  },
+  {
+   "name": "digits joined by a comma are one number",
+   "ask": "line",
+   "text": "Floss was left open 2,023 times.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.\n2 and 23",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "number",
+   "what": "2,023"
+  },
+  {
+   "name": "digits joined by a full stop are one number",
+   "ask": "line",
+   "text": "Floss was left open 2.5 times.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.\n2 and 5",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "number",
+   "what": "2.5"
+  },
+  {
+   "name": "a number before a comma and a space stands alone",
+   "ask": "line",
+   "text": "Floss was left open on 2, Wednesday and Thursday.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": true
+  },
+  {
+   "name": "a number at the end of a sentence stands alone",
+   "ask": "line",
+   "text": "Floss was left open on its last 2.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": true
+  },
+  {
+   "name": "a joined number the person wrote",
+   "ask": "talk",
+   "text": "You wrote 2.5 km. The record has 2 open days.",
+   "facts": "Today is Friday 25 December 2026.\nThe 28 days before today: Friday 27 November to Thursday 24 December (yesterday).\nFloss: on the list 28 days, ticked 26, left open 2: Wednesday 23 December and Thursday 24 December (yesterday).\nGym: on the list 26 days, ticked 26.\nRead: on the list 22 days, ticked 21, left open 1: Saturday 19 December.\nToday so far: Floss open, Gym ticked.\nwhy do I keep missing Fridays, I did 40 minutes on Monday\nI ran 2.5 km",
+   "names": [
+    "Floss",
+    "Gym",
+    "Read"
+   ],
+   "ok": true
+  },
+  {
+   "name": "o'clock joined to its digit is a time",
+   "ask": "line",
+   "text": "Floss was left open at 2o’clock on Wednesday.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "day",
+   "what": "2o'clock"
+  },
+  {
+   "name": "oclock joined to its digit is a time",
+   "ask": "line",
+   "text": "Floss was left open at 2oclock.",
+   "facts": "Today is Friday 25 December 2026.\nHabit: Floss\nIt is on today's list and not ticked yet.\nIt was left open on its last 2 days on the list: Wednesday 23 December and Thursday 24 December (yesterday).\nBefore that it was ticked on Tuesday 22 December.",
+   "names": [
+    "Floss"
+   ],
+   "ok": false,
+   "why": "day",
+   "what": "2oclock"
+  },
+  {
+   "name": "2 o'clock is not the 7 o'clock the person wrote",
+   "ask": "talk",
+   "text": "You said you stop at 2 o’clock.",
+   "facts": "Today is Friday 25 December 2026.\nThe 28 days before today: Friday 27 November to Thursday 24 December (yesterday).\nFloss: on the list 28 days, ticked 26, left open 2: Wednesday 23 December and Thursday 24 December (yesterday).\nGym: on the list 26 days, ticked 26.\nRead: on the list 22 days, ticked 21, left open 1: Saturday 19 December.\nToday so far: Floss open, Gym ticked.\nwhy do I keep missing Fridays, I did 40 minutes on Monday\nI stop at 7 o’clock",
+   "names": [
+    "Floss",
+    "Gym",
+    "Read"
+   ],
+   "ok": false,
+   "why": "day",
+   "what": "2 o'clock"
+  },
+  {
+   "name": "7 o'clock written the person's way",
+   "ask": "talk",
+   "text": "You said you stop at 7 O’Clock.",
+   "facts": "Today is Friday 25 December 2026.\nThe 28 days before today: Friday 27 November to Thursday 24 December (yesterday).\nFloss: on the list 28 days, ticked 26, left open 2: Wednesday 23 December and Thursday 24 December (yesterday).\nGym: on the list 26 days, ticked 26.\nRead: on the list 22 days, ticked 21, left open 1: Saturday 19 December.\nToday so far: Floss open, Gym ticked.\nwhy do I keep missing Fridays, I did 40 minutes on Monday\nI stop at 7 o’clock",
+   "names": [
+    "Floss",
+    "Gym",
+    "Read"
+   ],
+   "ok": true
+  },
+  {
+   "name": "o'clock with its number in words",
+   "ask": "talk",
+   "text": "You wrote seven o’clock.",
+   "facts": "Today is Friday 25 December 2026.\nThe 28 days before today: Friday 27 November to Thursday 24 December (yesterday).\nFloss: on the list 28 days, ticked 26, left open 2: Wednesday 23 December and Thursday 24 December (yesterday).\nGym: on the list 26 days, ticked 26.\nRead: on the list 22 days, ticked 21, left open 1: Saturday 19 December.\nToday so far: Floss open, Gym ticked.\nwhy do I keep missing Fridays, I did 40 minutes on Monday\nat seven o’clock I stop",
+   "names": [
+    "Floss",
+    "Gym",
+    "Read"
+   ],
+   "ok": true
+  },
+  {
+   "name": "7 o'clock is not the seven o'clock the person wrote",
+   "ask": "talk",
+   "text": "You wrote 7 o’clock.",
+   "facts": "Today is Friday 25 December 2026.\nThe 28 days before today: Friday 27 November to Thursday 24 December (yesterday).\nFloss: on the list 28 days, ticked 26, left open 2: Wednesday 23 December and Thursday 24 December (yesterday).\nGym: on the list 26 days, ticked 26.\nRead: on the list 22 days, ticked 21, left open 1: Saturday 19 December.\nToday so far: Floss open, Gym ticked.\nwhy do I keep missing Fridays, I did 40 minutes on Monday\nat seven o’clock I stop, 7",
+   "names": [
+    "Floss",
+    "Gym",
+    "Read"
+   ],
+   "ok": false,
+   "why": "day",
+   "what": "7 o'clock"
+  },
+  {
+   "name": "a time across a Windows line break",
+   "ask": "talk",
+   "text": "The record has 2 open days, not 2\r\nam ones.",
+   "facts": "Today is Friday 25 December 2026.\nThe 28 days before today: Friday 27 November to Thursday 24 December (yesterday).\nFloss: on the list 28 days, ticked 26, left open 2: Wednesday 23 December and Thursday 24 December (yesterday).\nGym: on the list 26 days, ticked 26.\nRead: on the list 22 days, ticked 21, left open 1: Saturday 19 December.\nToday so far: Floss open, Gym ticked.\nwhy do I keep missing Fridays, I did 40 minutes on Monday",
+   "names": [
+    "Floss",
+    "Gym",
+    "Read"
+   ],
+   "ok": false,
+   "why": "day",
+   "what": "2\r\nam"
+  },
+  {
+   "name": "May across a Windows line break",
+   "ask": "talk",
+   "text": "It was left open on 24\r\nMay.",
+   "facts": "Today is Friday 25 December 2026.\nThe 28 days before today: Friday 27 November to Thursday 24 December (yesterday).\nFloss: on the list 28 days, ticked 26, left open 2: Wednesday 23 December and Thursday 24 December (yesterday).\nGym: on the list 26 days, ticked 26.\nRead: on the list 22 days, ticked 21, left open 1: Saturday 19 December.\nToday so far: Floss open, Gym ticked.\nwhy do I keep missing Fridays, I did 40 minutes on Monday",
+   "names": [
+    "Floss",
+    "Gym",
+    "Read"
+   ],
+   "ok": false,
+   "why": "day",
+   "what": "May"
+  },
+  {
+   "name": "New Year across a Windows line break",
+   "ask": "talk",
+   "text": "It was left open at New\r\nYear.",
+   "facts": "Today is Friday 25 December 2026.\nThe 28 days before today: Friday 27 November to Thursday 24 December (yesterday).\nFloss: on the list 28 days, ticked 26, left open 2: Wednesday 23 December and Thursday 24 December (yesterday).\nGym: on the list 26 days, ticked 26.\nRead: on the list 22 days, ticked 21, left open 1: Saturday 19 December.\nToday so far: Floss open, Gym ticked.\nwhy do I keep missing Fridays, I did 40 minutes on Monday",
+   "names": [
+    "Floss",
+    "Gym",
+    "Read"
+   ],
+   "ok": false,
+   "why": "day",
+   "what": "New\r\nYear"
+  }
+ ]
+}

@@ -23,13 +23,17 @@ become one space before writing.
 
 | File | Line | Written |
 |---|---|---|
-| `habits.tsv` | `id  days  minute  created  ended  name` | whole file, atomically |
+| `habits.tsv` | `id  days  minute  created  ended  since  name` | whole file, atomically |
 | `ticks-YYYY-MM.tsv` | `day  habitId  1 or 0  epoch` | appended |
 | `settings.tsv` | `key  value` | whole file, atomically |
 | `state.tsv` | `closed  epoch` and `woke  epoch` | whole file, atomically |
 
 - `id`: 8 random lowercase hex characters. `days`: seven `0`/`1`, Monday first. `minute`: clock
   minute 0-1439, or `-`. `created`: day. `ended`: the first day it no longer applies, or `-`.
+  `since`: the day its days were last changed, or `-` (D35).
+- Force writes seven fields. A line with six was written before D35: it has no `since`. So the name
+  starts at the seventh field when there is one and the sixth is a day or `-`, and at the sixth
+  otherwise. A tab after that is part of the name.
 - Ticks are a log. For one day and habit the line with the highest epoch wins; on a tie, the later
   line. The month in the file name is the month of `day`. Only load the months being shown.
 - A new tick is never older than the one it replaces: its epoch is now, or the old tick's epoch when
@@ -41,11 +45,37 @@ become one space before writing.
   the old one first and stop if that fails.
 
 Settings: `first` (`1`), `every` (`0`), `times` (`1260`: clock minutes, comma separated, sorted, no
-repeats; empty means none), `dayStart` (`240`), `remind` (`1`), `pin` (`1`). Unknown keys are kept when saving. A bad value reads
-as the default.
+repeats; empty means none), `dayStart` (`240`), `remind` (`1`), `pin` (`1`), `nudge` (`1`). Unknown keys
+are kept when saving. A bad value reads as the default.
 
 A habit **applies** on day `d` when `created <= d`, and `ended` is `-` or `d < ended`, and its
 weekday flag is on.
+
+## Looking back
+
+The file holds a habit's days as they are now. Before `since` nobody knows which days it had (D35).
+So, seen from `today`, a habit **counts** on day `d`:
+
+- when `since` is `-`, or `d >= since`, or `d >= today`: if it applies on `d`.
+- otherwise: if `created <= d`, and `ended` is `-` or `d < ended`, and it is ticked on `d`.
+
+Today and later always go by the days as written, so a clock that went back past `since` takes
+nothing off today's list. Whatever shows or judges an earlier day asks whether the habit counts
+there, not whether it applies: that day's list, the marks, and the line of D32.
+
+`listed(habits, ticks, day, today, keep)`: the list of `day`, which is the habits that count on it,
+in **order**. For today that is the habits that apply. Going back to a day before a habit's days were
+changed shows the habit only if it was ticked then.
+
+`keep` is the ids of the rows a screen already shows for that day, and none when left out. A habit in
+it is listed as if it were ticked. So a tick taken off an earlier day by mistake leaves its row there
+to be put back, until another day is shown. It adds nothing else: not a habit that had ended or was
+not made yet, and not one whose days say no from `since` on. The marks and the line of D32 never use it.
+
+`marks(habit, ticks, today, count, until)`: one character for each of the `count` days ending on
+`until`, oldest first. `until` is the day shown, and today when none is given. `x` it counts and is
+ticked, `o` it counts and is open, `-` it does not count. The list shows seven. A tick on a day the
+habit does not count is not shown.
 
 **Order:** habits with a time first, by day minute, then the ones without. File order breaks ties.
 
@@ -93,7 +123,10 @@ the history stays with the habit. In four passes, each in line order, each habit
 1. same name, days and minute; 2. same name (any case) and same minute; 3. same name (any case);
 4. shares a word of three or more letters or digits (any case).
 
-A matched habit keeps its `id` and `created` and takes the new name, days and minute. An unmatched
+A matched habit keeps its `id` and `created` and takes the new name, days and minute. When its days
+are not the same as before, its `since` becomes today, unless it was created today or later: then
+there is no earlier day to protect and `since` stays as it was. A new name or time alone leaves
+`since` alone, and so does being taken off the list. An unmatched
 line is a new habit, `created` today. An unmatched habit gets `ended` = today, or is dropped when it
 was created today or later. A second line with the same name, days and minute as an earlier one is
 ignored. The new file order is the line order, then the ended habits.
@@ -139,14 +172,15 @@ A reminder never closes, opens or delays the takeover.
 
 ## Left open
 
-`leftOpen(habits, ticks, dayStart, today)`: the habits the line of D32 names, in list **order**. Like the
-takeover, it comes from the files and the clock only.
+`leftOpen(habits, ticks, settings, today)`: the habits the line of D32 names, in list **order**. Like the
+takeover, it comes from the files and the clock only. With `nudge` off it is empty (D36).
 
 A habit is in it when both hold:
 
 1. It applies today and is not ticked today.
-2. Go back from yesterday, seven days at most, to the first day it applied. There is such a day, and the habit
-   is not ticked on it.
+2. Go back from yesterday, seven days at most, to the first day it **counted**. There is such a day, and the
+   habit is not ticked on it.
 
 So a habit made today is never in it, a habit for Fridays is asked about last Friday, and ticking the habit
-today, or the missed day afterwards, takes it out.
+today, or the missed day afterwards, takes it out. A day before the habit's days were changed counts only
+when it was ticked, so it is never the reason for the line (D35).

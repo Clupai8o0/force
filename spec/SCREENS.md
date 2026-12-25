@@ -23,7 +23,9 @@ high, and the whole row is the target.
   At the right edge, level with the weekday: `3 of 16`, in `ink2` with fixed-width digits.
 - **Other days:** `‹` and `›` at the right end of the date line, so a long weekday and `16 of 16`
   still fit on a small phone. `›` is hidden on today. Past days can be ticked.
-  They go back no further than the first habit's first day.
+  They go back no further than the first habit's first day. A day from before a habit's days were
+  changed lists that habit only if it was ticked then (D35). Once it is listed it stays while that day is
+  on screen, so a tick taken off by mistake can be put back.
 - **The day after a miss (D32):** today only, one line under the date, 17 in `ink2`, in the app and the
   takeover. It names the habits `leftOpen` gives: `Gym was left open last time.`, `Gym and Floss were left
   open last time.`, `Gym, Floss and Read were left open last time.` With four or more, the first two and a
@@ -44,7 +46,7 @@ high, and the whole row is the target.
   says `Couldn't save that tick.`
 - **Last 7 days:** a button under the list. It swaps the time column for seven 8-wide marks, oldest
   first, ending on the day shown: filled `ink` = done, `ink3` ring = not done, blank = not on the list
-  that day. Press again (`Show times`) to go back.
+  that day. If the ticks can't be read, all seven stay blank. Press again (`Show times`) to go back.
 - Under the list, quiet text buttons: `Last 7 days`, `Edit list`, `Settings`. App only.
 - No habits apply that day: `Nothing on the list for Friday.`
 - The files can't be read: `Couldn't read your list. Nothing has been changed.` Never an empty list.
@@ -113,6 +115,7 @@ Two switches, both on at first (D30). Phones ask for permission right after the 
 - `Notifications`: switch `Remind me at each habit's time`, and switch `Keep the list in my notifications`
   (iPhone: `Keep the list on my Lock Screen`, Mac: `Show how many are left in the menu bar`). When they are
   blocked for Force, a row `Allow notifications` opens the system's page.
+- Switch: `Say what I left open last time`, on at first (D36). Off, the line of D32 is not shown.
 - `New day starts at`: `04:00`, tap to change. Whole hours, 00:00 to 11:00.
 - Permission row, by device:
   - Mac: switch `Open when I log in`

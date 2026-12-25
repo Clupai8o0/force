@@ -34,8 +34,10 @@ iPhone, change the team in `apple/project.yml`.
 
 ## How it is made
 
-- [`spec/CORE.md`](spec/CORE.md): the rules, written once and tested on both sides from the same 170 cases
+- [`spec/CORE.md`](spec/CORE.md): the rules, written once and tested on both sides from the same 244 cases
 - [`spec/SCREENS.md`](spec/SCREENS.md): every screen and every word
+- [`spec/ENGINE.md`](spec/ENGINE.md): the part that may say something about your record, and how its words
+  are checked. It runs outside the apps, which have no network
 - [`FORCE-V2.md`](FORCE-V2.md): every decision and why, including the ones that were dropped
 
 Version 1 was used 145 times over 38 days and died in week seven, because it asked too often and one stuck
