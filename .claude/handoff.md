@@ -1,71 +1,68 @@
-# Handoff: Force 2, after D31 to D34 (25 Dec 2026)
+# Handoff: Force 2, after D35 to D37 (26 Dec 2026)
 
-Branch `mc/force-habit-tracker-core`, last code commit `317fe7a`. Committed, not pushed, not merged. The repo is public.
+Branch `mc/force-habit-tracker-core`, last code commit `397918d`. Committed, not pushed, not merged. The repo is public.
 
 ## Done
-- Mac, iPhone and Android apps: list, takeover, set times, last 7 days, reminders, list kept in sight.
-- Four owner decisions, built in `317fe7a` (record: `FORCE-V2.md` D31 to D34):
-
 | | What | Where |
 |---|---|---|
-| D31 | `Gym @ 7 pm`, `7:30 PM`, `noon`, `midnight`, `tues`, `weds`, `thur`, `thurs` read as a schedule. Only digits `0` to `9` count | both cores |
-| D32 | One line after a missed day: `Gym was left open last time.` It holds still at a tick and catches up when the list next comes up, so no row moves | list and takeover, all three |
-| D33 | The list says when Force can't cover the screen, with `Turn it on` | Android and iPhone app |
-| D34 | Android: `Step aside for calls on silent` in Settings asks for the Phone permission after an explanation | Android |
+| D35 | `habits.tsv` has a 7th field: the day a habit's days were last changed. Before it, a habit counts only on days it was ticked, so old days are never judged by new days. A row on an earlier day stays until another day is shown | both cores, list screens |
+| D36 | Settings switch `Say what I left open last time` | Mac, iPhone, Android |
+| D37 | The AI engine: `./force engine line`, `review 7`, `review 28`, `talk "…"`, `facts line`, `record`. Asks Claude, then GPT. A model's words are shown only if every number, day and time in them is in the facts; if not, the record's own sentence | `engine/` (Node, no packages), `apple/Sources/force-record`, `spec/ENGINE.md` |
 
-- `./force check` passes (29 Swift tests, Android tests, lint; 170 shared cases). Release builds pass on all three.
-- Random rounds, Swift against Kotlin against a Python reference: 0 differences.
-- Reviewed by Codex Luna (twice, the last on the final code: one point, not applicable) and Opus at high effort
-  (six findings: five fixed, one under "Open" in `CLAUDE.md`). `reviews.py status` says reviewed.
-- Who built it: Codex Luna the core rules, a Sonnet subagent the Android permission part, Claude the small Apple
-  screens, the Android line and the review fixes. Sol, Astra, Gemini and the main Codex login were out of quota.
-- The Mac and the iPhone carry `317fe7a`, installed over the old copy. **The Android phone still has `f0750e3`:** it
-  was not connected.
+- `./force check` passes: 40 Swift tests, Android tests and lint, 414 engine tests, 244 shared cases, 233 check cases.
+- Random rounds against a Python reference (core and engine check): 0 differences.
+- Reviewed five times by Codex Luna on the second login, with Opus at high effort beside it up to the fourth.
+  Every finding was fixed but one, left on purpose (the dropped habit, under "Left"). The last Codex pass found
+  nothing, on the final code. `reviews.py status` says reviewed.
+- Who built it: Codex Luna the core rules, the engine's rules and its tests. Claude the prompt, the command, the
+  record tool and the `force` script (the glue), the specs, and every fix after review, which grew into most of
+  `engine/check.js`. Sol, Astra, Gemini and the main Codex login were out of quota; Cursor and Grok are paused.
+- The Mac and the iPhone carry `397918d`, installed over the old copy.
+- **The Android phone still has `f0750e3`.** See "Left".
 
 ## What was tried
 | Where | What | Result |
 |---|---|---|
-| Android emulator (lite) | the line, tick, minute tick, reopen; D33 row on and off; D34 row, every way of refusing; a ringing call on vibrate with and without the permission; D31 through the edit screen; 2x text | right, 0 crashes after one fix |
-| iPhone simulator | the line in app and takeover, tick then reopen, the D33 row, largest text | right, 0 crashes |
-| Mac | pictures of the list and takeover | the line shows today only |
-
-One crash found and fixed: a phone with no settings page for Force (`openPage` now catches it).
+| Android emulator (lite) | edited days, earlier day's count, untick on an earlier day (row stays, goes after a day change), the line | right, 0 crashes |
+| iPhone simulator | the same flow | right, 0 crashes |
+| Engine | made-up lists and made-up model answers only | right |
 
 ## Not tried
-- A real call on a real phone on silent or vibrate.
-- The iPhone Screen Time path (the simulator can't approve it), so the D33 row's `Turn it on` there.
-- The takeover's own words on Android (the test tool can't see the overlay), and the settings page opening.
-- Still from before: Mac reminders, menu bar number, sleep/wake.
+- **The engine with a real model.** No key was used. The first real answers need a person to read them.
+- The Settings switch and the edited-days rule on the real devices.
+- Still from before: a real call on silent, the iPhone Screen Time path, Mac reminders, menu bar number, sleep/wake.
 
 ## Left, in order
-1. Android phone: connect it, then `./force android`. Before that, message the session working on the full
-   Android emulator (it asked) and wait for its OK. Never uninstall.
-2. Owner: allow the permissions on each device, turn on the calls row on Android, try one real call.
+1. Android phone: it is attached. Take the turn on queue `phone:owner-android`, then `./force android`. Never uninstall.
+2. Owner: paste habits on the Mac (it has no list yet, and the engine reads the Mac's list), then put
+   `ANTHROPIC_API_KEY=…` and `OPENAI_API_KEY=…` in `~/.config/force/engine.env`, run `./force engine line --json`
+   and `./force engine review 7`, and read the answers.
 3. Owner decides:
-   - **A habit whose days were edited** is judged on past days by its new days, so the D32 line can name a habit
-     that was not missed. Recommended: record the date the days changed and skip earlier days. Needs a file change.
-   - A switch to turn the D32 line off (none yet).
-   - Android in Arabic, Persian or Nepali mixes local and Latin digits in the header (looks only).
-4. Not fixed, hand-edited files only: Swift and Kotlin differ on CRLF in `settings.tsv`, non-ASCII digits in file
-   fields, a repeated settings key, a tab in a name and composed against decomposed accents; a duplicate id in
-   `habits.tsv` makes one tick count for both; a habit with days `0000000` reads back as daily.
+   - Where the engine's words show in the apps, and whether the phones get them through a server (who pays).
+   - Whether real habit names may go to Anthropic and OpenAI. Nothing else is sent.
+   - Claude's default model `claude-opus-5-6` needs 30-day data retention on the account. GPT's is `gpt-6.3-astra`.
+   - A review leaves out a habit taken off the list. Recommended: keep that.
+   - Theirs to change: the record's own sentences, how strict the check is, `since its days were changed on …`,
+     and the Settings wording.
+4. Not fixed, hand-edited files only (from before): CRLF in `settings.tsv`, non-ASCII digits in file fields, a
+   repeated settings key, a tab in a name, composed against decomposed accents, a duplicate id, days `0000000`.
 5. Merge to `main` and push, when the owner says so.
 
 ## Known limits
-- iPhone: iOS holds 64 reminders at most. With 5 timed habits a day that is about 12 days, refilled whenever
-  Force is opened or a habit is ticked from outside it.
-- Google Play allows `USE_EXACT_ALARM` only for alarm and calendar apps, and will ask why Force wants the Phone
-  permission. Sort both before a Play release.
-- At the very largest text size the list's scrolling part is small on the phones.
-- The rest is under "Open" in `CLAUDE.md`.
+- The check proves each number, day and time is in the facts, not that the sentence is true. Its word lists are
+  never whole (`spec/ENGINE.md` says so).
+- The engine is a command on the Mac. No app shows its words yet.
+- The rest is in the last handoff's limits (64 reminders on iPhone, Play's alarm and Phone rules) and under "Open"
+  in `CLAUDE.md`.
 
 ## Careful
 - Never uninstall Force from a phone: it wipes the list. Same for a different Android signing key (`~/.config/force`).
-- Take turns: simulator (`queues.py` `sim:ios`, `stacks.py up ios`), iPhone installs (`iphone:sam`).
-- `stacks.py down` powers a device off even when another session is using it without a lease (g126). Look at the
-  queue first.
-- Emulators: use `android-lite` and address it by serial. `emulator-5554` may be another session's.
-- Test on made-up lists only: `-folder PATH` on the Mac, the emulator and the simulator. Never the real folders.
-- Permission taps on the real devices are the owner's. Don't grant them through adb.
+- Keys stay in `~/.config/force/engine.env`. Never in the repo, never printed. Tests never read that file.
+- Every run on a real model costs the owner money: wait for their keys and go-ahead.
+- `./force engine` without `-folder` reads the real list (read-only). Use `-folder PATH` for tries.
+- Take turns: simulator (`queues.py` `sim:ios`, `stacks.py up ios`), iPhone (`iphone:sam`), Android phone
+  (`phone:owner-android`).
+- `stacks.py down` powers a device off even when another session is using it without a lease (g126). Look first.
+- Emulators: use `android-lite`, by serial. It holds the release-signed build, so install the release APK.
 - Guardrails that apply: g82 (no bare `git stash`), g85 (no kill by name), g67 (`command ls`), g107 (read this file
-  before writing it), g146 (simulator flows assert before tapping).
+  before writing it), g146 (simulator flows assert before tapping), g148 (iPhone installs queue).
