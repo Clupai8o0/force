@@ -9,7 +9,8 @@ Branch `mc/force-habit-tracker-core`. Committed, not pushed, not merged. The rep
 - Reviewed by Codex Luna and Opus. The last Luna pass was on the committed code.
 
 ## Left, in order
-1. Install: `./force mac`, `./force iphone` (take a turn on `queues.py` `iphone:sam` first), `./force android`.
+1. Install: `./force mac`, `./force android`. The iPhone has it since 25 Dec 2026 (to update it: `./force iphone`,
+   with a turn on `queues.py` `iphone:sam` first).
 2. Try for real: the Mac takeover, Mac reminders and menu bar number, the iPhone Screen Time cover.
 3. Owner decides: the phone permission for silent calls on Android, and a nudge after a missed day or none.
 4. Merge to `main` and push, when the owner says so.
