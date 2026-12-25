@@ -5,15 +5,17 @@ A daily checklist that takes over your screen until you have dealt with it.
 - Write your habits as plain text, one a line: `Gym @ mon-fri 18:00`
 - Force opens over everything on first use of the day, at the times you set, or on every unlock
 - Tick what you did, or press **Not now**. It closes, every time, with no comment
+- A reminder at each habit's time, and the list kept on your Lock Screen or in your notifications. Both can be
+  switched off
 - When everything is ticked, it leaves you alone
 
 Native on the Mac, iPhone and Android. No account, no network, no libraries.
 
 | | Size | How it takes over | It asks for |
 |---|---|---|---|
-| Mac (15 or later) | 1.2 MB | a panel over every display, full-screen apps included | nothing |
-| Android (12 or later) | 0.1 MB | an Accessibility overlay. It can't read your screen | Accessibility |
-| iPhone (iOS 26.5 or later) | 2.0 MB | iOS puts Force's screen in front of other apps | Screen Time |
+| Mac (15 or later) | 1.2 MB | a panel over every display, full-screen apps included | notifications |
+| Android (12 or later) | 0.1 MB | an Accessibility overlay. It can't read your screen | Accessibility, notifications |
+| iPhone (iOS 26.5 or later) | 2.6 MB | iOS puts Force's screen in front of other apps | Screen Time, notifications |
 
 Each device keeps its own list for now.
 
@@ -31,7 +33,7 @@ iPhone, change the team in `apple/project.yml`.
 
 ## How it is made
 
-- [`spec/CORE.md`](spec/CORE.md): the rules, written once and tested on both sides from the same 111 cases
+- [`spec/CORE.md`](spec/CORE.md): the rules, written once and tested on both sides from the same 127 cases
 - [`spec/SCREENS.md`](spec/SCREENS.md): every screen and every word
 - [`FORCE-V2.md`](FORCE-V2.md): every decision and why, including the ones that were dropped
 

@@ -176,7 +176,7 @@ class ListScreen(
             row.week = marks(row.habit)
         }
         showCount()
-        app.onChange()
+        app.changed()
     }
 
     private fun showCount() {

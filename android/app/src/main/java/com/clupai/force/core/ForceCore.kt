@@ -267,6 +267,10 @@ data class Settings(
     val every: Boolean = false,
     val times: List<Int> = listOf(1260),
     val dayStart: Int = 240,
+    /** A reminder at each habit's own time. */
+    val remind: Boolean = true,
+    /** The list kept in sight, outside the app. */
+    val pin: Boolean = true,
 )
 
 object Takeover {
@@ -299,6 +303,45 @@ object Takeover {
         val nextTime = settings.times.map { Day.dayMinute(it, settings.dayStart) }
             .filter { it > nowDayMinute }.minOrNull() ?: 1440
         return minOf(nextTime - nowDayMinute, 1440 - nowDayMinute)
+    }
+}
+
+/** One habit coming up at its own time. [date] is a day after [day] when it comes after midnight. */
+data class Reminder(val day: String, val date: String, val minute: Int, val habit: Habit) {
+    companion object {
+        /**
+         * What to be reminded of next, soonest first. Only the files and the clock go in, so it can be
+         * planned again after any change (D30).
+         */
+        fun next(
+            habits: List<Habit>,
+            settings: Settings,
+            now: Moment,
+            limit: Int,
+            isDone: (id: String, day: String) -> Boolean,
+        ): List<Reminder> {
+            if (!settings.remind) {
+                return emptyList()
+            }
+            val timed = Habit.ordered(habits, settings.dayStart).filter { it.minute != null }
+            val next = mutableListOf<Reminder>()
+            for (offset in 0 until 14) {
+                val day = Day.adding(offset, now.day)
+                for (habit in timed) {
+                    val minute = habit.minute ?: continue
+                    val isPast = offset == 0 && Day.dayMinute(minute, settings.dayStart) <= now.dayMinute
+                    if (isPast || !habit.applies(day) || isDone(habit.id, day)) {
+                        continue
+                    }
+                    if (next.size >= limit) {
+                        return next
+                    }
+                    val date = if (minute < settings.dayStart) Day.adding(1, day) else day
+                    next += Reminder(day, date, minute, habit)
+                }
+            }
+            return next
+        }
     }
 }
 
@@ -354,6 +397,8 @@ class Store(private val folder: File) {
             "every" to if (tidy.every) "1" else "0",
             "times" to tidy.times.joinToString(","),
             "dayStart" to tidy.dayStart.toString(),
+            "remind" to if (tidy.remind) "1" else "0",
+            "pin" to if (tidy.pin) "1" else "0",
         ) + unknownSettings
         write(SETTINGS, values.entries.joinToString("") { "${it.key}\t${it.value}\n" })
         this.settings = tidy
@@ -397,6 +442,8 @@ class Store(private val folder: File) {
         return Takeover.isDue(settings, moment, last, woke, items(moment.day).count { !it.done })
     }
 
+    fun reminders(now: Moment, limit: Int): List<Reminder> = Reminder.next(habits, settings, now, limit, ::isDone)
+
     // Reading
 
     /** The highest epoch wins. On a tie, the later line. */
@@ -431,18 +478,23 @@ class Store(private val folder: File) {
 
     private fun readSettings(): Settings {
         val values = records(SETTINGS).filter { it.size >= 2 }.associate { it[0] to it.drop(1).joinToString("\t") }
-        unknownSettings = values - setOf("first", "every", "times", "dayStart")
+        unknownSettings = values - setOf("first", "every", "times", "dayStart", "remind", "pin")
         val usual = Settings()
         return Settings(
             first = flag(values["first"]) ?: usual.first,
             every = flag(values["every"]) ?: usual.every,
             times = values["times"]?.let(::readTimes) ?: usual.times,
             dayStart = values["dayStart"]?.toIntOrNull()?.takeIf { it in 0..1439 } ?: usual.dayStart,
+            remind = flag(values["remind"]) ?: usual.remind,
+            pin = flag(values["pin"]) ?: usual.pin,
         )
     }
 
     private fun readTimes(value: String): List<Int>? {
-        val times = value.split(',').filter { it.isNotEmpty() }.map { it.toIntOrNull() ?: return null }
+        if (value.isEmpty()) {
+            return emptyList()
+        }
+        val times = value.split(',').map { it.toIntOrNull() ?: return null }
         return times.distinct().sorted().takeIf { all -> all.all { it in 0..1439 } }
     }
 

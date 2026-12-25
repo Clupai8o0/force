@@ -140,14 +140,23 @@ public final class Store
         return Takeover.isDue(settings, now: now, closed: closed, woke: woke, open: open)
     }
 
+    public func reminders(now: Moment, limit: Int) throws -> [Reminder]
+    {
+        try Reminder.next(habits, settings: settings, now: now, limit: limit, isDone: isDone)
+    }
+
     public func close(at epoch: Int) throws
     {
         try write("state.tsv", Self.state(closed: epoch, woke: woke))
         closed = epoch
     }
 
+    /// Keeps the latest start, wake or unlock. One from the future came from a wrong clock, so it gives way.
     public func wake(at epoch: Int) throws
     {
+        if let woke, woke >= epoch, woke <= epoch + 60 {
+            return
+        }
         try write("state.tsv", Self.state(closed: closed, woke: epoch))
         woke = epoch
     }

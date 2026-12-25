@@ -1655,6 +1655,615 @@
     ],
     "dayStart": 240
    }
+  },
+  {
+   "name": "an empty part makes the times bad",
+   "text": "times\t540,\n",
+   "settings": {
+    "first": true,
+    "every": false,
+    "times": [
+     1260
+    ],
+    "dayStart": 240
+   }
+  },
+  {
+   "name": "reminders and the list off",
+   "text": "remind\t0\npin\t0\n",
+   "settings": {
+    "first": true,
+    "every": false,
+    "times": [
+     1260
+    ],
+    "dayStart": 240,
+    "remind": false,
+    "pin": false
+   }
+  },
+  {
+   "name": "bad reminder values read as on",
+   "text": "remind\tno\npin\t2\n",
+   "settings": {
+    "first": true,
+    "every": false,
+    "times": [
+     1260
+    ],
+    "dayStart": 240,
+    "remind": true,
+    "pin": true
+   }
+  }
+ ],
+ "reminders": [
+  {
+   "name": "soonest first, and none for a habit with no time",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Vitamins",
+     "days": "1111111",
+     "minute": null,
+     "created": "2026-12-01",
+     "ended": null
+    },
+    {
+     "id": "c",
+     "name": "Floss",
+     "days": "1111111",
+     "minute": 1305,
+     "created": "2026-12-01",
+     "ended": null
+    },
+    {
+     "id": "b",
+     "name": "Gym",
+     "days": "1111100",
+     "minute": 1080,
+     "created": "2026-12-01",
+     "ended": null
+    }
+   ],
+   "done": [],
+   "settings": {
+    "first": true,
+    "every": false,
+    "times": [
+     1260
+    ],
+    "dayStart": 240,
+    "remind": true,
+    "pin": true
+   },
+   "now": {
+    "day": "2026-12-25",
+    "dayMinute": 600,
+    "epoch": 1798196000
+   },
+   "limit": 2,
+   "reminders": [
+    {
+     "day": "2026-12-25",
+     "date": "2026-12-25",
+     "minute": 1080,
+     "id": "b"
+    },
+    {
+     "day": "2026-12-25",
+     "date": "2026-12-25",
+     "minute": 1305,
+     "id": "c"
+    }
+   ]
+  },
+  {
+   "name": "days it does not apply are skipped",
+   "habits": [
+    {
+     "id": "b",
+     "name": "Gym",
+     "days": "1111100",
+     "minute": 1080,
+     "created": "2026-12-01",
+     "ended": null
+    }
+   ],
+   "done": [],
+   "settings": {
+    "first": true,
+    "every": false,
+    "times": [
+     1260
+    ],
+    "dayStart": 240,
+    "remind": true,
+    "pin": true
+   },
+   "now": {
+    "day": "2026-12-25",
+    "dayMinute": 600,
+    "epoch": 1798196000
+   },
+   "limit": 2,
+   "reminders": [
+    {
+     "day": "2026-12-25",
+     "date": "2026-12-25",
+     "minute": 1080,
+     "id": "b"
+    },
+    {
+     "day": "2026-12-28",
+     "date": "2026-12-28",
+     "minute": 1080,
+     "id": "b"
+    }
+   ]
+  },
+  {
+   "name": "ticked today, so the next is tomorrow",
+   "habits": [
+    {
+     "id": "c",
+     "name": "Floss",
+     "days": "1111111",
+     "minute": 1305,
+     "created": "2026-12-01",
+     "ended": null
+    }
+   ],
+   "done": [
+    {
+     "day": "2026-12-25",
+     "id": "c"
+    }
+   ],
+   "settings": {
+    "first": true,
+    "every": false,
+    "times": [
+     1260
+    ],
+    "dayStart": 240,
+    "remind": true,
+    "pin": true
+   },
+   "now": {
+    "day": "2026-12-25",
+    "dayMinute": 600,
+    "epoch": 1798196000
+   },
+   "limit": 1,
+   "reminders": [
+    {
+     "day": "2026-12-26",
+     "date": "2026-12-26",
+     "minute": 1305,
+     "id": "c"
+    }
+   ]
+  },
+  {
+   "name": "a tick on another day changes nothing",
+   "habits": [
+    {
+     "id": "c",
+     "name": "Floss",
+     "days": "1111111",
+     "minute": 1305,
+     "created": "2026-12-01",
+     "ended": null
+    }
+   ],
+   "done": [
+    {
+     "day": "2026-12-24",
+     "id": "c"
+    }
+   ],
+   "settings": {
+    "first": true,
+    "every": false,
+    "times": [
+     1260
+    ],
+    "dayStart": 240,
+    "remind": true,
+    "pin": true
+   },
+   "now": {
+    "day": "2026-12-25",
+    "dayMinute": 600,
+    "epoch": 1798196000
+   },
+   "limit": 1,
+   "reminders": [
+    {
+     "day": "2026-12-25",
+     "date": "2026-12-25",
+     "minute": 1305,
+     "id": "c"
+    }
+   ]
+  },
+  {
+   "name": "the minute it is due has gone",
+   "habits": [
+    {
+     "id": "c",
+     "name": "Floss",
+     "days": "1111111",
+     "minute": 1305,
+     "created": "2026-12-01",
+     "ended": null
+    }
+   ],
+   "done": [],
+   "settings": {
+    "first": true,
+    "every": false,
+    "times": [
+     1260
+    ],
+    "dayStart": 240,
+    "remind": true,
+    "pin": true
+   },
+   "now": {
+    "day": "2026-12-25",
+    "dayMinute": 1065,
+    "epoch": 1798223900
+   },
+   "limit": 1,
+   "reminders": [
+    {
+     "day": "2026-12-26",
+     "date": "2026-12-26",
+     "minute": 1305,
+     "id": "c"
+    }
+   ]
+  },
+  {
+   "name": "a minute before",
+   "habits": [
+    {
+     "id": "c",
+     "name": "Floss",
+     "days": "1111111",
+     "minute": 1305,
+     "created": "2026-12-01",
+     "ended": null
+    }
+   ],
+   "done": [],
+   "settings": {
+    "first": true,
+    "every": false,
+    "times": [
+     1260
+    ],
+    "dayStart": 240,
+    "remind": true,
+    "pin": true
+   },
+   "now": {
+    "day": "2026-12-25",
+    "dayMinute": 1064,
+    "epoch": 1798223840
+   },
+   "limit": 1,
+   "reminders": [
+    {
+     "day": "2026-12-25",
+     "date": "2026-12-25",
+     "minute": 1305,
+     "id": "c"
+    }
+   ]
+  },
+  {
+   "name": "half past midnight belongs to the day before",
+   "habits": [
+    {
+     "id": "d",
+     "name": "Lights out",
+     "days": "1111111",
+     "minute": 30,
+     "created": "2026-12-01",
+     "ended": null
+    }
+   ],
+   "done": [],
+   "settings": {
+    "first": true,
+    "every": false,
+    "times": [
+     1260
+    ],
+    "dayStart": 240,
+    "remind": true,
+    "pin": true
+   },
+   "now": {
+    "day": "2026-12-25",
+    "dayMinute": 600,
+    "epoch": 1798196000
+   },
+   "limit": 1,
+   "reminders": [
+    {
+     "day": "2026-12-25",
+     "date": "2026-12-26",
+     "minute": 30,
+     "id": "d"
+    }
+   ]
+  },
+  {
+   "name": "half past midnight, asked after midnight",
+   "habits": [
+    {
+     "id": "d",
+     "name": "Lights out",
+     "days": "1111111",
+     "minute": 30,
+     "created": "2026-12-01",
+     "ended": null
+    }
+   ],
+   "done": [],
+   "settings": {
+    "first": true,
+    "every": false,
+    "times": [
+     1260
+    ],
+    "dayStart": 240,
+    "remind": true,
+    "pin": true
+   },
+   "now": {
+    "day": "2026-12-25",
+    "dayMinute": 1229,
+    "epoch": 1798233740
+   },
+   "limit": 1,
+   "reminders": [
+    {
+     "day": "2026-12-25",
+     "date": "2026-12-26",
+     "minute": 30,
+     "id": "d"
+    }
+   ]
+  },
+  {
+   "name": "the last thing of the day comes after the evening",
+   "habits": [
+    {
+     "id": "d",
+     "name": "Lights out",
+     "days": "1111111",
+     "minute": 30,
+     "created": "2026-12-01",
+     "ended": null
+    },
+    {
+     "id": "c",
+     "name": "Floss",
+     "days": "1111111",
+     "minute": 1305,
+     "created": "2026-12-01",
+     "ended": null
+    }
+   ],
+   "done": [],
+   "settings": {
+    "first": true,
+    "every": false,
+    "times": [
+     1260
+    ],
+    "dayStart": 240,
+    "remind": true,
+    "pin": true
+   },
+   "now": {
+    "day": "2026-12-25",
+    "dayMinute": 600,
+    "epoch": 1798196000
+   },
+   "limit": 2,
+   "reminders": [
+    {
+     "day": "2026-12-25",
+     "date": "2026-12-25",
+     "minute": 1305,
+     "id": "c"
+    },
+    {
+     "day": "2026-12-25",
+     "date": "2026-12-26",
+     "minute": 30,
+     "id": "d"
+    }
+   ]
+  },
+  {
+   "name": "same minute keeps file order",
+   "habits": [
+    {
+     "id": "z",
+     "name": "Creatine",
+     "days": "1111111",
+     "minute": 720,
+     "created": "2026-12-01",
+     "ended": null
+    },
+    {
+     "id": "y",
+     "name": "Lunch walk",
+     "days": "1111111",
+     "minute": 720,
+     "created": "2026-12-01",
+     "ended": null
+    }
+   ],
+   "done": [],
+   "settings": {
+    "first": true,
+    "every": false,
+    "times": [
+     1260
+    ],
+    "dayStart": 240,
+    "remind": true,
+    "pin": true
+   },
+   "now": {
+    "day": "2026-12-25",
+    "dayMinute": 100,
+    "epoch": 1798166000
+   },
+   "limit": 2,
+   "reminders": [
+    {
+     "day": "2026-12-25",
+     "date": "2026-12-25",
+     "minute": 720,
+     "id": "z"
+    },
+    {
+     "day": "2026-12-25",
+     "date": "2026-12-25",
+     "minute": 720,
+     "id": "y"
+    }
+   ]
+  },
+  {
+   "name": "ended tomorrow",
+   "habits": [
+    {
+     "id": "c",
+     "name": "Floss",
+     "days": "1111111",
+     "minute": 1305,
+     "created": "2026-12-01",
+     "ended": "2026-12-26"
+    }
+   ],
+   "done": [],
+   "settings": {
+    "first": true,
+    "every": false,
+    "times": [
+     1260
+    ],
+    "dayStart": 240,
+    "remind": true,
+    "pin": true
+   },
+   "now": {
+    "day": "2026-12-25",
+    "dayMinute": 600,
+    "epoch": 1798196000
+   },
+   "limit": 5,
+   "reminders": [
+    {
+     "day": "2026-12-25",
+     "date": "2026-12-25",
+     "minute": 1305,
+     "id": "c"
+    }
+   ]
+  },
+  {
+   "name": "two weeks and no further",
+   "habits": [
+    {
+     "id": "s",
+     "name": "Bins",
+     "days": "0001000",
+     "minute": 1080,
+     "created": "2026-12-01",
+     "ended": null
+    }
+   ],
+   "done": [],
+   "settings": {
+    "first": true,
+    "every": false,
+    "times": [
+     1260
+    ],
+    "dayStart": 240,
+    "remind": true,
+    "pin": true
+   },
+   "now": {
+    "day": "2026-12-25",
+    "dayMinute": 600,
+    "epoch": 1798196000
+   },
+   "limit": 9,
+   "reminders": [
+    {
+     "day": "2026-12-31",
+     "date": "2026-12-31",
+     "minute": 1080,
+     "id": "s"
+    },
+    {
+     "day": "2027-01-07",
+     "date": "2027-01-07",
+     "minute": 1080,
+     "id": "s"
+    }
+   ]
+  },
+  {
+   "name": "switched off",
+   "habits": [
+    {
+     "id": "b",
+     "name": "Gym",
+     "days": "1111100",
+     "minute": 1080,
+     "created": "2026-12-01",
+     "ended": null
+    },
+    {
+     "id": "c",
+     "name": "Floss",
+     "days": "1111111",
+     "minute": 1305,
+     "created": "2026-12-01",
+     "ended": null
+    }
+   ],
+   "done": [],
+   "settings": {
+    "first": true,
+    "every": false,
+    "times": [
+     1260
+    ],
+    "dayStart": 240,
+    "remind": false,
+    "pin": true
+   },
+   "now": {
+    "day": "2026-12-25",
+    "dayMinute": 600,
+    "epoch": 1798196000
+   },
+   "limit": 5,
+   "reminders": []
   }
  ]
 }

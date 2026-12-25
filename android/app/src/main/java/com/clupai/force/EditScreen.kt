@@ -14,6 +14,9 @@ import java.io.IOException
 class EditScreen(context: Context, private val app: ForceApp, private val finished: (saved: Boolean) -> Unit) :
     Page(context) {
     private val message = messageLine()
+
+    /** False when the box is empty only because the list couldn't be read. Saving that would end every habit. */
+    private val wasRead = app.store != null
     private val box = EditText(context).apply {
         id = R.id.list_text
         inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE or
@@ -32,7 +35,7 @@ class EditScreen(context: Context, private val app: ForceApp, private val finish
 
     init {
         add(context.label(context.getText(R.string.edit_title), TITLE, bold = true).apply { isAccessibilityHeading = true })
-        val isFirst = app.store?.text.isNullOrEmpty()
+        val isFirst = app.store?.text?.isEmpty() == true
         val how = if (isFirst) R.string.edit_subtitle_first else R.string.edit_subtitle
         add(context.label(context.getText(how), color = Ash.INK2), top = 4)
         add(box, top = 16, weight = 1f)
@@ -45,14 +48,14 @@ class EditScreen(context: Context, private val app: ForceApp, private val finish
         val save = context.wideButton(context.getText(R.string.action_save), filled = true, press = ::save)
         buttons.addView(save, LayoutParams(0, WRAP_CONTENT, 1f))
         add(buttons, top = 16)
-        if (app.store == null) {
+        if (!wasRead) {
             message.say(R.string.error_read_list)
         }
     }
 
     private fun save() {
         val store = app.store
-        if (store == null) {
+        if (store == null || !wasRead) {
             message.say(R.string.error_read_list)
             return
         }

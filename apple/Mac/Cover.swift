@@ -46,7 +46,7 @@ final class Cover
             return
         }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
-            guard let self, self.isUp, self.model.open == 0 else {
+            guard let self, self.isUp, self.model.openToday == 0 else {
                 return
             }
             self.close()
@@ -91,7 +91,7 @@ final class Cover
         if settling, let main {
             // The panel opens without activating Force, so a screen reader has to be told.
             NSAccessibility.post(element: main, notification: .announcementRequested, userInfo: [
-                .announcement: "Force, \(model.open) left today",
+                .announcement: "Force, \(model.openToday ?? 0) left today",
                 .priority: NSAccessibilityPriorityLevel.high.rawValue,
             ])
         }

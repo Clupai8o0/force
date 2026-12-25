@@ -5,15 +5,8 @@ struct SettingsView<Permission: View>: View
 {
     let model: ForceModel
     @ViewBuilder let permission: Permission
-    /// The set times as they are being edited. A picker passes through every hour on the way to the
-    /// right one, so they are saved when it has been still for a moment, or on the way out.
-    @State private var drafts: [Draft] = []
 
-    private struct Draft: Identifiable, Equatable
-    {
-        let id = UUID()
-        var minute: Int
-    }
+    @Environment(\.dynamicTypeSize) private var textSize
 
     var body: some View {
         VStack(spacing: 0) {
@@ -32,6 +25,8 @@ struct SettingsView<Permission: View>: View
                     row(Toggle("Every time I start or unlock it", isOn: bind(\.every)))
                     #endif
                     times
+                        .padding(.top, 20)
+                    notifications
                         .padding(.top, 20)
                     row(dayStart)
                         .padding(.top, 20)
@@ -53,13 +48,11 @@ struct SettingsView<Permission: View>: View
             }
             .scrollBounceBehavior(.basedOnSize)
             Button("Done") {
-                guard saveTimes() else {
-                    // Shows why, and what is really saved. The next press leaves.
-                    showSaved()
-                    return
+                // When it couldn't, this shows why and what is really saved. The next press leaves.
+                if model.saveTimes() {
+                    model.message = nil
+                    model.goHome()
                 }
-                model.message = nil
-                model.screen = model.hasHabits ? .list : .edit
             }
             .buttonStyle(WideButton())
             .keyboardShortcut(.cancelAction)
@@ -68,12 +61,11 @@ struct SettingsView<Permission: View>: View
         .frame(maxWidth: 560)
         .padding(.horizontal, 20)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .onAppear(perform: showSaved)
-        .onDisappear { saveTimes() }
-        .task(id: drafts) {
+        .onAppear(perform: model.showSavedTimes)
+        .task(id: model.drafts) {
             try? await Task.sleep(for: .seconds(2))
             if !Task.isCancelled {
-                saveTimes()
+                model.saveTimes()
             }
         }
     }
@@ -92,28 +84,49 @@ struct SettingsView<Permission: View>: View
         }
     }
 
+    // MARK: Notifications
+
+    private var notifications: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text("Notifications")
+                .foregroundStyle(Ash.ink2)
+                .padding(.bottom, 4)
+            row(Toggle("Remind me at each habit's time", isOn: bind(\.remind)))
+            if model.remindersBlocked {
+                Button("Allow notifications", action: model.allowReminders)
+                    .buttonStyle(QuietButton())
+            }
+            #if os(macOS)
+            row(Toggle("Show how many are left in the menu bar", isOn: bind(\.pin)))
+            #else
+            row(Toggle("Keep the list on my Lock Screen", isOn: bind(\.pin)))
+            #endif
+        }
+    }
+
     // MARK: Set times
 
     private var times: some View {
-        VStack(alignment: .leading, spacing: 0) {
+        @Bindable var model = model
+        return VStack(alignment: .leading, spacing: 0) {
             Text("Set times")
                 .foregroundStyle(Ash.ink2)
                 .padding(.bottom, 4)
-            ForEach($drafts) { $draft in
+            ForEach($model.drafts) { $draft in
                 HStack {
                     DatePicker("Takes over at", selection: time($draft.minute), displayedComponents: .hourAndMinute)
                         .labelsHidden()
                     Spacer()
                     Button("Remove") {
-                        drafts.removeAll { $0.id == draft.id }
-                        saveTimes()
+                        model.drafts.removeAll { $0.id == draft.id }
+                        model.saveTimes()
                     }
                     .buttonStyle(QuietButton())
                     .accessibilityLabel("Remove \(ListText.clock(draft.minute))")
                 }
                 .frame(minHeight: Face.target)
             }
-            if drafts.count < Self.mostTimes {
+            if model.drafts.count < Self.mostTimes {
                 Button("Add a time", action: addTime)
                     .buttonStyle(QuietButton())
             }
@@ -139,34 +152,25 @@ struct SettingsView<Permission: View>: View
         }
     }
 
-    private func showSaved()
-    {
-        drafts = model.settings.times.map { Draft(minute: $0) }
-    }
-
-    /// True when there was nothing to save, or it was written.
-    @discardableResult
-    private func saveTimes() -> Bool
-    {
-        let times = Array(Set(drafts.map(\.minute))).sorted()
-        return times == model.settings.times || model.change { $0.times = times }
-    }
-
     /// Starts from 21:00 and steps back an hour until it finds a free one.
     private func addTime()
     {
-        let taken = Set(drafts.map(\.minute))
+        let taken = Set(model.drafts.map(\.minute))
         guard let free = (0 ..< 24).map({ (21 - $0 + 24) % 24 * 60 }).first(where: { !taken.contains($0) }) else {
             return
         }
-        drafts.append(Draft(minute: free))
-        saveTimes()
+        // Not saved yet, or it could take over before the right time has been picked.
+        model.drafts.append(ForceModel.DraftTime(minute: free))
     }
 
     private var dayStart: some View {
-        HStack {
+        // Side by side, the largest text would break in the middle of a word.
+        let layout = textSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
+            : AnyLayout(HStackLayout())
+        return layout {
             Text("New day starts at")
-            Spacer()
+                .frame(maxWidth: .infinity, alignment: .leading)
             Picker("New day starts at", selection: Binding {
                 model.settings.dayStart / 60
             } set: { hour in

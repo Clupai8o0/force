@@ -27,13 +27,14 @@ struct PhoneApp: App
                 }
             }
             .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in
-                phone.look()
+                phone.opened()
             }
             .onReceive(AuthorizationCenter.shared.$authorizationStatus) { status in
                 phone.allowed(status)
             }
             .task(id: phase) {
                 guard phase == .active else {
+                    phone.model.saveTimes()
                     return
                 }
                 phone.opened()
@@ -49,6 +50,7 @@ struct PhoneApp: App
 final class Phone
 {
     let model = ForceModel(folder: Shield.folder)
+    @ObservationIgnored private lazy var reminders = Reminders(model: model)
     private(set) var isCovered = false
     private(set) var mayCover = AuthorizationCenter.shared.authorizationStatus == .approved
 
@@ -56,6 +58,8 @@ final class Phone
     {
         model.onChange = { [weak self] in self?.changed() }
         model.onFirstList = { [weak self] in self?.setCover(true) }
+        reminders.onDone = { [weak self] id, day in await self?.tick(id, day) }
+        TickIntent.tick = { [weak self] id, day in await self?.tick(id, day) }
         look()
     }
 
@@ -65,6 +69,25 @@ final class Phone
         model.reopen()
         allowed(AuthorizationCenter.shared.authorizationStatus)
         look()
+        Task { await tell() }
+    }
+
+    /// From a reminder or the Lock Screen, perhaps with Force asleep since before the last "Not now", so
+    /// the files are read again first.
+    private func tick(_ id: String, _ day: String) async
+    {
+        model.reopen()
+        model.tick(id, on: day)
+        // The last tick lifts the cover now: iOS may put Force back to sleep before half a second is up.
+        look()
+        await tell()
+    }
+
+    /// Brings the reminders and the Lock Screen up to date.
+    private func tell() async
+    {
+        await reminders.match()
+        await LiveList.match(model, isInFront: UIApplication.shared.applicationState == .active)
     }
 
     func look()
@@ -77,7 +100,7 @@ final class Phone
             model.goToToday()
             // Or the keyboard would go on typing into the list under the cover.
             UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
-        } else if !due, isCovered, model.open == 0 {
+        } else if !due, isCovered, model.openToday == 0 {
             // Force was put away inside the half second after the last tick.
             close()
         }
@@ -102,6 +125,7 @@ final class Phone
             try? await Task.sleep(for: .seconds(max(1, min(next, 15 * 60))))
             if !Task.isCancelled {
                 look()
+                await tell()
             }
         }
     }
@@ -111,14 +135,15 @@ final class Phone
         if mayCover {
             Shield.schedule(model.settings)
         }
-        guard isCovered, model.open == 0 else {
+        Task { await tell() }
+        guard isCovered, model.openToday == 0 else {
             look()
             return
         }
         // The last tick stays on screen for half a second. Taking it back in that time keeps the list up.
         Task {
             try? await Task.sleep(for: .milliseconds(500))
-            if isCovered, model.open == 0 {
+            if isCovered, model.openToday == 0 {
                 close()
             }
         }
@@ -139,6 +164,8 @@ final class Phone
         Task {
             if on {
                 try? await AuthorizationCenter.shared.requestAuthorization(for: .individual)
+                // One question at a time.
+                await reminders.ask()
             } else {
                 await withCheckedContinuation { done in
                     AuthorizationCenter.shared.revokeAuthorization { @Sendable _ in done.resume() }

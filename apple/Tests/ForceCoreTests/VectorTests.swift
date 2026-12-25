@@ -17,6 +17,7 @@ struct VectorTests
         let takeover: [TakeoverCase]
         let next: [NextCase]
         let settings: [SettingsCase]
+        let reminders: [ReminderCase]
     }
 
     private struct MomentCase: Decodable
@@ -66,7 +67,7 @@ struct VectorTests
 
     private struct SettingsValue: Decodable
     {
-        let first: Bool, every: Bool, times: [Int], dayStart: Int
+        let first: Bool, every: Bool, times: [Int], dayStart: Int, remind: Bool?, pin: Bool?
 
         var settings: Settings {
             var settings = Settings()
@@ -74,6 +75,8 @@ struct VectorTests
             settings.every = every
             settings.times = times
             settings.dayStart = dayStart
+            settings.remind = remind ?? true
+            settings.pin = pin ?? true
             return settings
         }
     }
@@ -102,6 +105,22 @@ struct VectorTests
         let name: String, text: String, settings: SettingsValue
     }
 
+    private struct ReminderCase: Decodable
+    {
+        struct Done: Decodable, Hashable
+        {
+            let day: String, id: String
+        }
+
+        struct Expected: Decodable, Equatable
+        {
+            let day: String, date: String, minute: Int, id: String
+        }
+
+        let name: String, habits: [HabitCase], done: Set<Done>, settings: SettingsValue
+        let now: MomentValue, limit: Int, reminders: [Expected]
+    }
+
     private static let data = try! Data(contentsOf: URL(filePath: #filePath)
         .appending(path: "../../../../spec/vectors.json").standardized)
     private let all = try! JSONDecoder().decode(Vectors.self, from: data)
@@ -111,6 +130,7 @@ struct VectorTests
         let groups = try #require(JSONSerialization.jsonObject(with: Self.data) as? [String: Any]).keys
         #expect(Set(groups) == [
             "moments", "weekdays", "lines", "edits", "applies", "order", "ticks", "takeover", "next", "settings",
+            "reminders",
         ])
     }
 
@@ -202,6 +222,21 @@ struct VectorTests
     {
         for item in all.next {
             #expect(Takeover.minutesToNext(item.settings.settings, now: item.now) == item.minutes)
+        }
+    }
+
+    @Test func reminders()
+    {
+        for item in all.reminders {
+            let next = Reminder.next(
+                item.habits.map { $0.habit() },
+                settings: item.settings.settings,
+                now: item.now.moment,
+                limit: item.limit,
+                isDone: { id, day in item.done.contains(.init(day: day, id: id)) }
+            )
+            let found = next.map { ReminderCase.Expected(day: $0.day, date: $0.date, minute: $0.minute, id: $0.habit.id) }
+            #expect(found == item.reminders, "\(item.name)")
         }
     }
 

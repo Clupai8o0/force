@@ -8,6 +8,7 @@ struct ListView: View
     let model: ForceModel
     /// Set in the takeover. Closes it in one tap (D7).
     var notNow: (() -> Void)?
+    @Environment(\.dynamicTypeSize) private var textSize
     #if os(macOS)
     @State private var cursor: String?
     @FocusState private var focused: Bool
@@ -32,7 +33,7 @@ struct ListView: View
                         Color.clear.frame(height: 20)
                     }
                     ForEach(untimed, content: row)
-                    if model.items.isEmpty, model.store != nil {
+                    if model.items.isEmpty, model.isRead {
                         Text("Nothing on the list for \(model.weekday).")
                             .font(Face.body)
                             .foregroundStyle(Ash.ink2)
@@ -115,18 +116,20 @@ struct ListView: View
             HStack(alignment: .firstTextBaseline, spacing: 14) {
                 TickMark(done: item.done)
                     .alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + 6 }
-                Text(item.habit.name)
-                    .font(Face.body)
-                    .foregroundStyle(item.done ? Ash.ink3 : Ash.ink)
-                    .multilineTextAlignment(.leading)
-                    .fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 8)
-                if model.showsWeek, notNow == nil {
-                    WeekMarks(marks: model.week(for: item.habit))
-                } else if let minute = item.habit.minute {
-                    Text(ListText.clock(minute))
-                        .font(Face.small.monospacedDigit())
-                        .foregroundStyle(Ash.ink2)
+                nameAndTime {
+                    Text(item.habit.name)
+                        .font(Face.body)
+                        .foregroundStyle(item.done ? Ash.ink3 : Ash.ink)
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    if model.showsWeek, notNow == nil {
+                        WeekMarks(marks: model.week(for: item.habit))
+                    } else if let minute = item.habit.minute {
+                        Text(ListText.clock(minute))
+                            .font(Face.small.monospacedDigit())
+                            .foregroundStyle(Ash.ink2)
+                    }
                 }
             }
             .padding(.vertical, 8)
@@ -139,6 +142,13 @@ struct ListView: View
         .accessibilityValue(item.done ? "Done" : "Not done")
         .accessibilityAddTraits(.isToggle)
         .accessibilityAction { model.toggle(item) }
+    }
+
+    /// Side by side, or the time under the name when the text is so large that short words would break.
+    private var nameAndTime: AnyLayout {
+        textSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2))
+            : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 8))
     }
 
     private func spoken(_ item: Item) -> String
@@ -195,6 +205,7 @@ struct ListView: View
         Button("Edit list") { model.screen = .edit }
             .disabled(model.store == nil)
         Button("Settings") { model.screen = .settings }
+            .disabled(model.store == nil)
     }
 
     // MARK: Keys

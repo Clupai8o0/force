@@ -159,7 +159,7 @@ struct StoreTests
         var settings = store.settings
         settings.times = [1260, 720, 1260]
         try store.save(settings)
-        #expect(try folder.read("settings.tsv") == "first\t0\nevery\t0\ntimes\t720,1260\ndayStart\t240\nsound\tbell\t3\n")
+        #expect(try folder.read("settings.tsv") == "first\t0\nevery\t0\ntimes\t720,1260\ndayStart\t240\nremind\t1\npin\t1\nsound\tbell\t3\n")
     }
 
     @Test func closeAndWakeSurviveReopening() throws
@@ -169,6 +169,17 @@ struct StoreTests
         try store.close(at: 20)
         let again = try folder.store()
         #expect(again.woke == 10 && again.closed == 20)
+    }
+
+    @Test func wakeKeepsTheLatestAndDropsOneFromTheFuture() throws
+    {
+        let store = try folder.store()
+        try store.wake(at: 1000)
+        try store.wake(at: 970)
+        #expect(store.woke == 1000)
+        try store.wake(at: 90000)
+        try store.wake(at: 2000)
+        #expect(try folder.store().woke == 2000)
     }
 
     @Test func dueUntilClosedThenAgainAtTheSetTime() throws

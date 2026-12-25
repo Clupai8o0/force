@@ -9,11 +9,14 @@ final class MacApp: NSObject, NSApplicationDelegate, NSWindowDelegate
 {
     private let model = ForceModel(folder: MacApp.folder)
     private lazy var takeover = Cover(model: model) { [weak self] in self?.closeTakeover() }
+    private lazy var reminders = Reminders(model: model)
     private var statusItem: NSStatusItem?
     private var window: NSWindow?
     private var timer: DispatchSourceTimer?
 
-    /// `-folder PATH` runs Force on another list, for trying things out.
+    /// `-folder PATH` runs Force on another list, for trying things out. It leaves reminders alone, because
+    /// macOS keeps one set for both lists.
+    private static let isTrial = UserDefaults.standard.string(forKey: "folder") != nil
     private static let folder: URL = {
         if let path = UserDefaults.standard.string(forKey: "folder") {
             return URL(filePath: path, directoryHint: .isDirectory)
@@ -26,8 +29,20 @@ final class MacApp: NSObject, NSApplicationDelegate, NSWindowDelegate
         NSApp.setActivationPolicy(.accessory)
         NSApp.mainMenu = Self.menu()
         addStatusItem()
-        model.onChange = { [weak self] in self?.look() }
-        model.onFirstList = { try? SMAppService.mainApp.register() }
+        model.onChange = { [weak self] in
+            self?.look()
+            self?.remind()
+        }
+        model.onFirstList = { [weak self] in
+            try? SMAppService.mainApp.register()
+            if !Self.isTrial {
+                Task { await self?.reminders.ask() }
+            }
+        }
+        if !Self.isTrial {
+            reminders.onDone = { [weak self] id, day in self?.model.tick(id, on: day) }
+            reminders.onOpen = { [weak self] in self?.showWindow() }
+        }
         watch()
         woke()
         if !model.hasHabits || !Self.openedAtLogin, !takeover.isUp {
@@ -39,6 +54,11 @@ final class MacApp: NSObject, NSApplicationDelegate, NSWindowDelegate
     {
         showWindow()
         return false
+    }
+
+    func applicationWillTerminate(_ notification: Notification)
+    {
+        model.saveTimes()
     }
 
     private static var openedAtLogin: Bool {
@@ -55,18 +75,33 @@ final class MacApp: NSObject, NSApplicationDelegate, NSWindowDelegate
         on(workspace, NSWorkspace.didWakeNotification) { $0.woke() }
         on(workspace, NSWorkspace.screensDidWakeNotification) { $0.look() }
         on(workspace, NSWorkspace.sessionDidBecomeActiveNotification) { $0.woke() }
-        on(DistributedNotificationCenter.default(), Notification.Name("com.apple.screenIsUnlocked")) { $0.woke() }
+        on(DistributedNotificationCenter.default(), Notification.Name("com.apple.screenIsUnlocked")) { app in
+            app.woke()
+            // macOS can still say "locked" for a moment.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1) { app.look() }
+        }
         on(.default, .NSCalendarDayChanged) { $0.look() }
-        on(.default, .NSSystemClockDidChange) { $0.look() }
-        on(.default, .NSSystemTimeZoneDidChange) { $0.look() }
-        on(.default, NSApplication.didBecomeActiveNotification) { $0.look() }
+        on(.default, .NSSystemClockDidChange) {
+            $0.look()
+            $0.remind()
+        }
+        on(.default, .NSSystemTimeZoneDidChange) {
+            $0.look()
+            $0.remind()
+        }
+        on(.default, NSApplication.didBecomeActiveNotification) {
+            $0.look()
+            // Back from System Settings, perhaps with notifications now allowed.
+            $0.remind()
+        }
         on(.default, NSApplication.didChangeScreenParametersNotification) {
             $0.takeover.fitScreens()
             $0.look()
         }
         // Another app came forward under the takeover: take the keyboard back, or Esc would go to it.
         on(workspace, NSWorkspace.didActivateApplicationNotification) {
-            if $0.takeover.isUp {
+            // Not from the lock screen or the Force Quit window, which belong to macOS.
+            if $0.takeover.isUp, NSWorkspace.shared.frontmostApplication?.bundleIdentifier != "com.apple.loginwindow" {
                 $0.look()
             }
         }
@@ -87,8 +122,23 @@ final class MacApp: NSObject, NSApplicationDelegate, NSWindowDelegate
     private func woke()
     {
         model.refresh()
-        try? model.store?.wake(at: model.now.epoch)
+        if model.settings.every {
+            try? model.store?.wake(at: model.now.epoch)
+        }
         look()
+        remind()
+    }
+
+    private func remind()
+    {
+        if !Self.isTrial {
+            Task { await reminders.match() }
+        }
+    }
+
+    /// Behind the lock screen the takeover would take the keys meant for the password.
+    private static var isLocked: Bool {
+        (CGSessionCopyCurrentDictionary() as? [String: Any])?["CGSSessionScreenIsLocked"] as? Bool ?? false
     }
 
     /// Puts the takeover up or takes it down to match the record, then sets the next look.
@@ -96,15 +146,18 @@ final class MacApp: NSObject, NSApplicationDelegate, NSWindowDelegate
     {
         TimeZone.ReferenceType.resetSystemTimeZone()
         model.refresh()
+        updateStatus()
         defer { setTimer() }
         // A failed read is not a finished list: whatever is up stays up, and "Not now" still closes it.
         guard let due = try? model.store?.isDue(now: Date(), timeZone: .current) else {
             return
         }
         if due {
-            takeover.show()
+            if !Self.isLocked {
+                takeover.show()
+            }
         } else if takeover.isUp {
-            takeover.finish(slowly: model.open == 0)
+            takeover.finish(slowly: model.openToday == 0)
         }
     }
 
@@ -117,7 +170,10 @@ final class MacApp: NSObject, NSApplicationDelegate, NSWindowDelegate
         let timer = DispatchSource.makeTimerSource(flags: .strict, queue: .main)
         timer.schedule(wallDeadline: .now() + .seconds(max(1, min(next, 15 * 60))), leeway: .seconds(1))
         timer.setEventHandler { [weak self] in
-            MainActor.assumeIsolated { self?.look() }
+            MainActor.assumeIsolated {
+                self?.look()
+                self?.remind()
+            }
         }
         self.timer?.cancel()
         self.timer = timer
@@ -136,7 +192,7 @@ final class MacApp: NSObject, NSApplicationDelegate, NSWindowDelegate
 
     private func addStatusItem()
     {
-        let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
+        let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         item.button?.target = self
         item.button?.action = #selector(statusClicked)
         item.button?.sendAction(on: [.leftMouseDown, .rightMouseDown])
@@ -164,10 +220,13 @@ final class MacApp: NSObject, NSApplicationDelegate, NSWindowDelegate
             return
         }
         let open = model.openToday
-        let label = open == 0 ? "Force, nothing left today" : "Force, \(open) left today"
-        guard button.toolTip != label else {
+        let label = open.map { $0 == 0 ? "Force, nothing left today" : "Force, \($0) left today" } ?? "Force"
+        let count = open.flatMap { model.settings.pin && $0 > 0 ? "\($0)" : nil } ?? ""
+        guard button.toolTip != label || button.title != count else {
             return
         }
+        button.title = count
+        button.imagePosition = count.isEmpty ? .imageOnly : .imageLeading
         button.toolTip = label
         button.image = NSImage(
             systemSymbolName: open == 0 ? "checkmark.circle.fill" : "circle",
@@ -227,6 +286,7 @@ final class MacApp: NSObject, NSApplicationDelegate, NSWindowDelegate
     func windowWillClose(_ notification: Notification)
     {
         window = nil
+        model.saveTimes()
         if model.hasHabits {
             model.screen = .list
         }

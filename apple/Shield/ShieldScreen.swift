@@ -23,8 +23,10 @@ final class ShieldScreen: ShieldConfigurationDataSource
             return "Your list is open"
         }
         let now = Moment(Date(), timeZone: .current, dayStart: store.settings.dayStart)
-        let open = ((try? store.items(on: now.day)) ?? []).count { !$0.done }
-        return "\(open) left today"
+        guard let items = try? store.items(on: now.day) else {
+            return "Your list is open"
+        }
+        return "\(items.count { !$0.done }) left today"
     }
 
     // Ash (D19), as in UI/Ash.swift. This screen can't use SwiftUI.

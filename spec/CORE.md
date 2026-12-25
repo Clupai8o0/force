@@ -96,7 +96,7 @@ start, wake or unlock. Nothing else goes in. In particular, no "already shown" f
 
 1. `open == 0`: no.
 2. A `closed` or `woke` more than 60 seconds in the future came from a wrong clock. Ignore it.
-   Saving `woke` keeps the later of the old and the new, unless the old one is that far ahead.
+   `woke` is written only while `every` is on. Saving it keeps the later of the old and the new, unless the old one is that far ahead.
 3. `last` = nothing if `closed` is missing or on an earlier day; its day minute if today; `now`'s day
    minute if on a later day (the traveller who flew west).
 4. Yes if any of these holds:

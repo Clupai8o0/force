@@ -18,12 +18,14 @@ Force 2: a daily checklist that takes over the screen. Built on 25 December 2026
 - The list, edited as plain text: `Gym @ mon-fri 18:00`. Ticks for today and past days, and the last 7 days.
 - The takeover: at first use of the day, at set times, or on every start and unlock, while something is still
   open. "Not now", Esc and Back always close it.
+- Reminders at each habit's own time, with a `Done` button. The list kept in sight without a sound: a lasting
+  notification on Android, the Lock Screen on iPhone, the number left in the Mac's menu bar. One switch each.
 - One set of rules in `spec/`, with test cases both the Swift and the Kotlin tests read.
 - `./force`: checks, builds and installs.
 
 ### Changed
 
-- D25 to D29 in [FORCE-V2.md](FORCE-V2.md): Force tracks habits, runs native apps instead of Flutter, and you
+- D25 to D30 in [FORCE-V2.md](FORCE-V2.md): Force tracks habits, runs native apps instead of Flutter, and you
   choose when it takes over.
 - The earlier design (claims, voice, the Counsel) is parked in `docs/`, `design/`, `plans/` and `spikes/`.
 

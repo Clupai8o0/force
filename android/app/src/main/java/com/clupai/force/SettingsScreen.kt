@@ -1,8 +1,11 @@
 package com.clupai.force
 
 import android.app.AlertDialog
+import android.app.NotificationManager
 import android.app.TimePickerDialog
 import android.content.Context
+import android.content.Intent
+import android.provider.Settings as Android
 import android.text.format.DateFormat
 import android.util.TypedValue
 import android.view.Gravity
@@ -29,6 +32,9 @@ class SettingsScreen(
     private val times = LinearLayout(context).apply { orientation = VERTICAL }
     private val dayStart = ValueRow(context, R.string.settings_day_start, ::pickDayStart)
     private val covers = ValueRow(context, R.string.settings_permission, permission)
+    private val remind = switch(R.string.settings_remind, { it.remind }) { on -> copy(remind = on) }
+    private val pin = switch(R.string.settings_pin, { it.pin }) { on -> copy(pin = on) }
+    private val notify = context.quietButton(context.getText(R.string.settings_allow_notices), ::openNotices)
     private val message = messageLine()
     private val settings get() = app.store?.settings ?: Settings()
 
@@ -42,6 +48,10 @@ class SettingsScreen(
         put(context.label(context.getText(R.string.settings_set_times), color = Ash.INK2), top = 20)
         put(times)
         put(context.quietButton(context.getText(R.string.action_add_time), ::addTime))
+        put(context.label(context.getText(R.string.settings_notices), color = Ash.INK2), top = 20)
+        put(remind)
+        put(pin)
+        put(notify)
         put(dayStart, top = 20)
         put(covers, top = 20)
         add(ScrollView(context).apply { addView(rows, MATCH_PARENT, WRAP_CONTENT) }, weight = 1f)
@@ -62,8 +72,18 @@ class SettingsScreen(
                 times.addView(time(minute), LayoutParams(MATCH_PARENT, WRAP_CONTENT))
             }
         }
+        remind.isChecked = settings.remind
+        pin.isChecked = settings.pin
+        val isBlocked = !context.getSystemService(NotificationManager::class.java).areNotificationsEnabled()
+        notify.visibility = if (isBlocked && (settings.remind || settings.pin)) VISIBLE else GONE
         dayStart.say(ListText.clock(settings.dayStart))
         covers.say(context.getString(if (isAllowed()) R.string.state_on else R.string.state_off))
+    }
+
+    private fun openNotices() {
+        context.startActivity(
+            Intent(Android.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Android.EXTRA_APP_PACKAGE, context.packageName),
+        )
     }
 
     private fun put(view: View, top: Int = 0) {
@@ -83,7 +103,7 @@ class SettingsScreen(
             }
         }
         refresh()
-        app.onChange()
+        app.changed()
     }
 
     private fun switch(words: Int, value: (Settings) -> Boolean, changed: Settings.(Boolean) -> Settings) =

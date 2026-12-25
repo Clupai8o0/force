@@ -22,23 +22,37 @@ final class ForceModel
     private(set) var today = ""
     private(set) var day = ""
     private(set) var items: [Item] = []
+    /// False when `items` is empty only because the day couldn't be read.
+    private(set) var isRead = false
     private(set) var settings = Settings()
     var screen = Screen.list
     var showsWeek = false
     var message: String?
+    /// Reminders are on here but the system isn't letting them through.
+    var remindersBlocked = false
+    /// The set times while Settings is up. A picker passes through every hour on the way to the right
+    /// one, so they are saved when it has been still for a moment, or on the way out.
+    var drafts: [DraftTime] = []
+
+    struct DraftTime: Identifiable, Equatable
+    {
+        let id = UUID()
+        var minute: Int
+    }
 
     @ObservationIgnored private(set) var store: Store?
     /// Called after the list, a tick or a setting changed, so the app can look at the takeover again.
     @ObservationIgnored var onChange: () -> Void = {}
     /// Called once, after the first list is saved: the moment to ask for whatever this device needs.
     @ObservationIgnored var onFirstList: () -> Void = {}
+    @ObservationIgnored var allowReminders: () -> Void = {}
     @ObservationIgnored private let folder: URL
 
     init(folder: URL)
     {
         self.folder = folder
         refresh()
-        screen = hasHabits || store == nil ? .list : .edit
+        goHome()
     }
 
     /// Reads the files again. On the iPhone another part of Force may have written to them.
@@ -60,6 +74,7 @@ final class ForceModel
             }
         } catch {
             items = []
+            isRead = false
             message = unreadable
         }
     }
@@ -72,9 +87,9 @@ final class ForceModel
         items.count { !$0.done }
     }
 
-    /// What is left today, whichever day is on screen.
-    var openToday: Int {
-        ((try? store?.items(on: now.day)) ?? []).count { !$0.done }
+    /// What is left today, whichever day is on screen. Nil when it can't be read, which is not the same as none.
+    var openToday: Int? {
+        (try? store?.items(on: now.day))?.count { !$0.done }
     }
 
     var hasHabits: Bool {
@@ -103,8 +118,10 @@ final class ForceModel
         }
         do {
             items = try store.items(on: day)
+            isRead = true
         } catch {
             items = []
+            isRead = false
             message = "Couldn't read that day. Nothing has been changed."
         }
     }
@@ -181,6 +198,16 @@ final class ForceModel
         onChange()
     }
 
+    /// A tick from outside the list: a reminder or the Lock Screen.
+    func tick(_ id: String, on day: String)
+    {
+        if (try? store?.isDone(id, on: day)) == false {
+            try? store?.tick(id, on: day, done: true, at: now.epoch)
+        }
+        refresh()
+        onChange()
+    }
+
     /// True when the list was written. The text stays on screen when it was not.
     func save(text: String) -> Bool
     {
@@ -195,13 +222,37 @@ final class ForceModel
             return false
         }
         message = nil
-        screen = hasHabits ? .list : .edit
+        goHome()
         goToToday()
         if isFirst, hasHabits {
             onFirstList()
         }
         onChange()
         return true
+    }
+
+    /// The list, or the edit box when there is nothing on it yet. Not when it couldn't be read: an empty
+    /// box saved then would end every habit.
+    func goHome()
+    {
+        screen = hasHabits || store == nil ? .list : .edit
+    }
+
+    func showSavedTimes()
+    {
+        drafts = settings.times.map { DraftTime(minute: $0) }
+    }
+
+    /// True when there was nothing to save, or it was written. When it wasn't, the real times show again.
+    @discardableResult
+    func saveTimes() -> Bool
+    {
+        let times = Array(Set(drafts.map(\.minute))).sorted()
+        if screen != .settings || times == settings.times || change({ $0.times = times }) {
+            return true
+        }
+        showSavedTimes()
+        return false
     }
 
     /// True when the setting was written.

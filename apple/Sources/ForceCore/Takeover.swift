@@ -9,6 +9,10 @@ public struct Settings: Equatable, Sendable
     public var times = [1260]
     /// Minutes after midnight when a new day starts.
     public var dayStart = 240
+    /// A reminder at each habit's own time.
+    public var remind = true
+    /// The list kept in sight, outside the app.
+    public var pin = true
     /// Lines a newer version wrote. Kept as they were.
     var unknown: [String] = []
 
@@ -27,6 +31,8 @@ public struct Settings: Equatable, Sendable
             case "every": every = Self.flag(value) ?? every
             case "times": times = Self.times(value) ?? times
             case "dayStart": dayStart = Self.minute(value) ?? dayStart
+            case "remind": remind = Self.flag(value) ?? remind
+            case "pin": pin = Self.flag(value) ?? pin
             default: unknown.append(String(line))
             }
         }
@@ -38,6 +44,8 @@ public struct Settings: Equatable, Sendable
             "every\t\(every ? 1 : 0)",
             "times\t\(Set(times).sorted().map(String.init).joined(separator: ","))",
             "dayStart\t\(dayStart)",
+            "remind\t\(remind ? 1 : 0)",
+            "pin\t\(pin ? 1 : 0)",
         ]
         return (known + unknown).map { $0 + "\n" }.joined()
     }

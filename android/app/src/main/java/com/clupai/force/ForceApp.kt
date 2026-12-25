@@ -11,8 +11,16 @@ import java.time.ZoneId
 class ForceApp : Application() {
     private var opened: Store? = null
 
+    val notices by lazy { Notices(this) }
+
     /** Set by the takeover while it is running, so a tick or a new setting makes it look again. */
     var onChange: () -> Unit = {}
+
+    /** The list, a tick or a setting changed. */
+    fun changed() {
+        notices.match()
+        onChange()
+    }
 
     /** Null when the files are there but can't be read. Then nothing is written over them. */
     val store: Store?

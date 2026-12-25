@@ -6,7 +6,7 @@ unlock, for as long as something is still open. Native apps for the Mac, iPhone 
 
 ## What wins
 
-1. [`FORCE-V2.md`](FORCE-V2.md): the decision record. Section 0b (D25 to D29) is what Force is now. New
+1. [`FORCE-V2.md`](FORCE-V2.md): the decision record. Section 0b (D25 to D30) is what Force is now. New
    decisions go there, numbered, with the reasoning.
 2. [`spec/CORE.md`](spec/CORE.md) and [`spec/SCREENS.md`](spec/SCREENS.md): the rules, files, screens and every
    word on them. [`spec/vectors.json`](spec/vectors.json) is the shared test cases.
@@ -23,6 +23,7 @@ Not decided? Ask, or write it under "Open" below. Don't build it quietly.
 | `apple/UI` | screens shared by the Mac and iPhone |
 | `apple/Mac` | menu bar app and the takeover panel |
 | `apple/Phone`, `Shared`, `Monitor`, `Shield`, `ShieldAction` | iPhone app and its three Screen Time extensions |
+| `apple/Live`, `LiveScreen` | the list on the iPhone's Lock Screen, and the extension that draws it |
 | `apple/Shots` | draws the Mac screens to PNG. Never shipped |
 | `apple/project.yml` | makes `Force.xcodeproj`, which is not in git |
 | `android/` | the Android app: plain Views, no libraries |
@@ -68,6 +69,9 @@ Not decided? Ask, or write it under "Open" below. Don't build it quietly.
 - **Android:** `fitInsetsTypes` doesn't keep an overlay off the Back, Home and Recents buttons. Size the window from
   `currentWindowMetrics`, with `FLAG_NOT_TOUCH_MODAL`, or the buttons show but do nothing.
 - **Android 11** can't say that a call has started, so the minimum is 12.
+- **iPhone:** a tick from a reminder or the Lock Screen can wake Force with files it read hours ago. Read them again
+  first, or an old "Not now" is missed and the cover goes back up.
+- **iPhone tests:** Maestro finds a Lock Screen row by name but taps the wrong place. Tap by position.
 - **Mac:** `NSHostingView` makes the window as tall as its text box unless `sizingOptions = []`.
 - **Mac:** the takeover must be an `NSPanel` with `.nonactivatingPanel` at `.screenSaver` level. An ordinary
   window can't cover another app's full-screen space.
@@ -75,7 +79,10 @@ Not decided? Ask, or write it under "Open" below. Don't build it quietly.
 ## Open
 
 - **Sync.** Each device keeps its own list and ticks. Section 1b of the record says state lives on a server.
-- **App stores.** Apple has to approve Screen Time for a release build; Google reviews Accessibility use.
+- **App stores.** Apple has to approve Screen Time for a release build; Google reviews Accessibility use, and
+  allows `USE_EXACT_ALARM` only for alarm and calendar apps. The other way asks the person for exact alarms.
+- **Android, a call on silent or vibrate:** Android doesn't tell Force it is ringing, so the takeover stays over the
+  call until "Not now". Fixing it needs the phone permission (`READ_PHONE_STATE`). The owner decides.
 - **Android, installed from a browser:** Android 13+ blocks Accessibility for such an app until "Allow restricted
   settings" is chosen in App info. Force doesn't say so yet. Installing with `./force android` should avoid it.
 - **Android, calls inside other apps** (WhatsApp and the like): Force steps aside once the phone says it is

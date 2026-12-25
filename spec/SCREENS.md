@@ -26,6 +26,7 @@ high, and the whole row is the target.
 - **Row:** mark, name, time. The mark is a 22 circle: a 1.5 ring in `ink3` when open, filled `ink`
   with a `bg` tick when done. The name wraps, never cut. A done name goes `ink3`. Rows do not move
   when ticked. Time at the right edge, `ink2`, fixed-width digits, `07:00`.
+  On the iPhone's largest text sizes the time goes under the name.
 - **Gap:** 20 of space between habits with a time and habits without.
 - **Ticking** shows at once, before the file is written. Phones give a light tap of haptics. The mark
   fades in over 120 ms or less. No other motion. If the write fails, the mark goes back and one line

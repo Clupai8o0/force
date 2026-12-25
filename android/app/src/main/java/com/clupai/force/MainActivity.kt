@@ -1,5 +1,6 @@
 package com.clupai.force
 
+import android.Manifest
 import android.accessibilityservice.AccessibilityServiceInfo
 import android.annotation.SuppressLint
 import android.app.Activity
@@ -44,6 +45,7 @@ class MainActivity : Activity() {
 
     override fun onStart() {
         super.onStart()
+        app.notices.match()
         registerReceiver(clock, IntentFilter(Intent.ACTION_TIME_TICK))
     }
 
@@ -87,15 +89,32 @@ class MainActivity : Activity() {
     }
 
     private fun edited(saved: Boolean) {
+        if (saved) {
+            askToNotify()
+        }
         // The first list is the moment to ask, because without it Force can only wait to be opened.
         go(if (saved && home() == Screen.LIST && !isAllowed()) Screen.EXPLAIN else home())
-        app.onChange()
+        app.changed()
     }
 
     private fun isAllowed(): Boolean =
         getSystemService(AccessibilityManager::class.java)
             .getEnabledAccessibilityServiceList(AccessibilityServiceInfo.FEEDBACK_ALL_MASK)
             .any { it.resolveInfo.serviceInfo.packageName == packageName }
+
+    /** Android stops showing this by itself after two refusals. */
+    private fun askToNotify() {
+        val settings = app.store?.settings ?: return
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && home() == Screen.LIST &&
+            (settings.remind || settings.pin)) {
+            requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 0)
+        }
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        app.notices.match()
+    }
 
     private fun openPermission() {
         go(Screen.SETTINGS)

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name">Force</string>
     <string name="service_description">Force uses Accessibility to open over other apps when you start your phone or at your set times. It can\'t read your screen, and it has no internet access.</string>
 
@@ -41,9 +41,18 @@
     <string name="settings_first">First time I use it each day</string>
     <string name="settings_every">Every time I start or unlock it</string>
     <string name="settings_set_times">Set times</string>
+    <string name="settings_notices">Notifications</string>
+    <string name="settings_remind">Remind me at each habit\'s time</string>
+    <string name="settings_pin">Keep the list in my notifications</string>
+    <string name="settings_allow_notices">Allow notifications</string>
     <string name="settings_day_start">New day starts at</string>
     <string name="settings_value">%1$s, %2$s</string>
     <string name="settings_permission">Let Force cover the screen</string>
+    <string name="channel_remind">Reminders</string>
+    <string name="channel_list">Today\'s list</string>
+    <string name="notice_left" tools:ignore="PluralsCandidate">%1$d left today</string>
+    <string name="notice_more" tools:ignore="PluralsCandidate">and %1$d more</string>
+    <string name="cd_tick">Tick %1$s</string>
     <string name="state_on">On</string>
     <string name="state_off">Off</string>
     <string name="explain_permission">@string/service_description</string>

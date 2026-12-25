@@ -9,6 +9,7 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.content.res.Configuration
 import android.graphics.PixelFormat
+import android.hardware.display.DisplayManager
 import android.media.AudioManager
 import android.os.Handler
 import android.os.Looper
@@ -26,8 +27,8 @@ import java.time.Instant
 import java.time.ZoneId
 
 /**
- * Puts the list over whatever is on screen. Android starts this at boot and keeps it running, so there
- * is no notification, alarm or boot receiver. It reads nothing from the screen.
+ * Puts the list over whatever is on screen. Android starts this at boot and keeps it running, so the
+ * takeover needs no alarm or boot receiver of its own. It reads nothing from the screen.
  */
 class TakeoverService : AccessibilityService() {
     private val app get() = application as ForceApp
@@ -46,6 +47,23 @@ class TakeoverService : AccessibilityService() {
     private val power by lazy { getSystemService(PowerManager::class.java) }
     private val audio by lazy { getSystemService(AudioManager::class.java) }
     private val calls = AudioManager.OnModeChangedListener { look() }
+
+    private val displays by lazy { getSystemService(DisplayManager::class.java) }
+
+    /** Turned from one side to the other, the buttons change edge and nothing else says so. */
+    private val turned = object : DisplayManager.DisplayListener {
+        override fun onDisplayAdded(displayId: Int) = Unit
+
+        override fun onDisplayRemoved(displayId: Int) = Unit
+
+        override fun onDisplayChanged(displayId: Int) {
+            val view = cover ?: return
+            val params = view.layoutParams as LayoutParams
+            if (fit(params)) {
+                windows.updateViewLayout(view, params)
+            }
+        }
+    }
 
     private val events = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
@@ -74,6 +92,7 @@ class TakeoverService : AccessibilityService() {
             },
         )
         audio.addOnModeChangedListener(mainExecutor, calls)
+        displays.registerDisplayListener(turned, handler)
         app.onChange = ::look
         // Android may restart this at any time, so what counts is when the phone itself started.
         val now = app.now().epoch
@@ -99,6 +118,7 @@ class TakeoverService : AccessibilityService() {
         app.onChange = {}
         unregisterReceiver(events)
         audio.removeOnModeChangedListener(calls)
+        displays.unregisterDisplayListener(turned)
         handler.removeCallbacksAndMessages(null)
         hide()
     }
@@ -120,6 +140,8 @@ class TakeoverService : AccessibilityService() {
         val now = app.now().epoch
         woke(now, now)
         look()
+        // Brings back a list notification that was swiped away.
+        app.notices.match()
         // Android can say "unlocked" a moment before the lock screen has gone.
         handler.removeCallbacks(lookAgain)
         handler.postDelayed(lookAgain, 1000)
@@ -181,7 +203,6 @@ class TakeoverService : AccessibilityService() {
         else -> false
     }
 
-    @SuppressLint("RtlHardcoded") // The buttons are at a real edge, whichever way the language reads.
     private fun show() {
         cover?.let {
             it.refresh()
@@ -195,19 +216,32 @@ class TakeoverService : AccessibilityService() {
             PixelFormat.OPAQUE,
         )
         params.fitInsetsTypes = 0
-        // All but the Back, Home and Recents buttons, on phones that have them. This window sits above
-        // them, so Android would not keep it clear of them by itself. Taps there have to get past it too,
-        // which is what FLAG_NOT_TOUCH_MODAL is for.
-        val screen = windows.currentWindowMetrics
-        val buttons = screen.windowInsets.getInsets(WindowInsets.Type.tappableElement())
-        params.gravity = Gravity.TOP or Gravity.LEFT
-        params.x = buttons.left
-        params.width = screen.bounds.width() - buttons.left - buttons.right
-        params.height = screen.bounds.height() - buttons.bottom
+        fit(params)
         params.layoutInDisplayCutoutMode = LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
         params.title = getString(R.string.app_name)
         windows.addView(view, params)
         cover = view
+    }
+
+    /**
+     * All but the Back, Home and Recents buttons, on phones that have them. This window sits above them,
+     * so Android would not keep it clear of them by itself. Taps there have to get past it too, which is
+     * what FLAG_NOT_TOUCH_MODAL is for. Returns whether anything moved.
+     */
+    @SuppressLint("RtlHardcoded") // The buttons are at a real edge, whichever way the language reads.
+    private fun fit(params: LayoutParams): Boolean {
+        val screen = windows.currentWindowMetrics
+        val buttons = screen.windowInsets.getInsets(WindowInsets.Type.tappableElement())
+        val width = screen.bounds.width() - buttons.left - buttons.right
+        val height = screen.bounds.height() - buttons.bottom
+        if (params.x == buttons.left && params.width == width && params.height == height) {
+            return false
+        }
+        params.gravity = Gravity.TOP or Gravity.LEFT
+        params.x = buttons.left
+        params.width = width
+        params.height = height
+        return true
     }
 
     private fun hide() {

@@ -1,6 +1,6 @@
 # Force v2 — Design Decisions
 
-**Status:** Force is a native habit tracker since 25 Dec 2026 (D25 to D29, section 0b). The older
+**Status:** Force is a native habit tracker since 25 Dec 2026 (D25 to D30, section 0b). The older
 design (claims, voice, the Counsel) is parked, not deleted.
 **Started:** 2026-08-04
 **Supersedes:** `force-old/` (Acknowledgement Force v0.3.0)

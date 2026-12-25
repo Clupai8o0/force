@@ -73,12 +73,13 @@ targets:
   ForcePhone:
     type: application
     platform: iOS
-    sources: [UI, Shared, Phone]
+    sources: [UI, Shared, Live, Phone]
     dependencies:
       - package: ForceCore
       - target: ForceMonitor
       - target: ForceShield
       - target: ForceShieldAction
+      - target: ForceLive
     settings:
       PRODUCT_NAME: Force
       PRODUCT_BUNDLE_IDENTIFIER: com.clupai.force
@@ -94,6 +95,7 @@ targets:
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         UIUserInterfaceStyle: Dark
         ITSAppUsesNonExemptEncryption: false
+        NSSupportsLiveActivities: true
     entitlements: &entitlements
       path: Generated/Phone.entitlements
       properties:
@@ -149,3 +151,24 @@ targets:
           NSExtensionPointIdentifier: com.apple.ManagedSettings.shield-action-service
           NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ShieldButtons
     entitlements: *entitlements
+
+  # Draws the list on the Lock Screen. The app fills it in, so it reads no files and needs no rights.
+  ForceLive:
+    type: app-extension
+    platform: iOS
+    sources: [Live, LiveScreen, UI/Ash.swift]
+    dependencies:
+      - sdk: WidgetKit.framework
+      - sdk: SwiftUI.framework
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: com.clupai.force.live
+      SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
+      TARGETED_DEVICE_FAMILY: "1"
+    info:
+      path: Generated/Live.plist
+      properties:
+        CFBundleDisplayName: Force
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension

@@ -19,7 +19,7 @@ class VectorTest {
     fun everyVectorGroupHasCoverage() {
         val expected = setOf(
             "moments", "weekdays", "lines", "edits", "applies", "order", "ticks",
-            "takeover", "next", "settings",
+            "takeover", "next", "settings", "reminders",
         )
         assertEquals(expected, vectors.keys().asSequence().toSet())
     }
@@ -184,6 +184,26 @@ class VectorTest {
         }
     }
 
+    @Test
+    fun reminders() {
+        val cases = group("reminders")
+        assertTrue("reminders has no cases", cases.length() > 0)
+        for (case in cases.objects()) {
+            val done = case.getJSONArray("done").objects().map { it.getString("id") to it.getString("day") }.toSet()
+            val actual = Reminder.next(
+                case.getJSONArray("habits").objects().map(::habit), settings(case.getJSONObject("settings")),
+                moment(case.getJSONObject("now")), case.getInt("limit"),
+            ) { id, day -> (id to day) in done }
+            assertEquals(
+                case.getString("name"),
+                case.getJSONArray("reminders").objects().map {
+                    listOf(it.getString("day"), it.getString("date"), it.getInt("minute"), it.getString("id"))
+                },
+                actual.map { listOf(it.day, it.date, it.minute, it.habit.id) },
+            )
+        }
+    }
+
     private fun group(name: String): JSONArray {
         assertTrue("Missing top-level vector group $name", vectors.has(name))
         return vectors.getJSONArray(name)
@@ -201,6 +221,7 @@ class VectorTest {
     private fun settings(value: JSONObject): Settings = Settings(
         value.getBoolean("first"), value.getBoolean("every"),
         value.getJSONArray("times").ints(), value.getInt("dayStart"),
+        value.optBoolean("remind", true), value.optBoolean("pin", true),
     )
 
     private fun nullableInt(value: JSONObject, key: String): Int? =
