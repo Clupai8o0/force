@@ -1,5 +1,8 @@
 # Copy and voice
 
+> **Parked since 25 Dec 2026.** This describes the earlier design, not the app that exists. Force is now a native
+> habit tracker: see [`FORCE-V2.md`](../FORCE-V2.md) D25 to D28, and [`spec/`](../spec/).
+
 In Force, the words are the feature.
 
 That is not a slogan. It falls out of the shape of the product. The app shows you one

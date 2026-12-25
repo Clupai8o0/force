@@ -5,6 +5,15 @@ struct SettingsView<Permission: View>: View
 {
     let model: ForceModel
     @ViewBuilder let permission: Permission
+    /// The set times as they are being edited. A picker passes through every hour on the way to the
+    /// right one, so they are saved when it has been still for a moment, or on the way out.
+    @State private var drafts: [Draft] = []
+
+    private struct Draft: Identifiable, Equatable
+    {
+        let id = UUID()
+        var minute: Int
+    }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -44,6 +53,11 @@ struct SettingsView<Permission: View>: View
             }
             .scrollBounceBehavior(.basedOnSize)
             Button("Done") {
+                guard saveTimes() else {
+                    // Shows why, and what is really saved. The next press leaves.
+                    showSaved()
+                    return
+                }
                 model.message = nil
                 model.screen = model.hasHabits ? .list : .edit
             }
@@ -54,6 +68,14 @@ struct SettingsView<Permission: View>: View
         .frame(maxWidth: 560)
         .padding(.horizontal, 20)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .onAppear(perform: showSaved)
+        .onDisappear { saveTimes() }
+        .task(id: drafts) {
+            try? await Task.sleep(for: .seconds(2))
+            if !Task.isCancelled {
+                saveTimes()
+            }
+        }
     }
 
     private func row(_ content: some View) -> some View
@@ -77,46 +99,68 @@ struct SettingsView<Permission: View>: View
             Text("Set times")
                 .foregroundStyle(Ash.ink2)
                 .padding(.bottom, 4)
-            ForEach(model.settings.times, id: \.self) { minute in
+            ForEach($drafts) { $draft in
                 HStack {
-                    DatePicker("Takes over at", selection: time(minute), displayedComponents: .hourAndMinute)
+                    DatePicker("Takes over at", selection: time($draft.minute), displayedComponents: .hourAndMinute)
                         .labelsHidden()
                     Spacer()
                     Button("Remove") {
-                        model.change { $0.times.removeAll { $0 == minute } }
+                        drafts.removeAll { $0.id == draft.id }
+                        saveTimes()
                     }
                     .buttonStyle(QuietButton())
-                    .accessibilityLabel("Remove \(ListText.clock(minute))")
+                    .accessibilityLabel("Remove \(ListText.clock(draft.minute))")
                 }
                 .frame(minHeight: Face.target)
             }
-            Button("Add a time", action: addTime)
-                .buttonStyle(QuietButton())
+            if drafts.count < Self.mostTimes {
+                Button("Add a time", action: addTime)
+                    .buttonStyle(QuietButton())
+            }
         }
     }
 
-    private func time(_ minute: Int) -> Binding<Date>
+    /// An iPhone app may ask to be woken at 20 times a day, and the new day needs one of them.
+    #if os(iOS)
+    private static var mostTimes: Int { 19 }
+    #else
+    private static var mostTimes: Int { 24 }
+    #endif
+
+    private func time(_ minute: Binding<Int>) -> Binding<Date>
     {
         let calendar = Calendar.current
         return Binding {
-            calendar.date(bySettingHour: minute / 60, minute: minute % 60, second: 0, of: Date()) ?? Date()
+            calendar.date(bySettingHour: minute.wrappedValue / 60, minute: minute.wrappedValue % 60, second: 0, of: Date())
+                ?? Date()
         } set: { date in
             let parts = calendar.dateComponents([.hour, .minute], from: date)
-            let next = (parts.hour ?? 0) * 60 + (parts.minute ?? 0)
-            model.change { settings in
-                settings.times = Array(Set(settings.times.map { $0 == minute ? next : $0 })).sorted()
-            }
+            minute.wrappedValue = (parts.hour ?? 0) * 60 + (parts.minute ?? 0)
         }
+    }
+
+    private func showSaved()
+    {
+        drafts = model.settings.times.map { Draft(minute: $0) }
+    }
+
+    /// True when there was nothing to save, or it was written.
+    @discardableResult
+    private func saveTimes() -> Bool
+    {
+        let times = Array(Set(drafts.map(\.minute))).sorted()
+        return times == model.settings.times || model.change { $0.times = times }
     }
 
     /// Starts from 21:00 and steps back an hour until it finds a free one.
     private func addTime()
     {
-        let taken = Set(model.settings.times)
+        let taken = Set(drafts.map(\.minute))
         guard let free = (0 ..< 24).map({ (21 - $0 + 24) % 24 * 60 }).first(where: { !taken.contains($0) }) else {
             return
         }
-        model.change { $0.times = ($0.times + [free]).sorted() }
+        drafts.append(Draft(minute: free))
+        saveTimes()
     }
 
     private var dayStart: some View {

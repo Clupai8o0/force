@@ -1,5 +1,8 @@
 # Platform — what each OS actually permits
 
+> **Parked since 25 Dec 2026.** This describes the earlier design, not the app that exists. Force is now a native
+> habit tracker: see [`FORCE-V2.md`](../FORCE-V2.md) D25 to D28, and [`spec/`](../spec/).
+
 **Evidence base:** [`../spikes/strict-mode/FINDINGS.md`](../spikes/strict-mode/FINDINGS.md),
 run 2026-08-04. Flutter 3.44.8 / Dart 3.12.2 · macOS 26.5.2 (Tahoe), Xcode 26.6 ·
 Android 15 / API 35 on a Pixel 7 AVD, **emulator only** · iOS 26 on an iPhone 17 Pro simulator.

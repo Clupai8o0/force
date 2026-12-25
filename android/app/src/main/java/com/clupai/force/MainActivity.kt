@@ -54,12 +54,19 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
-        // The takeover may have ticked something, or the permission may have changed.
+        // The permission may have changed.
         when (screen) {
-            Screen.LIST -> go(home())
             Screen.SETTINGS -> (view as? SettingsScreen)?.refresh()
             Screen.EXPLAIN -> if (isAllowed()) go(home())
-            Screen.EDIT -> Unit
+            Screen.LIST, Screen.EDIT -> Unit
+        }
+    }
+
+    /** The takeover doesn't pause the app under it, so this is how the app learns that it has closed. */
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) {
+            (view as? ListScreen)?.refresh()
         }
     }
 

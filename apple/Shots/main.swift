@@ -41,11 +41,17 @@ let small = NSSize(width: 440, height: 680)
 let model = ForceModel(folder: data)
 try shoot("mac-first", small, RootView(model: model) {})
 
-_ = model.save(text: list)
+// On the list for a week, so there are days to look back at.
+try Store(folder: data).save(text: list, today: Day.adding(-6, to: model.today))
+model.reopen()
+model.screen = .list
 for item in model.items.prefix(2) {
     model.toggle(item)
 }
 try shoot("mac-list", small, RootView(model: model) {})
+model.move(by: -1)
+try shoot("mac-yesterday", small, RootView(model: model) {})
+model.goToToday()
 model.showsWeek = true
 try shoot("mac-week", small, RootView(model: model) {})
 model.showsWeek = false

@@ -1,5 +1,8 @@
 # Data model
 
+> **Parked since 25 Dec 2026.** This describes the earlier design, not the app that exists. Force is now a native
+> habit tracker: see [`FORCE-V2.md`](../FORCE-V2.md) D25 to D28, and [`spec/`](../spec/).
+
 **Derived from:** [`../FORCE-V2.md`](../FORCE-V2.md) — D2, D3, D4, D5, D6, D7, D8, D9, D12, D14, D16.
 **Status:** the shapes are settled where the decisions settle them. Everything the decisions
 do not cover is marked **UNDECIDED** and collected in [Open questions](#open-questions).

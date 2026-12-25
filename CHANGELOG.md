@@ -4,16 +4,32 @@ Every notable change to Force lands here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-**There is no v2 code yet.** Nothing has been built, nothing has been released. What exists
-on 2026-08-04 is a decision record, four spikes with measurements attached, and this
-documentation set. The Unreleased section below is a record of that work, not a preview of
-a build.
-
 The releases under [Previously, as Acknowledgement Force](#previously-as-acknowledgement-force)
 belong to v1, which is a different app. See [v2 is a rewrite, not an
 upgrade](#v2-is-a-rewrite-not-an-upgrade).
 
 ## [Unreleased]
+
+Force 2: a daily checklist that takes over the screen. Built on 25 December 2026, not released.
+
+### Added
+
+- Native apps for the Mac (Swift), iPhone (Swift) and Android (Kotlin). No libraries and no network.
+- The list, edited as plain text: `Gym @ mon-fri 18:00`. Ticks for today and past days, and the last 7 days.
+- The takeover: at first use of the day, at set times, or on every start and unlock, while something is still
+  open. "Not now", Esc and Back always close it.
+- One set of rules in `spec/`, with test cases both the Swift and the Kotlin tests read.
+- `./force`: checks, builds and installs.
+
+### Changed
+
+- D25 to D29 in [FORCE-V2.md](FORCE-V2.md): Force tracks habits, runs native apps instead of Flutter, and you
+  choose when it takes over.
+- The earlier design (claims, voice, the Counsel) is parked in `docs/`, `design/`, `plans/` and `spikes/`.
+
+## Design work, August 2026 (parked)
+
+A decision record, four spikes with measurements attached, and a documentation set. No code came of it.
 
 ### Added
 

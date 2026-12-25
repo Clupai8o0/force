@@ -1,6 +1,7 @@
 # Force v2 — Design Decisions
 
-**Status:** in-progress design session (grilling). Nothing built yet.
+**Status:** Force is a native habit tracker since 25 Dec 2026 (D25 to D29, section 0b). The older
+design (claims, voice, the Counsel) is parked, not deleted.
 **Started:** 2026-08-04
 **Supersedes:** `force-old/` (Acknowledgement Force v0.3.0)
 
@@ -41,6 +42,102 @@ became a reflex — scroll, tick, close.
 
 ---
 
+## 0b. What Force is now (25 Dec 2026)
+
+Six decisions that change the ones below. Where they disagree with an older decision, these win.
+
+### D25 — Force is a habit tracker: one daily checklist
+The owner's call, in their words: *"Make force the habit tracker. Focusing on just the core feature
+of startup accessibility access taking over screen checklist tracking let's work on just that and
+making the app extremely lightweight and fast for Mac android and ios."*
+
+You write a list, one habit a line. Each day starts with nothing ticked. You tick what you did.
+
+**Reopens D2, D3 and D4.** The unit is now a habit, the evidence is a tick, and there is no limit on
+how many. D3 argued that a tick can be made with your mind elsewhere. That is still true. What
+this buys is an app in daily use. Nearly five months of design had shipped nothing, and the lesson
+from Glow Up, the health tracker whose goal came here, was the same: screens came before use.
+
+What stays: D7 (always escapable), D8 (the lifecycle law), D12 (a miss changes nothing on screen but
+an empty ring), D17 (minimum text sizes) and D19 (Ash).
+
+Parked, not deleted: identity claims, spoken testimony, the AI, the Counsel, the reviews, the
+illustrations and the web dashboard (D2 to D4, D6, D9, D11, D14, D16, D22, D24).
+
+### D26 — Native apps: Swift for the Mac and iPhone, Kotlin for Android
+**Supersedes D13 (Flutter).** The brief is now *"extremely lightweight and fast"*, and the feature is
+the takeover, which D18 found is all platform code anyway. A checklist leaves Flutter little to
+share. No libraries on any platform.
+
+| | Flutter spike (Aug) | Native (25 Dec) |
+|---|---|---|
+| Android app file | 39 MB | 0.1 MB |
+| Mac app | not kept | 1.0 MB |
+| iPhone app | not built | 1.9 MB |
+
+The cost is the rules written twice. [`spec/CORE.md`](spec/CORE.md) is the one description and
+[`spec/vectors.json`](spec/vectors.json) holds 111 cases that both test suites run, so a rule changed
+on one side only fails on the other.
+
+### D27 — You choose when it takes over
+**Amends D5 (one gate a day).** The owner asked for it to be *flexible*. Three switches, any mix:
+
+- first use of the day (on)
+- set times (21:00)
+- every start or unlock (off; the Mac and Android only, because an iPhone app is never told)
+
+The defaults keep D5's point: v1 asked 6 to 9 times a day and was scrolled past, so out of the box
+this asks twice at most. It only appears while something on today's list is open. "Not now" is one
+tap and says nothing back (D7).
+
+### D28 — All three platforms at once
+**Amends D22 (the Mac alone for 28 days).** The owner asked for the Mac, Android and iPhone together.
+Each device takes over in the way it allows:
+
+| | How | Permission | Limit |
+|---|---|---|---|
+| Mac | a panel over every display, full-screen apps included | none; it opens at login | Force Quit always wins |
+| Android | an Accessibility overlay | Accessibility, once | steps aside for calls |
+| iPhone | iOS puts Force's screen in front of every other app (Screen Time) | Screen Time, once | iOS draws the cover, with one line and two buttons; no "every unlock" |
+
+D18 said iPhone could only send notifications. The Screen Time permission that failed then now
+signs for development on the owner's Apple team. A store release still needs Apple's approval.
+
+**Each device keeps its own list for now.** Section 1b says state lives on a server. That is still
+the plan and is the next thing to build; a tick on the Mac does not reach the phone yet.
+
+### D29 — What habit research says, and what Force does with it
+The owner asked for a *"research backed answer for maximum result for habit building"* (25 Dec 2026). Read from
+abstracts and summaries, not full papers, so treat the sizes as rough.
+
+| Finding | In Force |
+|---|---|
+| Recording progress helps people reach goals (138 trials, d = 0.40), more so when written down. [Harkin 2016](https://eprints.whiterose.ac.uk/id/eprint/87431/) | The tick stays the core. The takeover is there to get the day recorded |
+| Leaning on reminders kept people repeating but slowed the habit itself; tying it to an event helped (one 4-week study). [Stawarz 2015](https://discovery.ucl.ac.uk/id/eprint/1468224/) | Few takeovers by default, "every unlock" off. The first screen says to tie each habit to something you already do |
+| Planning around a routine or a clock time worked equally well (192 adults). [Keller 2021](https://pubmed.ncbi.nlm.nih.gov/33405284/) | Both are fine: `Vitamins after breakfast` or `Gym @ 18:00` |
+| Detailed plans help with one goal, and mostly stop helping with several. [Dalton and Spiller 2012](https://ideas.repec.org/a/oup/jconrs/doi10.1086-664500.html) | The first screen says "Start with a few". No limit is enforced |
+| One missed day did little harm; being very inconsistent did. [Lally 2010](https://www.ucl.ac.uk/news/2009/aug/how-long-does-it-take-form-habit) | D12 stands: a miss is an empty ring |
+| Showing a broken streak lowers the wish to go on. [Silverman and Barasch 2023](https://www.insead.edu/faculty-research/publications/journal-articles/or-track-how-broken-streaks-affect-consumer) | No streaks. The last 7 days stay behind a button |
+| Medians of 59 to 66 days, and anything from 4 to 335. [Singh 2024](https://pubmed.ncbi.nlm.nih.gov/39685110/) | Force promises no number of days |
+
+**Not built, the owner's call:** a nudge the day after a miss. In a gym study of 61,293 people a small bonus for coming
+back after a miss did best ([Milkman 2021](https://authors.library.caltech.edu/records/mys88-cc756)). That was a
+reward, not a message, and words about a miss would break D12.
+
+### D30 — Reminders, and the list kept in sight
+The owner asked for *"notification reminders and a constant notification checklist"* (25 Dec 2026). Two switches,
+both on at first:
+
+- **A reminder at each habit's own time**, only while it is open, with a `Done` button.
+- **The list kept in sight**, silent, with one tap to tick: a lasting notification on Android, a Live Activity on
+  the iPhone, a number in the menu bar on the Mac.
+
+They pull in different directions. The list in sight makes recording easy, which D29 found helps. Reminders keep
+people repeating but may slow the habit itself (Stawarz 2015), so they have their own switch, and a habit with no
+time is never announced. Neither touches the takeover, and neither says anything about a miss (D12).
+
+---
+
 ## 1. Locked decisions
 
 ### D1 — The diagnosis we're fixing
@@ -58,6 +155,8 @@ It multiplies whatever the loop is worth. Shipping a broken loop to a second pla
 breaks it in two places.
 
 ### D2 — The atomic unit is the **identity claim**
+> **Changed by D25 (25 Dec 2026):** the unit is a habit on a daily checklist. Claims are parked.
+
 Habits are not chores; they are **evidence for or against a claim you have made about
 yourself.** The contract becomes a small set of claims, not a document.
 
@@ -76,6 +175,8 @@ tracker (every app on the store); promise/settle as the base unit (too transacti
 to carry identity — but we steal **kept/broken** from it as the day's verdict).
 
 ### D3 — Evidence is **produced**, not asserted
+> **Changed by D25:** the evidence is a tick. Spoken testimony is parked.
+
 - **Floor: spoken testimony.** One sentence in your own words naming what actually
   happened. Voice-first (typing available when in public). Speaking it aloud puts it
   back through your own ears — that is the mechanism, not the input method.
@@ -91,6 +192,8 @@ to carry identity — but we steal **kept/broken** from it as the day's verdict)
 is elsewhere — that's the entire problem.
 
 ### D4 — One primary claim + up to two background; 28-day pursuit
+> **Changed by D25:** no limit on the number of habits and no 28-day pursuit.
+
 **Selection rule — the no-external-enforcer test.** Force only covers life areas that
 nothing else enforces.
 
@@ -123,6 +226,8 @@ an any-time exit is a suggestion); a hard 30-day lock with no exit (teaches you 
 doesn't listen, and you route around it by not opening it — exactly how v1 ended).
 
 ### D5 — Two beats a day, exactly one of them a gate
+> **Changed by D27:** you choose when it takes over. The default is at most twice a day.
+
 **Morning — ~10 seconds, no lock.** Not a habit list. One line: your claim, and the
 single thing today that would count as evidence for it. One tap to adjust. A briefing,
 not a trial. (This is where implementation intentions live — and it's what makes the
@@ -319,6 +424,8 @@ the app is watching for failure — and then the cheapest way to avoid the react
 stop opening it. That is precisely the behaviour that killed v1.
 
 ### D13 — Platform: **Flutter** (decided by spike, against the initial recommendation)
+> **Superseded by D26:** native Swift and Kotlin.
+
 
 > **RESOLVED 2026-08-04.** The spike overturned the Tauri recommendation on its own
 > evidence. See the results table and the Android build log below.
@@ -739,6 +846,8 @@ which the App Store forbids; keeping the interruption feature that was the origi
 of Force matters more than store presence.
 
 ### D22 — v1 scope includes the Counsel (RESOLVED)
+> **Changed by D25 and D28:** the Counsel is parked, and all three platforms ship together.
+
 Confirmed. Time is not the bottleneck; iteration quality is. The one ordering rule stands:
 **macOS ships first and alone**, and nothing touches Windows or Android until 28 consecutive
 days have been run on it personally.

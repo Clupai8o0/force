@@ -1,5 +1,8 @@
 # Force — Design System
 
+> **Parked since 25 Dec 2026.** This describes the earlier design, not the app that exists. Force is now a native
+> habit tracker: see [`FORCE-V2.md`](../FORCE-V2.md) D25 to D28, and [`spec/`](../spec/).
+
 This is the visual and motion language for Force v2. Every rule here traces back to a
 decision in [`../FORCE-V2.md`](../FORCE-V2.md), or to something a spike actually measured.
 Where a thing is genuinely undecided it sits under [Open](#open) and says so.

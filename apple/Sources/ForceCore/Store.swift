@@ -168,10 +168,15 @@ public final class Store
         }
     }
 
+    /// All of it or none of it. Never over a file that can't be read.
     private func write(_ name: String, _ text: String) throws
     {
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        try Data(text.utf8).write(to: folder.appending(path: name), options: .atomic)
+        let url = folder.appending(path: name)
+        if FileManager.default.fileExists(atPath: url.path) {
+            try FileHandle(forReadingFrom: url).close()
+        }
+        try Data(text.utf8).write(to: url, options: .atomic)
     }
 
     private func append(_ name: String, _ line: String) throws

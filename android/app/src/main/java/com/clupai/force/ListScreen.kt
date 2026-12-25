@@ -8,6 +8,7 @@ import android.graphics.Paint
 import android.graphics.Path
 import android.os.Build
 import android.text.format.DateFormat
+import android.util.TypedValue
 import android.view.Gravity
 import android.view.HapticFeedbackConstants
 import android.view.KeyEvent
@@ -57,26 +58,22 @@ class ListScreen(
     }
 
     init {
-        val heading = LinearLayout(context).apply {
-            addView(
-                LinearLayout(context).apply {
-                    orientation = VERTICAL
-                    addView(weekday)
-                    addView(date)
-                    baselineAlignedChildIndex = 0
-                },
-                LayoutParams(0, WRAP_CONTENT, 1f),
-            )
-            for (arrow in listOf(previous, next)) {
-                arrow.gravity = Gravity.CENTER
-                addView(arrow)
-            }
-            addView(count, LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply { marginStart = dp(8) })
-        }
         previous.contentDescription = context.getText(R.string.cd_previous_day)
         next.contentDescription = context.getText(R.string.cd_next_day)
-        add(heading)
-        add(ScrollView(context).apply { addView(rows, MATCH_PARENT, WRAP_CONTENT) }, top = 16, weight = 1f)
+        add(line(weekday, count))
+        val dateLine = line(date)
+        if (notNow == null) {
+            for (arrow in listOf(previous, next)) {
+                arrow.gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
+                arrow.setTextSize(TypedValue.COMPLEX_UNIT_SP, TITLE)
+                dateLine.addView(arrow)
+            }
+            // The arrows reach down into the space above the list, so they are easy to hit.
+            dateLine.minimumHeight = dp(48)
+        }
+        add(dateLine)
+        val list = ScrollView(context).apply { addView(rows, MATCH_PARENT, WRAP_CONTENT) }
+        add(list, top = if (notNow == null) 0 else 16, weight = 1f)
         add(message, top = 12)
         if (notNow != null) {
             add(context.wideButton(context.getText(R.string.action_not_now), press = notNow), top = 12)
@@ -90,10 +87,21 @@ class ListScreen(
         refresh()
     }
 
-    /** Reads the clock again. Someone looking at today moves on with it; someone looking back stays put. */
+    /** [first] takes the room and the rest sits at the right edge, all on one baseline. */
+    private fun line(first: View, vararg rest: View) = LinearLayout(context).apply {
+        addView(first, LayoutParams(0, WRAP_CONTENT, 1f))
+        for (view in rest) {
+            addView(view, LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply { marginStart = dp(12) })
+        }
+    }
+
+    /**
+     * Reads the clock and the list again, and draws only what is new. Someone looking at today moves on
+     * with it; someone looking back stays put.
+     */
     fun refresh() {
         val current = app.now().day
-        if (current == today) {
+        if (current == today && read() == habitRows().map { Item(it.habit, it.done) }) {
             return
         }
         if (day.isEmpty() || day == today) {
@@ -102,6 +110,15 @@ class ListScreen(
         today = current
         show()
     }
+
+    /** Null when the files are there but can't be read. */
+    private fun read(): List<Item>? = try {
+        app.store?.items(day)
+    } catch (_: IOException) {
+        null
+    }
+
+    private fun habitRows() = (0 until rows.childCount).mapNotNull { rows.getChildAt(it) as? HabitRow }
 
     private fun move(days: Int) {
         day = Day.adding(days, day)
@@ -115,17 +132,13 @@ class ListScreen(
         weekday.text = shown.dayOfWeek.getDisplayName(TextStyle.FULL_STANDALONE, locale)
         date.text = shown.format(DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "dMMMM"), locale))
         val firstDay = store?.habits?.minOfOrNull { it.created } ?: today
-        previous.visibility = if (notNow == null && day > firstDay) VISIBLE else GONE
-        next.visibility = if (notNow == null && day < today) VISIBLE else GONE
+        previous.visibility = if (day > firstDay) VISIBLE else GONE
+        next.visibility = if (day < today) VISIBLE else GONE
         week.setText(if (showsWeek) R.string.action_show_times else R.string.action_last_7_days)
 
         rows.removeAllViews()
         message.say(null)
-        val items = try {
-            store?.items(day)
-        } catch (_: IOException) {
-            null
-        }
+        val items = read()
         if (items == null) {
             message.say(R.string.error_read_list)
         } else if (items.isEmpty()) {
@@ -167,7 +180,7 @@ class ListScreen(
     }
 
     private fun showCount() {
-        val all = (0 until rows.childCount).mapNotNull { rows.getChildAt(it) as? HabitRow }
+        val all = habitRows()
         count.visibility = if (all.isEmpty()) GONE else VISIBLE
         count.text = context.getString(R.string.count_done_of_total, all.count { it.done }, all.size)
     }

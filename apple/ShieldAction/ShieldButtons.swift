@@ -14,7 +14,7 @@ final class ShieldButtons: ShieldActionDelegate
             try? store.close(at: Int(Date().timeIntervalSince1970))
         }
         // Down even if that could not be written: "Not now" always works (D7).
-        ManagedSettingsStore().shield.applicationCategories = nil
+        Shield.lower()
         return .none
     }
 

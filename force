@@ -5,6 +5,7 @@
 # ./force android    build Force and install it on the connected Android phone
 # ./force shots DIR  draw the Mac screens to PNG files, without touching the display
 set -eu
+start="$PWD"
 cd "$(dirname "$0")"
 
 # Gradle needs Java 21. Android Studio's own Java works too.
@@ -29,6 +30,10 @@ mac()
 {
     xcode ForceMac -configuration Release -destination 'generic/platform=macOS'
     app=/Applications/Force.app
+    if [ -e "$app" ] && [ "$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$app/Contents/Info.plist" 2>/dev/null)" != com.clupai.force ]; then
+        echo "$app is a different app. Move it away first." >&2
+        exit 1
+    fi
     # Asks the running copy to quit, by its full path, so nothing else is touched.
     pid="$(pgrep -f "^$app/Contents/MacOS/Force" || true)"
     if [ -n "$pid" ]; then
@@ -103,6 +108,10 @@ case "${1:-}" in
     android) android ;;
     shots)
         out="${2:?Usage: ./force shots DIR}"
+        case "$out" in
+            /*) ;;
+            *) out="$start/$out" ;;
+        esac
         mkdir -p "$out"
         xcode Shots -configuration Debug -destination 'platform=macOS,arch=arm64'
         apple/build/Shots/Build/Products/Debug/Shots "$out"

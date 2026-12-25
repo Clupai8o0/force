@@ -20,7 +20,8 @@ high, and the whole row is the target.
 
 - **Heading:** the weekday, large and semibold: `Friday`. Under it the date in `ink2`: `25 December`.
   At the right edge, level with the weekday: `3 of 16`, in `ink2` with fixed-width digits.
-- **Other days:** `‹` and `›` beside the heading. `›` is hidden on today. Past days can be ticked.
+- **Other days:** `‹` and `›` at the right end of the date line, so a long weekday and `16 of 16`
+  still fit on a small phone. `›` is hidden on today. Past days can be ticked.
   They go back no further than the first habit's first day.
 - **Row:** mark, name, time. The mark is a 22 circle: a 1.5 ring in `ink3` when open, filled `ink`
   with a `bg` tick when done. The name wraps, never cut. A done name goes `ink3`. Rows do not move
@@ -34,6 +35,7 @@ high, and the whole row is the target.
   that day. Press again (`Show times`) to go back.
 - Under the list, quiet text buttons: `Last 7 days`, `Edit list`, `Settings`. App only.
 - No habits apply that day: `Nothing on the list for Friday.`
+- The files can't be read: `Couldn't read your list. Nothing has been changed.` Never an empty list.
 
 ## The takeover
 
@@ -43,32 +45,67 @@ high, and the whole row is the target.
   it. No question, no second tap (D7). Esc on the Mac and Back on Android do the same.
 - Ticking the last habit closes it after half a second, so the last mark is seen.
 - It never blocks a phone call, and it never stops you quitting Force.
+- It can come up right after the first list is saved, if something is due by then.
+- Android: the phone's own Back, Home and Recents buttons stay uncovered and work.
+- Mac: it covers every display. The list is on one, and keys go there wherever you click. Keys and
+  clicks are dropped for the first 0.8 s, so typing meant for another app ticks nothing.
+- VoiceOver says `Force, 3 left today` when it appears on the Mac.
+
+### On the iPhone
+
+No app can open itself there, so the cover is iOS's own screen over other apps. It allows one title,
+one line and two buttons.
+
+- Title `3 left today`, or `Your list is open` when the files can't be read. Line `Tick them off, or
+  carry on.` Buttons `Open the list` and `Not now`.
+- `Open the list` goes to Force, which shows the takeover above. Closing that lifts the cover.
+
+## Notifications
+
+Two switches, both on at first (D30). Phones ask for permission right after the first list is saved.
+
+- **Reminder**, at a habit's own time while it is still open. The habit's name and nothing else, with one
+  button, `Done`, which ticks it for that day. Tapping the rest opens Force. It goes once the habit is ticked.
+- **The list, kept in sight.** Silent. Gone when nothing is left, back the next day.
+  - Android: a lasting notification, `3 left today`. Opened out, it shows the first 4 open habits, and one tap
+    ticks one. Under them `and 2 more` when there are more. Android 14 lets people swipe it away; it comes
+    back at the next tick or unlock.
+  - iPhone: a Live Activity on the Lock Screen with the first 3 open habits, one tap each. iOS takes it down
+    after about 8 hours, and it starts again whenever Force is opened.
+  - Mac: the number left, beside the mark in the menu bar.
 
 ## Edit list
 
-- Title `Your list`. One line under it: `One habit a line. Add a time or days after @.`
+- Title `Your list`. Under it: `One habit a line. Add a time or days after @.` The first
+  time, it goes on: `Start with a few, each tied to something you already do.` (D29)
 - One plain text box, 17, `bg2`. Empty, it shows an example in `ink3`:
 
   ```
-  Weigh-in @ 7:00
-  Gym @ mon-fri
-  Brush and floss @ 21:45
-  Water
+  Vitamins after breakfast
+  Gym @ mon-fri 18:00
+  Floss after brushing @ 21:45
   ```
 - `Save` and `Cancel`. With no habits yet, this is the first screen and there is no `Cancel`.
 - If the file can't be written: `Couldn't save. Your list is unchanged.` and the text stays.
+- After the first list is saved, the phones ask for their permission straight away.
 
 ## Settings
 
 - Title `When it takes over`. Under it: `Only while something on today's list is still open.`
 - Switch: `First time I use it each day`
 - Switch: `Every time I start or unlock it` (not on iPhone, which can't tell apps when it is unlocked)
-- `Set times`: a row per time (`21:00`), tap to change, with `Remove`. Then `Add a time`.
+- `Set times`: a row per time (`21:00`), tap to change, with `Remove`. Then `Add a time`. At most 19
+  on the iPhone, where iOS allows 20 schedules and the new day takes one. On the Mac and iPhone a
+  change is saved after 2 seconds without another, or on `Done`.
+- `Notifications`: switch `Remind me at each habit's time`, and switch `Keep the list in my notifications`
+  (iPhone: `Keep the list on my Lock Screen`, Mac: `Show how many are left in the menu bar`). When they are
+  blocked for Force, a row `Allow notifications` opens the system's page.
 - `New day starts at`: `04:00`, tap to change. Whole hours, 00:00 to 11:00.
 - Permission row, by device:
   - Mac: switch `Open when I log in`
   - Android: `Let Force cover the screen`, `On` or `Off`, opens the phone's Accessibility settings.
-    Before it opens, one screen says what it is for: `Force uses Accessibility to open over other apps
-    when you start your phone or at your set times. It can't read your screen, and it has no
-    internet access.` Buttons `Continue`, `Not now`.
+    Before it opens, one screen, `Let Force cover the screen`, says what it is for: `Force uses
+    Accessibility to open over other apps when you start your phone or at your set times. It can't read
+    your screen, and it has no internet access.` Buttons `Continue`, `Not now`.
   - iPhone: `Let Force cover other apps`, asks for Screen Time access.
+- If a change can't be written: `Couldn't save that setting.` and the old value shows again.

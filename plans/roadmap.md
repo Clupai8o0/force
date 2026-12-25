@@ -1,5 +1,8 @@
 # Force v2 — Roadmap
 
+> **Parked since 25 Dec 2026.** This describes the earlier design, not the app that exists. Force is now a native
+> habit tracker: see [`FORCE-V2.md`](../FORCE-V2.md) D25 to D28, and [`spec/`](../spec/).
+
 **Status:** plan. Nothing is built yet; `/Users/clupa/Documents/projects/force` is not a git
 repository as of 2026-08-04.
 **Source of truth:** [`../FORCE-V2.md`](../FORCE-V2.md). Every decision cited below as (D1)…(D24)

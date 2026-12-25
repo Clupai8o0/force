@@ -32,11 +32,13 @@ class EditScreen(context: Context, private val app: ForceApp, private val finish
 
     init {
         add(context.label(context.getText(R.string.edit_title), TITLE, bold = true).apply { isAccessibilityHeading = true })
-        add(context.label(context.getText(R.string.edit_subtitle), color = Ash.INK2), top = 4)
+        val isFirst = app.store?.text.isNullOrEmpty()
+        val how = if (isFirst) R.string.edit_subtitle_first else R.string.edit_subtitle
+        add(context.label(context.getText(how), color = Ash.INK2), top = 4)
         add(box, top = 16, weight = 1f)
         add(message, top = 12)
         val buttons = LinearLayout(context)
-        if (!app.store?.text.isNullOrEmpty()) {
+        if (!isFirst) {
             val cancel = context.wideButton(context.getText(R.string.action_cancel)) { finished(false) }
             buttons.addView(cancel, LayoutParams(0, WRAP_CONTENT, 1f).apply { marginEnd = dp(12) })
         }

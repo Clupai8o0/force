@@ -24,98 +24,103 @@ class SettingsScreen(
     done: () -> Unit,
 ) : Page(context) {
     private val rows = LinearLayout(context).apply { orientation = VERTICAL }
+    private val first = switch(R.string.settings_first, { it.first }) { on -> copy(first = on) }
+    private val every = switch(R.string.settings_every, { it.every }) { on -> copy(every = on) }
+    private val times = LinearLayout(context).apply { orientation = VERTICAL }
+    private val dayStart = ValueRow(context, R.string.settings_day_start, ::pickDayStart)
+    private val covers = ValueRow(context, R.string.settings_permission, permission)
     private val message = messageLine()
+    private val settings get() = app.store?.settings ?: Settings()
 
     init {
+        put(context.label(context.getText(R.string.settings_title), TITLE, bold = true).apply {
+            isAccessibilityHeading = true
+        })
+        put(context.label(context.getText(R.string.settings_subtitle), color = Ash.INK2), top = 4)
+        put(first, top = 16)
+        put(every)
+        put(context.label(context.getText(R.string.settings_set_times), color = Ash.INK2), top = 20)
+        put(times)
+        put(context.quietButton(context.getText(R.string.action_add_time), ::addTime))
+        put(dayStart, top = 20)
+        put(covers, top = 20)
         add(ScrollView(context).apply { addView(rows, MATCH_PARENT, WRAP_CONTENT) }, weight = 1f)
         add(message, top = 12)
         add(context.wideButton(context.getText(R.string.action_done), press = done), top = 12)
         refresh()
     }
 
+    /** Changes only what is different, so a screen reader keeps its place. */
     fun refresh() {
-        val settings = app.store?.settings ?: Settings()
-        rows.removeAllViews()
-        put(context.label(context.getText(R.string.settings_title), TITLE, bold = true).apply {
-            isAccessibilityHeading = true
-        })
-        put(context.label(context.getText(R.string.settings_subtitle), color = Ash.INK2), top = 4)
-        put(switch(R.string.settings_first, settings.first) { on -> change { it.copy(first = on) } }, top = 16)
-        put(switch(R.string.settings_every, settings.every) { on -> change { it.copy(every = on) } })
-        put(context.label(context.getText(R.string.settings_set_times), color = Ash.INK2), top = 20)
-        for (minute in settings.times) {
-            put(time(minute))
+        val settings = settings
+        first.isChecked = settings.first
+        every.isChecked = settings.every
+        if (times.tag != settings.times) {
+            times.tag = settings.times
+            times.removeAllViews()
+            for (minute in settings.times) {
+                times.addView(time(minute), LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+            }
         }
-        put(context.quietButton(context.getText(R.string.action_add_time)) { addTime(settings.times) })
-        put(value(R.string.settings_day_start, ListText.clock(settings.dayStart)) { pickDayStart(settings) }, top = 20)
-        val state = context.getString(if (isAllowed()) R.string.state_on else R.string.state_off)
-        put(value(R.string.settings_permission, state, permission), top = 20)
+        dayStart.say(ListText.clock(settings.dayStart))
+        covers.say(context.getString(if (isAllowed()) R.string.state_on else R.string.state_off))
     }
 
     private fun put(view: View, top: Int = 0) {
         rows.addView(view, LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(top) })
     }
 
-    private fun change(edit: (Settings) -> Settings) {
+    private fun change(edit: Settings.() -> Settings) {
         val store = app.store
         if (store == null) {
             message.say(R.string.error_read_list)
-            return
+        } else {
+            try {
+                store.save(store.settings.edit())
+                message.say(null)
+            } catch (_: IOException) {
+                message.say(R.string.error_save_settings)
+            }
         }
-        try {
-            store.save(edit(store.settings))
-            message.say(null)
-        } catch (_: IOException) {
-            message.say(R.string.error_save_settings)
-        }
-        // After the switch has finished handling its own tap.
-        post(::refresh)
+        refresh()
         app.onChange()
     }
 
-    private fun switch(words: Int, on: Boolean, changed: (Boolean) -> Unit) = Switch(context).apply {
-        setText(words)
-        setTextSize(TypedValue.COMPLEX_UNIT_SP, BODY)
-        setTextColor(Ash.INK)
-        minHeight = dp(48)
-        isChecked = on
-        setOnCheckedChangeListener { _, value -> changed(value) }
-    }
-
-    /** A row with its value at the right edge. */
-    private fun value(words: Int, value: String, press: () -> Unit) = LinearLayout(context).apply {
-        gravity = Gravity.CENTER_VERTICAL
-        minimumHeight = dp(48)
-        background = context.pressable(null)
-        addView(context.label(context.getText(words)), LayoutParams(0, WRAP_CONTENT, 1f))
-        addView(
-            context.label(value, color = Ash.INK2).apply { fontFeatureSettings = "tnum" },
-            LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply { marginStart = dp(12) },
-        )
-        contentDescription = context.getString(R.string.settings_value, context.getString(words), value)
-        setOnClickListener { press() }
-    }
+    private fun switch(words: Int, value: (Settings) -> Boolean, changed: Settings.(Boolean) -> Settings) =
+        Switch(context).apply {
+            setText(words)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, BODY)
+            setTextColor(Ash.INK)
+            minHeight = dp(48)
+            setOnCheckedChangeListener { _, on ->
+                // Not when `refresh` is what moved it.
+                if (on != value(settings)) {
+                    change { changed(on) }
+                }
+            }
+        }
 
     private fun time(minute: Int) = LinearLayout(context).apply {
         gravity = Gravity.CENTER_VERTICAL
         val clock = ListText.clock(minute)
         val change = context.quietButton(clock) {
-            pickTime(minute) { new -> change { it.copy(times = (it.times - minute + new).distinct().sorted()) } }
+            pickTime(minute) { new -> change { copy(times = (times - minute + new).distinct().sorted()) } }
         }
         change.setTextColor(Ash.INK)
         change.fontFeatureSettings = "tnum"
         addView(change, LayoutParams(0, WRAP_CONTENT, 1f))
         val remove = context.quietButton(context.getText(R.string.action_remove)) {
-            change { it.copy(times = it.times - minute) }
+            change { copy(times = times - minute) }
         }
         remove.contentDescription = context.getString(R.string.cd_remove_time, clock)
         addView(remove)
     }
 
     /** Starts from 21:00 and steps back an hour until it finds a free one. */
-    private fun addTime(taken: List<Int>) {
+    private fun addTime() {
+        val taken = settings.times
         val start = (0 until 24).map { (21 - it + 24) % 24 * 60 }.firstOrNull { it !in taken } ?: return
-        pickTime(start) { new -> change { it.copy(times = (it.times + new).distinct().sorted()) } }
+        pickTime(start) { new -> change { copy(times = (times + new).distinct().sorted()) } }
     }
 
     private fun pickTime(minute: Int, picked: (Int) -> Unit) {
@@ -128,15 +133,35 @@ class SettingsScreen(
         ).show()
     }
 
-    private fun pickDayStart(settings: Settings) {
+    private fun pickDayStart() {
         val hours = Array(12) { ListText.clock(it * 60) }
         AlertDialog.Builder(context)
             .setTitle(R.string.settings_day_start)
             .setSingleChoiceItems(hours, settings.dayStart / 60) { dialog, hour ->
-                change { it.copy(dayStart = hour * 60) }
+                change { copy(dayStart = hour * 60) }
                 dialog.dismiss()
             }
             .show()
+    }
+}
+
+/** A row with its value at the right edge. */
+private class ValueRow(context: Context, words: Int, press: () -> Unit) : LinearLayout(context) {
+    private val words = context.getString(words)
+    private val value = context.label("", color = Ash.INK2).apply { fontFeatureSettings = "tnum" }
+
+    init {
+        gravity = Gravity.CENTER_VERTICAL
+        minimumHeight = dp(48)
+        background = context.pressable(null)
+        addView(context.label(this.words), LayoutParams(0, WRAP_CONTENT, 1f))
+        addView(value, LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply { marginStart = dp(12) })
+        setOnClickListener { press() }
+    }
+
+    fun say(words: String) {
+        value.text = words
+        contentDescription = context.getString(R.string.settings_value, this.words, words)
     }
 }
 

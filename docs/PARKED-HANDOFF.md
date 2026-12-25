@@ -1,5 +1,9 @@
 # Handoff — updated 2026-08-07
 
+> **Parked since 25 Dec 2026.** Force is now a native habit tracker: see [`FORCE-V2.md`](../FORCE-V2.md) D25 to
+> D28. This is where the earlier design (claims, voice, the Counsel, Flutter) was left. The Glow Up question
+> below is answered by D25.
+
 A snapshot for picking the work back up. **This file decides nothing.** `FORCE-V2.md` is the
 decision record and it wins; everything below is either a fact verified on disk, a quotation
 from a doc with its line number, or a question that needs a call. Where this file says
@@ -27,7 +31,7 @@ and how Force takes any of it on is a call for `FORCE-V2.md`.
 ## Last session — 2026-08-07
 
 **The five published design artifacts had been deleted. All five are rebuilt and republished,
-and their source is now in the repo at [`design/`](design/README.md).** Nothing else moved;
+and their source is now in the repo at [`design/`](../design/README.md).** Nothing else moved;
 no code was written and no decision was made or changed.
 
 What happened, in case the same failure recurs: every URL in the table under
@@ -279,7 +283,7 @@ directions. Corrected:
   `~/.claude/projects/-Users-clupa-Documents-projects-force/7d6102db-….jsonl` (41 MB), which
   records all 26 part paths and the original `build_demo.py`.
 
-All five now rebuild from `design/` — see [`design/README.md`](design/README.md). Only
+All five now rebuild from `design/` — see [`design/README.md`](../design/README.md). Only
 `fonts_b64.json` and `masks_b64.json` were unrecoverable, because they were made with Bash
 rather than Write; `design/build.py` regenerates both from fonts and images still in the repo,
 plus `Fraunces-Italic.ttf`, which had no other copy here and came from google/fonts.

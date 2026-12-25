@@ -5,6 +5,11 @@ description: Write or edit any text a Force user will read or hear — screen co
 
 # Force's voice
 
+> **Since 25 Dec 2026 Force is a habit tracker** (`FORCE-V2.md` D25). Every word on its screens is in
+> `spec/SCREENS.md`: change it there first, then in the apps. What still holds: plain words (rule 1), no guilt and
+> no question on "Not now" (D7), nothing said about a miss (D12), never grade or congratulate. A screen gets a
+> few words, not a paragraph. The parts on testimony, reviews, the AI and the Counsel are parked.
+
 In this product the words **are** the feature. Force has no scores, no streak badge and no
 character. All it has is a sentence at 11pm and whether the user believes it.
 

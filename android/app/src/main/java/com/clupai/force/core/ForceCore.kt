@@ -381,7 +381,12 @@ class Store(private val folder: File) {
         closed = epoch
     }
 
-    fun wake(epoch: Long) {
+    /** Keeps the latest start, wake or unlock. One from the future came from a wrong clock, so it gives way. */
+    fun wake(epoch: Long, now: Long = epoch) {
+        val known = woke
+        if (known != null && known >= epoch && known <= now + 60) {
+            return
+        }
         writeState(closed, epoch)
         woke = epoch
     }
@@ -462,15 +467,19 @@ class Store(private val folder: File) {
         write(STATE, (closed?.let { "closed\t$it\n" } ?: "") + (woke?.let { "woke\t$it\n" } ?: ""))
     }
 
-    /** All of it or none of it. */
+    /** All of it or none of it. Never over a file that can't be read. */
     private fun write(name: String, body: String) {
         makeFolder()
+        val target = File(folder, name)
+        if (target.exists()) {
+            target.inputStream().close()
+        }
         val temp = File(folder, "$name.new")
         FileOutputStream(temp).use { output ->
             output.write(body.toByteArray())
             output.fd.sync()
         }
-        Files.move(temp.toPath(), File(folder, name).toPath(), StandardCopyOption.ATOMIC_MOVE)
+        Files.move(temp.toPath(), target.toPath(), StandardCopyOption.ATOMIC_MOVE)
     }
 
     private fun append(name: String, line: String) {

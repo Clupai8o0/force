@@ -62,35 +62,47 @@ struct ListView: View
     // MARK: Heading
 
     private var heading: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 4) {
-            VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: 2) {
+            HStack(alignment: .firstTextBaseline, spacing: 12) {
                 Text(model.weekday)
                     .font(Face.heading)
                     .foregroundStyle(Ash.ink)
                     .accessibilityAddTraits(.isHeader)
+                Spacer(minLength: 0)
+                if !model.items.isEmpty {
+                    Text("\(model.items.count - model.open) of \(model.items.count)")
+                        .font(Face.body.monospacedDigit())
+                        .foregroundStyle(Ash.ink2)
+                }
+            }
+            HStack(alignment: .firstTextBaseline, spacing: 0) {
                 Text(model.dateLine)
                     .font(Face.body)
                     .foregroundStyle(Ash.ink2)
-            }
-            Spacer(minLength: 12)
-            if notNow == nil {
-                if model.day > model.firstDay {
-                    Button("‹") { model.move(by: -1) }
-                        .buttonStyle(QuietButton())
-                        .accessibilityLabel("Previous day")
+                Spacer(minLength: 12)
+                if notNow == nil {
+                    if model.day > model.firstDay {
+                        arrow("‹", "Previous day", by: -1)
+                    }
+                    if model.day < model.today {
+                        arrow("›", "Next day", by: 1)
+                    }
                 }
-                if model.day < model.today {
-                    Button("›") { model.move(by: 1) }
-                        .buttonStyle(QuietButton())
-                        .accessibilityLabel("Next day")
-                }
-            }
-            if !model.items.isEmpty {
-                Text("\(model.items.count - model.open) of \(model.items.count)")
-                    .font(Face.body.monospacedDigit())
-                    .foregroundStyle(Ash.ink2)
             }
         }
+    }
+
+    /// As easy to hit as any other button, without making the date line taller.
+    private func arrow(_ symbol: String, _ label: String, by days: Int) -> some View
+    {
+        Button {
+            model.move(by: days)
+        } label: {
+            Text(symbol).font(Face.title)
+        }
+        .buttonStyle(QuietButton())
+        .padding(.vertical, -12)
+        .accessibilityLabel(label)
     }
 
     // MARK: Rows

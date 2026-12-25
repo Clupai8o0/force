@@ -1,6 +1,7 @@
 package com.clupai.force
 
 import android.accessibilityservice.AccessibilityService
+import android.annotation.SuppressLint
 import android.app.KeyguardManager
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -9,12 +10,13 @@ import android.content.IntentFilter
 import android.content.res.Configuration
 import android.graphics.PixelFormat
 import android.media.AudioManager
-import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.os.PowerManager
 import android.os.SystemClock
 import android.view.ContextThemeWrapper
+import android.view.Gravity
+import android.view.WindowInsets
 import android.view.WindowManager
 import android.view.WindowManager.LayoutParams
 import android.view.accessibility.AccessibilityEvent
@@ -32,8 +34,8 @@ class TakeoverService : AccessibilityService() {
     private val handler = Handler(Looper.getMainLooper())
     private val lookAgain = Runnable { look() }
     private val finish = Runnable {
-        if (cover != null && open() == 0) {
-            close()
+        if (open() == 0) {
+            hide()
         }
     }
     private var cover: ListScreen? = null
@@ -43,7 +45,7 @@ class TakeoverService : AccessibilityService() {
     private val keyguard by lazy { getSystemService(KeyguardManager::class.java) }
     private val power by lazy { getSystemService(PowerManager::class.java) }
     private val audio by lazy { getSystemService(AudioManager::class.java) }
-    private var calls: Any? = null
+    private val calls = AudioManager.OnModeChangedListener { look() }
 
     private val events = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
@@ -71,14 +73,11 @@ class TakeoverService : AccessibilityService() {
                 addAction(Intent.ACTION_DATE_CHANGED)
             },
         )
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            val listener = AudioManager.OnModeChangedListener { look() }
-            audio.addOnModeChangedListener(mainExecutor, listener)
-            calls = listener
-        }
+        audio.addOnModeChangedListener(mainExecutor, calls)
         app.onChange = ::look
         // Android may restart this at any time, so what counts is when the phone itself started.
-        woke(app.now().epoch - SystemClock.elapsedRealtime() / 1000)
+        val now = app.now().epoch
+        woke(now - SystemClock.elapsedRealtime() / 1000, now)
         look()
     }
 
@@ -99,10 +98,7 @@ class TakeoverService : AccessibilityService() {
         isRunning = false
         app.onChange = {}
         unregisterReceiver(events)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            (calls as? AudioManager.OnModeChangedListener)?.let { audio.removeOnModeChangedListener(it) }
-            calls = null
-        }
+        audio.removeOnModeChangedListener(calls)
         handler.removeCallbacksAndMessages(null)
         hide()
     }
@@ -121,15 +117,19 @@ class TakeoverService : AccessibilityService() {
     }
 
     private fun unlocked() {
-        woke(app.now().epoch)
+        val now = app.now().epoch
+        woke(now, now)
         look()
+        // Android can say "unlocked" a moment before the lock screen has gone.
+        handler.removeCallbacks(lookAgain)
+        handler.postDelayed(lookAgain, 1000)
     }
 
-    private fun woke(epoch: Long) {
+    private fun woke(epoch: Long, now: Long) {
         val store = app.store ?: return
-        if (store.settings.every && (store.woke ?: 0) < epoch) {
+        if (store.settings.every) {
             try {
-                store.wake(epoch)
+                store.wake(epoch, now)
             } catch (_: IOException) {
                 // Then this one unlock doesn't count. The other times still do.
             }
@@ -168,17 +168,20 @@ class TakeoverService : AccessibilityService() {
         false
     }
 
-    private fun open(): Int = try {
-        app.store?.items(app.now().day)?.count { !it.done } ?: 0
+    /** Null when the list can't be read, which is not the same as nothing left. */
+    private fun open(): Int? = try {
+        app.store?.items(app.now().day)?.count { !it.done }
     } catch (_: IOException) {
-        0
+        null
     }
 
     private fun isInCall(): Boolean = when (audio.mode) {
-        AudioManager.MODE_RINGTONE, AudioManager.MODE_IN_CALL, AudioManager.MODE_IN_COMMUNICATION -> true
+        AudioManager.MODE_RINGTONE, AudioManager.MODE_CALL_SCREENING,
+        AudioManager.MODE_IN_CALL, AudioManager.MODE_IN_COMMUNICATION -> true
         else -> false
     }
 
+    @SuppressLint("RtlHardcoded") // The buttons are at a real edge, whichever way the language reads.
     private fun show() {
         cover?.let {
             it.refresh()
@@ -186,13 +189,21 @@ class TakeoverService : AccessibilityService() {
         }
         val view = ListScreen(ContextThemeWrapper(this, R.style.Theme_Force), app, notNow = ::close)
         val params = LayoutParams(
-            LayoutParams.MATCH_PARENT,
-            LayoutParams.MATCH_PARENT,
             LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
-            LayoutParams.FLAG_LAYOUT_IN_SCREEN or LayoutParams.FLAG_HARDWARE_ACCELERATED,
+            LayoutParams.FLAG_LAYOUT_IN_SCREEN or LayoutParams.FLAG_HARDWARE_ACCELERATED or
+                LayoutParams.FLAG_NOT_TOUCH_MODAL,
             PixelFormat.OPAQUE,
         )
         params.fitInsetsTypes = 0
+        // All but the Back, Home and Recents buttons, on phones that have them. This window sits above
+        // them, so Android would not keep it clear of them by itself. Taps there have to get past it too,
+        // which is what FLAG_NOT_TOUCH_MODAL is for.
+        val screen = windows.currentWindowMetrics
+        val buttons = screen.windowInsets.getInsets(WindowInsets.Type.tappableElement())
+        params.gravity = Gravity.TOP or Gravity.LEFT
+        params.x = buttons.left
+        params.width = screen.bounds.width() - buttons.left - buttons.right
+        params.height = screen.bounds.height() - buttons.bottom
         params.layoutInDisplayCutoutMode = LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
         params.title = getString(R.string.app_name)
         windows.addView(view, params)
@@ -201,16 +212,26 @@ class TakeoverService : AccessibilityService() {
 
     private fun hide() {
         handler.removeCallbacks(finish)
-        cover?.let { windows.removeViewImmediate(it) }
+        val view = cover ?: return
         cover = null
+        // Ticking the last habit is a close too, even when a lock or a turn of the phone cuts it short.
+        if (open() == 0) {
+            writeClosed()
+        }
+        windows.removeViewImmediate(view)
     }
 
+    /** "Not now" and Back. */
     private fun close() {
+        writeClosed()
+        hide()
+    }
+
+    private fun writeClosed() {
         try {
             app.store?.close(app.now().epoch)
         } catch (_: IOException) {
             // It still closes, and comes back at the next look (D7).
         }
-        hide()
     }
 }

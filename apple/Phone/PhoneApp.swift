@@ -29,6 +29,9 @@ struct PhoneApp: App
             .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in
                 phone.look()
             }
+            .onReceive(AuthorizationCenter.shared.$authorizationStatus) { status in
+                phone.allowed(status)
+            }
             .task(id: phase) {
                 guard phase == .active else {
                     return
@@ -60,21 +63,34 @@ final class Phone
     func opened()
     {
         model.reopen()
-        mayCover = AuthorizationCenter.shared.authorizationStatus == .approved
-        if mayCover {
-            Shield.schedule(model.settings)
-        }
+        allowed(AuthorizationCenter.shared.authorizationStatus)
         look()
     }
 
     func look()
     {
         model.refresh()
-        let due = Shield.match(model.store)
+        guard let due = Shield.match(model.store) else {
+            return
+        }
         if due, !isCovered {
             model.goToToday()
+            // Or the keyboard would go on typing into the list under the cover.
+            UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+        } else if !due, isCovered, model.open == 0 {
+            // Force was put away inside the half second after the last tick.
+            close()
         }
         isCovered = due
+    }
+
+    /// iOS can take a moment after launch to say what it allows.
+    func allowed(_ status: AuthorizationStatus)
+    {
+        mayCover = status == .approved
+        if mayCover {
+            Shield.schedule(model.settings)
+        }
     }
 
     /// While Force is in front, looks again at each set time and every 15 minutes.
@@ -112,17 +128,20 @@ final class Phone
     {
         try? model.store?.close(at: model.now.epoch)
         isCovered = false
-        Shield.match(model.store)
+        // Down even if that could not be written: "Not now" always works (D7).
+        Shield.lower()
     }
 
     func setCover(_ on: Bool)
     {
+        // Switched off and on again, iOS may still list the old wake-ups without running them.
+        Shield.unschedule()
         Task {
             if on {
                 try? await AuthorizationCenter.shared.requestAuthorization(for: .individual)
             } else {
                 await withCheckedContinuation { done in
-                    AuthorizationCenter.shared.revokeAuthorization { _ in done.resume() }
+                    AuthorizationCenter.shared.revokeAuthorization { @Sendable _ in done.resume() }
                 }
             }
             opened()

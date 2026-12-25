@@ -19,7 +19,7 @@ android {
 
     defaultConfig {
         applicationId = "com.clupai.force"
-        minSdk = 30
+        minSdk = 31 // Android 11 can't tell the takeover that a call has started.
         targetSdk = 37
         versionCode = 1
         versionName = "2.0"
@@ -58,6 +58,11 @@ android {
             "ViewConstructor", // There are no XML layouts, so nothing inflates these views.
         )
     }
+}
+
+// Without this, Gradle skips the tests when only the shared cases have changed.
+tasks.withType<Test>().configureEach {
+    inputs.file(rootProject.file("../spec/vectors.json")).withPathSensitivity(PathSensitivity.NONE)
 }
 
 dependencies {

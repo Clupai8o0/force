@@ -116,6 +116,17 @@ struct StoreTests
         #expect(throws: (any Error).self) { try folder.store() }
     }
 
+    @Test func filesThatStopBeingReadableAreNotWrittenOver() throws
+    {
+        let store = try folder.store()
+        try store.save(text: "Gym", today: day)
+        let path = folder.url.appending(path: "habits.tsv").path
+        try FileManager.default.setAttributes([.posixPermissions: 0o200], ofItemAtPath: path)
+        #expect(throws: (any Error).self) { try store.save(text: "Swim", today: day) }
+        try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: path)
+        #expect(try folder.store().text == "Gym")
+    }
+
     @Test func unreadableMonthStopsTheTick() throws
     {
         let store = try folder.store()

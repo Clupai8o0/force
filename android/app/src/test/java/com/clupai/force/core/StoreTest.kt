@@ -8,6 +8,7 @@ import java.time.Instant
 import java.time.ZoneId
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -127,18 +128,47 @@ class StoreTest {
     }
 
     @Test
-    fun existingUnreadableTargetIsNotOverwritten() {
+    fun filesThatStopBeingReadableAreNotWrittenOver() {
         val folder = temporaryFolder.newFolder("bad-target")
-        val file = File(folder, "habits.tsv")
-        assertTrue(file.mkdir())
-        var threw = false
-        try {
-            Store(folder).save("Walk", "2026-12-25")
-        } catch (_: IOException) {
-            threw = true
-        }
-        assertTrue(threw)
-        assertTrue(file.isDirectory)
+        val store = Store(folder)
+        store.save("Walk", "2026-12-25")
+        val habits = File(folder, "habits.tsv")
+        assertTrue(habits.setReadable(false))
+        assertThrows(IOException::class.java) { store.save("Swim", "2026-12-25") }
+        assertTrue(habits.setReadable(true))
+        assertEquals("Walk", Store(folder).text)
+
+        val month = File(folder, "ticks-2026-12.tsv")
+        assertTrue(month.mkdir())
+        assertThrows(IOException::class.java) { store.tick(store.habits.single().id, "2026-12-25", true, 1) }
+        assertTrue(month.isDirectory)
+    }
+
+    @Test
+    fun aTickThatCannotBeSavedDoesNotCount() {
+        val folder = temporaryFolder.newFolder("bad-tick")
+        val store = Store(folder)
+        store.save("Walk", "2026-12-25")
+        val id = store.habits.single().id
+        assertFalse(store.isDone(id, "2026-12-25"))
+        assertTrue(File(folder, "ticks-2026-12.tsv").mkdir())
+        assertThrows(IOException::class.java) { store.tick(id, "2026-12-25", true, 1) }
+        assertFalse(store.isDone(id, "2026-12-25"))
+    }
+
+    @Test
+    fun wakeKeepsTheLatestAndDropsOneFromTheFuture() {
+        val folder = temporaryFolder.newFolder("wake")
+        val store = Store(folder)
+        store.wake(1000)
+        store.wake(500, now = 1000)
+        assertEquals(1000L, store.woke)
+        store.wake(1030)
+        store.wake(1000)
+        assertEquals(1030L, store.woke)
+        store.wake(90_000)
+        store.wake(2000)
+        assertEquals(2000L, Store(folder).woke)
     }
 
     @Test

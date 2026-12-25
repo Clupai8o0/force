@@ -60,7 +60,16 @@ final class MacApp: NSObject, NSApplicationDelegate, NSWindowDelegate
         on(.default, .NSSystemClockDidChange) { $0.look() }
         on(.default, .NSSystemTimeZoneDidChange) { $0.look() }
         on(.default, NSApplication.didBecomeActiveNotification) { $0.look() }
-        on(.default, NSApplication.didChangeScreenParametersNotification) { $0.takeover.fitScreens() }
+        on(.default, NSApplication.didChangeScreenParametersNotification) {
+            $0.takeover.fitScreens()
+            $0.look()
+        }
+        // Another app came forward under the takeover: take the keyboard back, or Esc would go to it.
+        on(workspace, NSWorkspace.didActivateApplicationNotification) {
+            if $0.takeover.isUp {
+                $0.look()
+            }
+        }
     }
 
     private func on(_ center: NotificationCenter, _ name: Notification.Name, _ act: @escaping @MainActor @Sendable (MacApp) -> Void)
@@ -77,6 +86,7 @@ final class MacApp: NSObject, NSApplicationDelegate, NSWindowDelegate
     /// The machine was started, woken or unlocked. That moment is a fact, so it is written down.
     private func woke()
     {
+        model.refresh()
         try? model.store?.wake(at: model.now.epoch)
         look()
     }
@@ -86,13 +96,16 @@ final class MacApp: NSObject, NSApplicationDelegate, NSWindowDelegate
     {
         TimeZone.ReferenceType.resetSystemTimeZone()
         model.refresh()
-        let due = (try? model.store?.isDue(now: Date(), timeZone: .current)) ?? false
+        defer { setTimer() }
+        // A failed read is not a finished list: whatever is up stays up, and "Not now" still closes it.
+        guard let due = try? model.store?.isDue(now: Date(), timeZone: .current) else {
+            return
+        }
         if due {
             takeover.show()
         } else if takeover.isUp {
             takeover.finish(slowly: model.open == 0)
         }
-        setTimer()
     }
 
     /// Wakes at the next set time or new day, and every 15 minutes in case something was missed.
@@ -100,7 +113,8 @@ final class MacApp: NSObject, NSApplicationDelegate, NSWindowDelegate
     {
         let now = model.now
         let next = Takeover.minutesToNext(model.settings, now: now.dayMinute) * 60 - now.epoch % 60
-        let timer = DispatchSource.makeTimerSource(queue: .main)
+        // Strict, so App Nap can't hold it back.
+        let timer = DispatchSource.makeTimerSource(flags: .strict, queue: .main)
         timer.schedule(wallDeadline: .now() + .seconds(max(1, min(next, 15 * 60))), leeway: .seconds(1))
         timer.setEventHandler { [weak self] in
             MainActor.assumeIsolated { self?.look() }

@@ -1,5 +1,8 @@
 # Architecture
 
+> **Parked since 25 Dec 2026.** This describes the earlier design, not the app that exists. Force is now a native
+> habit tracker: see [`FORCE-V2.md`](../FORCE-V2.md) D25 to D28, and [`spec/`](../spec/).
+
 How Force v2 is put together, and which decision each piece answers to.
 
 Every structural claim here traces back to [`../FORCE-V2.md`](../FORCE-V2.md) (D1–D24) or to a

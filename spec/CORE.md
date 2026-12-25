@@ -32,13 +32,16 @@ become one space before writing.
   minute 0-1439, or `-`. `created`: day. `ended`: the first day it no longer applies, or `-`.
 - Ticks are a log. For one day and habit the line with the highest epoch wins; on a tie, the later
   line. The month in the file name is the month of `day`. Only load the months being shown.
+- A new tick is never older than the one it replaces: its epoch is now, or the old tick's epoch when
+  that is later. Otherwise a clock that was once ahead would make every later tap lose.
 - Before appending, if the file is not empty and does not end in `\n`, write `\n` first, so a torn
   last line can only lose itself.
 - **A missing file is empty. A file that exists and cannot be read is an error**: show nothing as
-  saved, and refuse to write over it.
+  saved, and refuse to write over it. Swapping a file in needs no right to read the old one, so open
+  the old one first and stop if that fails.
 
 Settings: `first` (`1`), `every` (`0`), `times` (`1260`: clock minutes, comma separated, sorted, no
-repeats; empty means none), `dayStart` (`240`). Unknown keys are kept when saving. A bad value reads
+repeats; empty means none), `dayStart` (`240`), `remind` (`1`), `pin` (`1`). Unknown keys are kept when saving. A bad value reads
 as the default.
 
 A habit **applies** on day `d` when `created <= d`, and `ended` is `-` or `d < ended`, and its
@@ -93,6 +96,7 @@ start, wake or unlock. Nothing else goes in. In particular, no "already shown" f
 
 1. `open == 0`: no.
 2. A `closed` or `woke` more than 60 seconds in the future came from a wrong clock. Ignore it.
+   Saving `woke` keeps the later of the old and the new, unless the old one is that far ahead.
 3. `last` = nothing if `closed` is missing or on an earlier day; its day minute if today; `now`'s day
    minute if on a later day (the traveller who flew west).
 4. Yes if any of these holds:
@@ -100,8 +104,25 @@ start, wake or unlock. Nothing else goes in. In particular, no "already shown" f
    - some time `t` in `times`, as a day minute, is `<= now` and there is no `last` or `last < t`
    - `every` is on, `woke` is set, and `closed` is missing or `closed.epoch < woke`
 
-Closing writes `closed` = now, whether it was closed by "Not now" or by ticking the last item.
+Closing writes `closed` = now, whether it was closed by "Not now" or by ticking the last item. A lock
+or a restart right after the last tick counts as closing too. If `closed` can't be saved, it closes
+anyway and comes back at the next look (D7).
 
 `minutesToNext(settings, nowDayMinute)`: minutes to the next `t` after now, or to the end of the day
 (1440), whichever is sooner. This only decides when to look again. Looking again early, late or a
 hundred times changes nothing.
+
+## Reminders
+
+`reminders(habits, ticks, settings, now, limit)`: what to be reminded of next, soonest first, at most `limit`.
+Each is `{ day, date, minute, habit }`. Like the takeover, it is worked out from the files and the clock, so it
+can be planned again after any change.
+
+1. `remind` off: none.
+2. Look at today and the 13 days after it. On each, take the habits that apply and have a time.
+3. Leave out one that is ticked for that day, and one on today whose day minute is `<= now`.
+4. Order by day, then day minute, then file order.
+5. `minute` is the clock minute. `date` is the calendar date it falls on: the day after `day` when `minute` is
+   before `dayStart`, otherwise `day`.
+
+A reminder never closes, opens or delays the takeover.

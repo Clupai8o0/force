@@ -75,6 +75,7 @@ final class Cover
         panels = screens.map { screen in
             let panel = CoverPanel(screen: screen, settling: settling)
             if screen == first {
+                panel.takesKeys = true
                 panel.onEscape = close
                 let host = NSHostingView(rootView: content)
                 host.sizingOptions = []
@@ -87,6 +88,13 @@ final class Cover
         }
         main?.orderFrontRegardless()
         main?.makeKey()
+        if settling, let main {
+            // The panel opens without activating Force, so a screen reader has to be told.
+            NSAccessibility.post(element: main, notification: .announcementRequested, userInfo: [
+                .announcement: "Force, \(model.open) left today",
+                .priority: NSAccessibilityPriorityLevel.high.rawValue,
+            ])
+        }
     }
 
     private var content: some View {
@@ -100,6 +108,8 @@ final class Cover
 final class CoverPanel: NSPanel
 {
     var onEscape: (() -> Void)?
+    /// Only the panel with the list. A click on a blank display then leaves Esc working.
+    var takesKeys = false
     private let readyAt: TimeInterval
 
     /// `settling` drops keys and clicks for a moment, so a sentence being typed into another app
@@ -126,7 +136,7 @@ final class CoverPanel: NSPanel
     }
 
     override var canBecomeKey: Bool {
-        true
+        takesKeys
     }
 
     override func sendEvent(_ event: NSEvent)

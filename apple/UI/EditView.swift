@@ -6,21 +6,35 @@ struct EditView: View
     let model: ForceModel
     @State private var text = ""
     @FocusState private var focused: Bool
+    /// With very large text and a keyboard up, the page scrolls instead of squeezing the text box.
+    @ScaledMetric(relativeTo: .body) private var leastHeight = 220
 
     private static let example = """
-    Weigh-in @ 7:00
-    Gym @ mon-fri
-    Brush and floss @ 21:45
-    Water
+    Vitamins after breakfast
+    Gym @ mon-fri 18:00
+    Floss after brushing @ 21:45
     """
 
+    private static let how = "One habit a line. Add a time or days after @."
+
     var body: some View {
+        ScrollView {
+            page.containerRelativeFrame(.vertical) { height, _ in max(height, leastHeight) }
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .onAppear {
+            text = model.store?.text ?? ""
+            focused = true
+        }
+    }
+
+    private var page: some View {
         VStack(alignment: .leading, spacing: 0) {
             Text("Your list")
                 .font(Face.title)
                 .foregroundStyle(Ash.ink)
                 .accessibilityAddTraits(.isHeader)
-            Text("One habit a line. Add a time or days after @.")
+            Text(model.hasHabits ? Self.how : "\(Self.how) Start with a few, each tied to something you already do.")
                 .font(Face.body)
                 .foregroundStyle(Ash.ink2)
                 .fixedSize(horizontal: false, vertical: true)
@@ -52,10 +66,6 @@ struct EditView: View
         .padding(.horizontal, 20)
         .padding(.bottom, 16)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .onAppear {
-            text = model.store?.text ?? ""
-            focused = true
-        }
     }
 
     private var editor: some View {

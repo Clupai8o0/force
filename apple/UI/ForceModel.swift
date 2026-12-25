@@ -37,22 +37,31 @@ final class ForceModel
     init(folder: URL)
     {
         self.folder = folder
-        reopen()
+        refresh()
         screen = hasHabits || store == nil ? .list : .edit
     }
 
     /// Reads the files again. On the iPhone another part of Force may have written to them.
     func reopen()
     {
+        store = nil
+        refresh()
+    }
+
+    private func open(_ folder: URL)
+    {
+        let unreadable = "Couldn't read your list. Nothing has been changed."
         do {
             let store = try Store(folder: folder)
             self.store = store
             settings = store.settings
+            if message == unreadable {
+                message = nil
+            }
         } catch {
-            store = nil
-            message = "Couldn't read your list. Nothing has been changed."
+            items = []
+            message = unreadable
         }
-        refresh()
     }
 
     var now: Moment {
@@ -73,8 +82,12 @@ final class ForceModel
     }
 
     /// Reads the clock again. Someone looking at today moves on with it; someone looking back stays put.
+    /// Files that couldn't be read are tried again.
     func refresh()
     {
+        if store == nil {
+            open(folder)
+        }
         let current = now.day
         if day.isEmpty || day == today {
             day = current
@@ -191,21 +204,25 @@ final class ForceModel
         return true
     }
 
-    func change(_ edit: (inout Settings) -> Void)
+    /// True when the setting was written.
+    @discardableResult
+    func change(_ edit: (inout Settings) -> Void) -> Bool
     {
         guard let store else {
-            return
+            return false
         }
         var next = settings
         edit(&next)
         do {
             try store.save(next)
-            settings = next
-            message = nil
         } catch {
             message = "Couldn't save that setting."
+            return false
         }
+        settings = next
+        message = nil
         refresh()
         onChange()
+        return true
     }
 }
