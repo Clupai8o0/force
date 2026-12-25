@@ -6,7 +6,7 @@ unlock, for as long as something is still open. Native apps for the Mac, iPhone 
 
 ## What wins
 
-1. [`FORCE-V2.md`](FORCE-V2.md): the decision record. Section 0b (D25 to D37) is what Force is now. New
+1. [`FORCE-V2.md`](FORCE-V2.md): the decision record. Section 0b (D25 to D40) is what Force is now. New
    decisions go there, numbered, with the reasoning.
 2. [`spec/CORE.md`](spec/CORE.md) and [`spec/SCREENS.md`](spec/SCREENS.md): the rules, files, screens and every
    word on them. [`spec/vectors.json`](spec/vectors.json) is the shared test cases.
@@ -65,7 +65,8 @@ Not decided? Ask, or write it under "Open" below. Don't build it quietly.
   The engine is the one part that calls out, and it is never built into an app (D37).
 - **The engine shows nothing it can't check.** Every number and day in a model's words has to be in the
   record, or the record's own sentence is used. It keeps no memory of what it said (D8). Its keys stay in
-  `~/.config/force/engine.env`, never in the repo and never printed.
+  `~/.config/force/engine.env`, never in the repo and never printed. A model is sent habit names, their days
+  and what was said in a talk, and nothing else (D38).
 - Words on screen: short and plain. No dividers where space does the job.
 - A failed read is never shown as an empty list, and never written over.
 
@@ -96,8 +97,10 @@ Not decided? Ask, or write it under "Open" below. Don't build it quietly.
   settings" is chosen in App info. Force doesn't say so yet. Installing with `./force android` should avoid it.
 - **Android, calls inside other apps** (WhatsApp and the like): Force steps aside once the phone says it is
   ringing or in a call. Whether those apps always say so needs a try on a real phone.
-- **The engine's words on a screen.** It is a command on the Mac. Where its line goes in the apps, and whether
-  the phones get it through a server, is not decided (D37).
+- **The engine's words on a screen.** It stays a command on the Mac until the owner has read real answers
+  (D39). After that: where its line goes in the apps, and whether the phones get it through a server.
+- **The engine for anyone but the owner.** Habit names go to Anthropic and OpenAI (D38). What another person
+  is told and asked before theirs do is not decided.
 - **The engine with a real model.** Tested with made-up answers only. The first run on real keys should be
   read by a person: `./force engine line --json`.
 - Which parked parts come back, if any.

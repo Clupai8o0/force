@@ -7,12 +7,18 @@ function habitDay(record, habit, index)
     return back(record.today, habit.marks.length - 1 - index);
 }
 
+function takenOffList(record, habit)
+{
+    const ended = habit.ended ?? null;
+    return ended !== null && ended <= record.today;
+}
+
 export function findings(record)
 {
     const groups = { three: [], two: [], weekday: [] };
     for (const habit of record.habits) {
         const marks = habit.marks;
-        if (marks.at(-1) !== "o") {
+        if (takenOffList(record, habit) || marks.at(-1) !== "o") {
             continue;
         }
         let index = marks.length - 2;
@@ -90,7 +96,8 @@ export function lineFacts(record, finding)
     return lines.join("\n");
 }
 
-export function reviewFacts(record, span)
+// The lines a review's facts open with, and a row for each habit with a day on the list in the span.
+function reviewRows(record, span)
 {
     const days = Math.min(span, Math.max(0, record.habits[0]?.marks.length - 1 || 0));
     const first = days > 0 ? back(record.today, days) : null;
@@ -102,18 +109,20 @@ export function reviewFacts(record, span)
     } else if (days > 1) {
         lines.push(`The ${dayLabel} before today: ${long(first)} to ${namedYesterday(last, record.today)}.`);
     }
+    const rows = [];
     for (const habit of record.habits) {
         const start = habit.marks.length - 1 - days;
         const range = habit.marks.slice(start, habit.marks.length - 1);
         // Before its days were changed, only its ticks are known: those days are not counted (D35).
         const since = habit.since ?? null;
+        const ended = habit.ended ?? null;
         const listed = [];
         const ticked = [];
         const open = [];
         for (let offset = 0; offset < range.length; offset += 1) {
             const mark = range[offset];
             const day = back(record.today, range.length - offset);
-            if (mark !== "-" && (since === null || day >= since)) {
+            if (mark !== "-" && (since === null || day >= since) && (ended === null || day < ended)) {
                 listed.push(offset);
                 if (mark === "x") {
                     ticked.push(day);
@@ -125,28 +134,50 @@ export function reviewFacts(record, span)
         if (listed.length === 0) {
             continue;
         }
-        const name = since !== null && since > first
-            ? `${habit.name}, since its days were changed on ${namedYesterday(since, record.today)}`
-            : habit.name;
+        let name = habit.name;
+        if (since !== null && since > first) {
+            name += `, since its days were changed on ${namedYesterday(since, record.today)}`;
+        }
+        if (takenOffList(record, habit)) {
+            name += ended === record.today
+                ? ", taken off the list today"
+                : `, taken off the list on ${namedYesterday(ended, record.today)}`;
+        }
         let line = `${name}: on the list ${listed.length} ${listed.length === 1 ? "day" : "days"}, ticked ${ticked.length}`;
         if (open.length > 0) {
             line += `, left open ${open.length}: ${join(open.map((day) => namedYesterday(day, record.today)))}`;
         }
-        lines.push(`${line}.`);
+        rows.push({ name: habit.name, line: `${line}.` });
     }
-    return lines.length > 2 ? lines.join("\n") : null;
+    return { lines, rows };
+}
+
+export function reviewFacts(record, span)
+{
+    const { lines, rows } = reviewRows(record, span);
+    return rows.length > 0 ? [...lines, ...rows.map((row) => row.line)].join("\n") : null;
+}
+
+// The habits a review's facts name. A reply may use these names and no others: a habit with no row
+// lends its name to nothing.
+export function reviewNames(record, span)
+{
+    return reviewRows(record, span).rows.map((row) => row.name);
+}
+
+function onToday(record)
+{
+    return record.habits.filter((habit) => !takenOffList(record, habit) && habit.marks.at(-1) !== "-");
 }
 
 export function talkFacts(record)
 {
     const review = reviewFacts(record, 28) ?? `Today is ${full(record.today)}.`;
-    const today = [];
-    for (const habit of record.habits) {
-        if (habit.marks.at(-1) === "o") {
-            today.push(`${habit.name} open`);
-        } else if (habit.marks.at(-1) === "x") {
-            today.push(`${habit.name} ticked`);
-        }
-    }
+    const today = onToday(record).map((habit) => `${habit.name} ${habit.marks.at(-1) === "o" ? "open" : "ticked"}`);
     return today.length ? `${review}\nToday so far: ${today.join(", ")}.` : review;
+}
+
+export function talkNames(record)
+{
+    return [...reviewNames(record, 28), ...onToday(record).map((habit) => habit.name)];
 }

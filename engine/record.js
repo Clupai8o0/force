@@ -25,7 +25,11 @@ export function readRecord(value)
         if (since !== null && !isDay(since)) {
             throw new Error(`bad record: habit ${number} since`);
         }
-        return { id: habit.id, name: habit.name, marks: habit.marks, since };
+        const ended = habit.ended ?? null;
+        if (ended !== null && !isDay(ended)) {
+            throw new Error(`bad record: habit ${number} ended`);
+        }
+        return { id: habit.id, name: habit.name, marks: habit.marks, since, ended };
     });
     if (habits.some((habit) => habit.marks.length !== habits[0]?.marks.length)) {
         throw new Error("bad record: length");

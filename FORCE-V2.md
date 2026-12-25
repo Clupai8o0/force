@@ -44,7 +44,7 @@ became a reflex — scroll, tick, close.
 
 ## 0b. What Force is now (25 Dec 2026)
 
-Thirteen decisions that change the ones below. Where they disagree with an older decision, these win.
+Sixteen decisions that change the ones below. Where they disagree with an older decision, these win.
 
 ### D25 — Force is a habit tracker: one daily checklist
 The owner's call, in their words: *"Make force the habit tracker. Focusing on just the core feature
@@ -253,6 +253,61 @@ Why this shape:
 Not built, because not decided: the words on a screen, a server so the phones can ask (the parked plan, that
 every model call goes through a server and no key ships in an app, still stands), and proposals that quote the
 person (D9), since there is no testimony to quote now.
+
+### D38 — Habit names may go to the models
+The owner's call (26 Dec 2026): *"Fine, send names: the sentence needs the habit's name."*
+
+When the engine is run, a model at Anthropic or OpenAI is sent the habit names and the days each was ticked
+or left open, and in a talk what was said so far, by the person and by Force. Nothing else goes: not who they
+are, no device, no times of day.
+
+- **Without the name there is nothing to picture** (D23). `Your second habit was left open on Wednesday` is a
+  sentence nobody reads. `Floss` is what makes it theirs.
+- **A name can be private.** `Take the pills` says something about a person. The owner took that cost for their
+  own list. `./force engine facts line` prints the message first and sends nothing.
+- **What the two companies keep is theirs to say.** The request to OpenAI asks it not to store the exchange,
+  and Claude Opus 5.6 only runs on an account with 30-day retention. Either may keep what it is sent for a
+  time under its own rules. Force can't promise more than that.
+- **This covers the owner's list on the owner's keys.** What anyone else would be told, and asked, before
+  their habit names leave their device is not decided. It has to be before a server is built (D39).
+
+### D39 — The engine stays a command until real answers have been read
+The owner's call (26 Dec 2026): *"Keep it a command until you have read real answers."*
+
+No app shows the engine's words. It stays `./force engine` on the Mac until the owner has run it on real keys
+and read what comes back.
+
+- **The check can't judge a sentence.** It proves every number and day is in the record, not that the words
+  are true or worth reading (D37). Only a person reading them can.
+- **So far it has run on made-up answers only.** Nobody has seen what Claude or GPT write for a real list.
+- **A bad sentence costs more on the takeover than in a terminal.** v1 died of words people stopped reading.
+  The engine gets one first try at being read.
+
+Still open after that: where the line goes in each app, and the server the phones would need.
+
+### D40 — A review keeps a habit that was taken off the list
+The owner's call (26 Dec 2026): *"Include its past days."* Until now a habit taken off the list was left out of
+the record, so no review could name it.
+
+A habit taken off the list stays in the record, with the day it went. A review counts the days it was on the
+list and says when it was taken off: `Floss, taken off the list on Wednesday 23 December: on the list 5 days,
+ticked 3, left open 2: Sunday 20 December and Tuesday 22 December.`
+
+- **A review reads the days as they were.** A week with Floss on the list for five days and then gone is not
+  the week of someone who never had Floss. Leaving it out made the week look tidier than it was.
+- **It earns no `line`, and it is not in a talk's `Today so far`.** Those are about today's list, and the
+  person took it off. Taking a habit off is never argued with, the way "Not now" isn't (D7).
+- **The model is told not to push for it back.** It may say what happened on those days. Whether to start
+  again is the person's to bring up.
+- **Only the days before it went are counted.** From the day it was taken off, nothing is, whatever the marks
+  say.
+- **Put back under the same name, it is a new habit** ([CORE.md](spec/CORE.md), Saving an edit). Once the new
+  one has a day before today, the review has two lines with that name, and one says it was taken off. Until
+  then it has only that one, since a review ends yesterday.
+- **A habit whose name the facts don't hold lends it to nothing.** The check lets a reply use only the names
+  in its facts, so an old habit called `Monday` can't let a Monday into a review.
+- **The apps don't change.** The list file already kept these habits. One made and taken off on the same day
+  is not kept, so it is in no review.
 
 ---
 

@@ -1,5 +1,5 @@
-// Prints the record the engine reads (spec/ENGINE.md): today, and a mark a day for each habit on
-// the list. It only reads. Never part of an app.
+// Prints the record the engine reads (spec/ENGINE.md): today, and a mark a day for each habit in
+// the list file. It only reads. Never part of an app.
 
 import ForceCore
 import Foundation
@@ -11,6 +11,8 @@ struct Row: Encodable
     let marks: String
     // The day its days were last changed (D35). Left out when they never were.
     let since: String?
+    // The first day it was off the list (D40), left out while it is on it.
+    let ended: String?
 }
 
 struct Record: Encodable
@@ -70,8 +72,11 @@ guard FileManager.default.fileExists(atPath: URL(fileURLWithPath: path, isDirect
 do {
     let store = try Store(folder: URL(fileURLWithPath: path, isDirectory: true))
     let day = today ?? Moment(Date(), timeZone: .current, dayStart: store.settings.dayStart).day
-    let rows = try store.habits.filter { $0.ended == nil }.map {
-        Row(id: $0.id, name: $0.name, marks: try store.marks(for: $0, today: day, count: count), since: $0.since)
+    let rows = try store.habits.map {
+        Row(id: $0.id, name: $0.name, marks: try store.marks(for: $0, today: day, count: count), since: $0.since, ended: $0.ended)
+    }.filter { row in
+        // Taken off the list, today or earlier, with no day on it in these marks: nothing to say.
+        !((row.ended.map { $0 <= day } ?? false) && row.marks.allSatisfy { $0 == "-" })
     }
     let encoder = JSONEncoder()
     encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]

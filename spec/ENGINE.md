@@ -6,7 +6,7 @@ before anyone sees it. It lives in [`engine/`](../engine) and runs outside the a
 
 What holds, whatever else changes:
 
-- **The apps never call it.** They have no network and no key (D25). No screen shows its words yet.
+- **The apps never call it.** They have no network and no key (D25). No screen shows its words yet (D39).
 - **Nothing is remembered.** What it says comes from the record and today's date, the way the
   takeover comes from the files and the clock (D8). Ask twice on one day and the same thing is earned.
 - **Silence is an answer.** When the record earns nothing, nothing is asked of any model.
@@ -23,21 +23,29 @@ What the engine is given. `./force engine` makes it from a folder with the core'
 ```
 
 - `today`: a real day, `YYYY-MM-DD`.
-- `habits`: the habits on the list now, in list order. None is fine. One taken off the list is left
-  out, with the days it was on it: the person dropped it, and a review that named it would bring
-  it back.
+- `habits`: every habit in the file, in file order: the ones on the list now, then the ones taken
+  off it (D40). None is fine. Force leaves out one taken off the list with no day on it in the
+  marks: there is nothing to say about it.
 - `marks`: one character a day, oldest first, ending today: `x` ticked, `o` on the list and open,
   `-` not on the list that day ([CORE.md](CORE.md), Looking back). Every habit has the same number,
   1 to 366. Force sends 35.
 - `since`: the day the habit's days were last changed (D35), a real day. Left out, or `null`, when
   they never were. Before that day a mark is `x` or `-`: nobody knows which days were left open.
+- `ended`: the day the habit was taken off the list, a real day: the first day it was not on it
+  ([CORE.md](CORE.md)). Left out, or `null`, while it is on the list. A habit is **taken off the
+  list** when `ended` is today or earlier. From that day on Force's marks are `-`, and a mark that
+  says otherwise is not counted. An `ended` after today changes nothing: the habit is on the list
+  until that day, in the apps as well. A clock that went back, or a day set to start later, can
+  leave one.
 - Other keys are dropped. `id` and `name` are strings that are not empty.
 - Anything else is refused with the first of these that is true: `bad record: today` (also when it
   is not an object at all), `bad record: habits`, `bad record: habit 2 id` (then `name`, `marks`,
-  `since`; habits are counted from 1, and one that is not an object fails on `id`), and after every
-  habit has passed, `bad record: length`.
+  `since`, `ended`; habits are counted from 1, and one that is not an object fails on `id`), and
+  after every habit has passed, `bad record: length`.
 
-Nothing else is sent to a model: no name, no device, no times of day.
+A model is sent habit names and the days each was ticked or left open, as the facts below, and in
+a talk what was said so far, by the person and by Force (D38). A second try also holds the reply
+that failed the check. Nothing else: not who they are, no device, no times of day.
 
 ## Days in words
 
@@ -51,8 +59,9 @@ English names, no leading zero. Lists read `A`, `A and B`, `A, B and C`.
 
 ## What earns a line
 
-Looked for in each habit that is **open today** (its last mark is `o`). The days before today are
-read backwards from yesterday, and `-` days are stepped over.
+Looked for in each habit that is **open today** (its last mark is `o`) and not taken off the list.
+One the person took off earns nothing, whatever its marks say. The days before today are read
+backwards from yesterday, and `-` days are stepped over.
 
 - **run**: how many `o` come before the first `x`, or before the marks end.
 - **`two`**: the run is exactly 2.
@@ -123,8 +132,20 @@ nobody can say (D35). With no day on the list from `since` on, it gets no line.
 Gym, since its days were changed on Wednesday 23 December: on the list 2 days, ticked 1, left open 1: Thursday 24 December (yesterday).
 ```
 
+A habit taken off the list keeps its days in a review (D40). It is counted on the days before
+`ended`, and its line says when it went: the day, or `today`. One whose days were changed inside
+the span as well says both, the change first. With no day on the list before `ended`, it gets no
+line.
+
+```
+Floss, taken off the list on Wednesday 23 December: on the list 5 days, ticked 3, left open 2: Sunday 20 December and Tuesday 22 December.
+Read, taken off the list today: on the list 7 days, ticked 7.
+Gym, since its days were changed on Sunday 20 December, taken off the list on Wednesday 23 December: on the list 3 days, ticked 1, left open 2: Sunday 20 December and Tuesday 22 December.
+```
+
 For a talk: the review facts for 28 days (or only the `Today is` line when there are none), then one
-more line when any habit is on today's list, in list order:
+more line when any habit is on today's list, in list order. A habit taken off the list is never in
+it:
 
 ```
 Today so far: Floss open, Gym ticked.
@@ -150,7 +171,10 @@ said so far, and the new message. The words of the rules are in `engine/prompt.j
 ## The check
 
 `check(ask, text, facts, names)`. `names` are the habit names the reply may use: for a line, the one
-habit. For a talk, `facts` also holds everything the person wrote, so their own numbers pass.
+habit. For a review, the habits with a line in its facts. For a talk, those of the 28 days and the
+ones in `Today so far`. A habit the facts don't name lends its name to nothing: one called `Monday`
+that was taken off the list weeks ago can't let a Monday into a review. For a talk, `facts` also
+holds everything the person wrote, so their own numbers pass.
 
 **What it proves, and what it doesn't.** Every number and every day in the words is somewhere in the
 facts, and nothing in the words praises, grades or advises. It does not prove the sentence is true:

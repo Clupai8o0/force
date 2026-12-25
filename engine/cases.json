@@ -93,7 +93,8 @@
       "id": "a",
       "name": "Floss",
       "marks": "xo-",
-      "since": null
+      "since": null,
+      "ended": null
      }
     ]
    },
@@ -133,7 +134,8 @@
       "id": "a",
       "name": "Floss",
       "marks": "xo-",
-      "since": null
+      "since": null,
+      "ended": null
      }
     ]
    },
@@ -158,7 +160,8 @@
       "id": "a",
       "name": "Floss",
       "marks": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
-      "since": null
+      "since": null,
+      "ended": null
      }
     ]
    },
@@ -438,7 +441,8 @@
       "id": "a",
       "name": "Floss",
       "marks": "xo-",
-      "since": "2026-12-24"
+      "since": "2026-12-24",
+      "ended": null
      }
     ]
    },
@@ -464,7 +468,8 @@
       "id": "a",
       "name": "Floss",
       "marks": "xo-",
-      "since": null
+      "since": null,
+      "ended": null
      }
     ]
    },
@@ -490,7 +495,8 @@
       "id": "a",
       "name": "Floss",
       "marks": "xo-",
-      "since": "2027-01-01"
+      "since": "2027-01-01",
+      "ended": null
      }
     ]
    },
@@ -564,6 +570,185 @@
    },
    "record": null,
    "error": "bad record: habit 1 marks"
+  },
+  {
+   "name": "ended is a day",
+   "value": {
+    "today": "2026-12-25",
+    "habits": [
+     {
+      "id": "a",
+      "name": "Floss",
+      "marks": "xo-",
+      "ended": "2026-12-25"
+     }
+    ]
+   },
+   "record": {
+    "today": "2026-12-25",
+    "habits": [
+     {
+      "id": "a",
+      "name": "Floss",
+      "marks": "xo-",
+      "since": null,
+      "ended": "2026-12-25"
+     }
+    ]
+   },
+   "error": null
+  },
+  {
+   "name": "ended is nothing",
+   "value": {
+    "today": "2026-12-25",
+    "habits": [
+     {
+      "id": "a",
+      "name": "Floss",
+      "marks": "xo-",
+      "ended": null
+     }
+    ]
+   },
+   "record": {
+    "today": "2026-12-25",
+    "habits": [
+     {
+      "id": "a",
+      "name": "Floss",
+      "marks": "xo-",
+      "since": null,
+      "ended": null
+     }
+    ]
+   },
+   "error": null
+  },
+  {
+   "name": "ended after today is kept",
+   "value": {
+    "today": "2026-12-25",
+    "habits": [
+     {
+      "id": "a",
+      "name": "Floss",
+      "marks": "xoo",
+      "ended": "2027-01-01"
+     }
+    ]
+   },
+   "record": {
+    "today": "2026-12-25",
+    "habits": [
+     {
+      "id": "a",
+      "name": "Floss",
+      "marks": "xoo",
+      "since": null,
+      "ended": "2027-01-01"
+     }
+    ]
+   },
+   "error": null
+  },
+  {
+   "name": "ended and since",
+   "value": {
+    "today": "2026-12-25",
+    "habits": [
+     {
+      "id": "a",
+      "name": "Floss",
+      "marks": "xo-",
+      "since": "2026-12-23",
+      "ended": "2026-12-25"
+     }
+    ]
+   },
+   "record": {
+    "today": "2026-12-25",
+    "habits": [
+     {
+      "id": "a",
+      "name": "Floss",
+      "marks": "xo-",
+      "since": "2026-12-23",
+      "ended": "2026-12-25"
+     }
+    ]
+   },
+   "error": null
+  },
+  {
+   "name": "ended is not a day",
+   "value": {
+    "today": "2026-12-25",
+    "habits": [
+     {
+      "id": "a",
+      "name": "Floss",
+      "marks": "xo-"
+     },
+     {
+      "id": "b",
+      "name": "Floss",
+      "marks": "xo-",
+      "ended": "2026-02-30"
+     }
+    ]
+   },
+   "record": null,
+   "error": "bad record: habit 2 ended"
+  },
+  {
+   "name": "ended is a dash",
+   "value": {
+    "today": "2026-12-25",
+    "habits": [
+     {
+      "id": "a",
+      "name": "Floss",
+      "marks": "xo-",
+      "ended": "-"
+     }
+    ]
+   },
+   "record": null,
+   "error": "bad record: habit 1 ended"
+  },
+  {
+   "name": "ended is a number",
+   "value": {
+    "today": "2026-12-25",
+    "habits": [
+     {
+      "id": "a",
+      "name": "Floss",
+      "marks": "xo-",
+      "ended": 20261224
+     }
+    ]
+   },
+   "record": null,
+   "error": "bad record: habit 1 ended"
+  },
+  {
+   "name": "since is named before ended",
+   "value": {
+    "today": "2026-12-25",
+    "habits": [
+     {
+      "id": "a",
+      "name": "Floss",
+      "marks": "xo-",
+      "since": "soon",
+      "ended": "later"
+     }
+    ]
+   },
+   "record": null,
+   "error": "bad record: habit 1 since"
   },
   {
    "name": "a bad habit is named before the lengths",
@@ -1293,6 +1478,115 @@
      "key": "weekday:a:2026-12-25"
     }
    ]
+  },
+  {
+   "name": "taken off the list: nothing",
+   "today": "2026-12-25",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Floss",
+     "marks": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxoo-",
+     "ended": "2026-12-25"
+    }
+   ],
+   "findings": []
+  },
+  {
+   "name": "taken off the list, whatever its marks say: nothing",
+   "today": "2026-12-25",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Floss",
+     "marks": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxooo",
+     "ended": "2026-12-24"
+    }
+   ],
+   "findings": []
+  },
+  {
+   "name": "taken off today with today still open: nothing",
+   "today": "2026-12-25",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Floss",
+     "marks": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxoooo",
+     "ended": "2026-12-25"
+    }
+   ],
+   "findings": []
+  },
+  {
+   "name": "taken off long ago, the last 3 Fridays open: nothing",
+   "today": "2026-12-25",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Floss",
+     "marks": "xxxxxxxxxxxxxoxxxxxxoxxxxxxoxxxxxxo",
+     "ended": "2026-11-01"
+    }
+   ],
+   "findings": []
+  },
+  {
+   "name": "a day to be taken off after today: still on the list",
+   "today": "2026-12-25",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Floss",
+     "marks": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxooo",
+     "ended": "2026-12-26"
+    }
+   ],
+   "findings": [
+    {
+     "kind": "two",
+     "id": "a",
+     "name": "Floss",
+     "days": [
+      "2026-12-23",
+      "2026-12-24"
+     ],
+     "before": "2026-12-22",
+     "ticked": [],
+     "key": "two:a:2026-12-25"
+    }
+   ]
+  },
+  {
+   "name": "one taken off the list does not hide the next",
+   "today": "2026-12-25",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Floss",
+     "marks": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxoooo",
+     "ended": "2026-12-25"
+    },
+    {
+     "id": "b",
+     "name": "Gym",
+     "marks": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxooo"
+    }
+   ],
+   "findings": [
+    {
+     "kind": "two",
+     "id": "b",
+     "name": "Gym",
+     "days": [
+      "2026-12-23",
+      "2026-12-24"
+     ],
+     "before": "2026-12-22",
+     "ticked": [],
+     "key": "two:b:2026-12-25"
+    }
+   ]
   }
  ],
  "lines": [
@@ -1831,6 +2125,224 @@
    "span": 7,
    "facts": null,
    "fallback": null
+  },
+  {
+   "name": "taken off the list inside the week",
+   "today": "2026-12-25",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Floss",
+     "marks": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxoxo---",
+     "ended": "2026-12-23"
+    },
+    {
+     "id": "b",
+     "name": "Gym",
+     "marks": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxx--xxxx"
+    }
+   ],
+   "span": 7,
+   "facts": "Today is Friday 25 December 2026.\nThe 7 days before today: Friday 18 December to Thursday 24 December (yesterday).\nFloss, taken off the list on Wednesday 23 December: on the list 5 days, ticked 3, left open 2: Sunday 20 December and Tuesday 22 December.\nGym: on the list 5 days, ticked 5.",
+   "fallback": "The 7 days before today: Friday 18 December to Thursday 24 December (yesterday).\nFloss, taken off the list on Wednesday 23 December: on the list 5 days, ticked 3, left open 2: Sunday 20 December and Tuesday 22 December.\nGym: on the list 5 days, ticked 5."
+  },
+  {
+   "name": "taken off yesterday",
+   "today": "2026-12-25",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Floss",
+     "marks": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxoxxo--",
+     "ended": "2026-12-24"
+    }
+   ],
+   "span": 7,
+   "facts": "Today is Friday 25 December 2026.\nThe 7 days before today: Friday 18 December to Thursday 24 December (yesterday).\nFloss, taken off the list on Thursday 24 December (yesterday): on the list 6 days, ticked 4, left open 2: Sunday 20 December and Wednesday 23 December.",
+   "fallback": "The 7 days before today: Friday 18 December to Thursday 24 December (yesterday).\nFloss, taken off the list on Thursday 24 December (yesterday): on the list 6 days, ticked 4, left open 2: Sunday 20 December and Wednesday 23 December."
+  },
+  {
+   "name": "taken off today",
+   "today": "2026-12-25",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Floss",
+     "marks": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxoxxoo-",
+     "ended": "2026-12-25"
+    }
+   ],
+   "span": 7,
+   "facts": "Today is Friday 25 December 2026.\nThe 7 days before today: Friday 18 December to Thursday 24 December (yesterday).\nFloss, taken off the list today: on the list 7 days, ticked 4, left open 3: Sunday 20 December, Wednesday 23 December and Thursday 24 December (yesterday).",
+   "fallback": "The 7 days before today: Friday 18 December to Thursday 24 December (yesterday).\nFloss, taken off the list today: on the list 7 days, ticked 4, left open 3: Sunday 20 December, Wednesday 23 December and Thursday 24 December (yesterday)."
+  },
+  {
+   "name": "taken off on the first day of the week: no line for it",
+   "today": "2026-12-25",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Floss",
+     "marks": "xxxxxxxxxxxxxxxxxxxxxxxxxxx--------",
+     "ended": "2026-12-18"
+    },
+    {
+     "id": "b",
+     "name": "Gym",
+     "marks": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxx--xxxx"
+    }
+   ],
+   "span": 7,
+   "facts": "Today is Friday 25 December 2026.\nThe 7 days before today: Friday 18 December to Thursday 24 December (yesterday).\nGym: on the list 5 days, ticked 5.",
+   "fallback": "The 7 days before today: Friday 18 December to Thursday 24 December (yesterday).\nGym: on the list 5 days, ticked 5."
+  },
+  {
+   "name": "taken off before the week, the only habit: no facts",
+   "today": "2026-12-25",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Floss",
+     "marks": "xxxxxxxxxxxxxxxxxxxxxxxxxxx--------",
+     "ended": "2026-12-18"
+    }
+   ],
+   "span": 7,
+   "facts": null,
+   "fallback": null
+  },
+  {
+   "name": "taken off before the week, inside the 28 days",
+   "today": "2026-12-25",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Floss",
+     "marks": "xxxxxxxxxxxxxxxxxxxxxxxxxxxo-------",
+     "ended": "2026-12-18"
+    }
+   ],
+   "span": 28,
+   "facts": "Today is Friday 25 December 2026.\nThe 28 days before today: Friday 27 November to Thursday 24 December (yesterday).\nFloss, taken off the list on Friday 18 December: on the list 21 days, ticked 21.",
+   "fallback": "The 28 days before today: Friday 27 November to Thursday 24 December (yesterday).\nFloss, taken off the list on Friday 18 December: on the list 21 days, ticked 21."
+  },
+  {
+   "name": "taken off, and the marks from that day on are not counted",
+   "today": "2026-12-25",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Floss",
+     "marks": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxoxxooo",
+     "ended": "2026-12-22"
+    }
+   ],
+   "span": 7,
+   "facts": "Today is Friday 25 December 2026.\nThe 7 days before today: Friday 18 December to Thursday 24 December (yesterday).\nFloss, taken off the list on Tuesday 22 December: on the list 4 days, ticked 3, left open 1: Sunday 20 December.",
+   "fallback": "The 7 days before today: Friday 18 December to Thursday 24 December (yesterday).\nFloss, taken off the list on Tuesday 22 December: on the list 4 days, ticked 3, left open 1: Sunday 20 December."
+  },
+  {
+   "name": "days changed, then taken off",
+   "today": "2026-12-25",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Gym",
+     "marks": "xxxxxxxxxxxxxxxxxxxxxxxxxxxx-oxo---",
+     "since": "2026-12-20",
+     "ended": "2026-12-23"
+    }
+   ],
+   "span": 7,
+   "facts": "Today is Friday 25 December 2026.\nThe 7 days before today: Friday 18 December to Thursday 24 December (yesterday).\nGym, since its days were changed on Sunday 20 December, taken off the list on Wednesday 23 December: on the list 3 days, ticked 1, left open 2: Sunday 20 December and Tuesday 22 December.",
+   "fallback": "The 7 days before today: Friday 18 December to Thursday 24 December (yesterday).\nGym, since its days were changed on Sunday 20 December, taken off the list on Wednesday 23 December: on the list 3 days, ticked 1, left open 2: Sunday 20 December and Tuesday 22 December."
+  },
+  {
+   "name": "days changed before the week, then taken off",
+   "today": "2026-12-25",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Gym",
+     "marks": "xxxxxxxxxxxxxxxxxxxxxxxxxxxx-oxo---",
+     "since": "2026-12-01",
+     "ended": "2026-12-23"
+    }
+   ],
+   "span": 7,
+   "facts": "Today is Friday 25 December 2026.\nThe 7 days before today: Friday 18 December to Thursday 24 December (yesterday).\nGym, taken off the list on Wednesday 23 December: on the list 4 days, ticked 2, left open 2: Sunday 20 December and Tuesday 22 December.",
+   "fallback": "The 7 days before today: Friday 18 December to Thursday 24 December (yesterday).\nGym, taken off the list on Wednesday 23 December: on the list 4 days, ticked 2, left open 2: Sunday 20 December and Tuesday 22 December."
+  },
+  {
+   "name": "days changed and taken off on one day: no line for it",
+   "today": "2026-12-25",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Gym",
+     "marks": "xxxxxxxxxxxxxxxxxxxxxxxxxxxx-xx----",
+     "since": "2026-12-22",
+     "ended": "2026-12-22"
+    },
+    {
+     "id": "b",
+     "name": "Floss",
+     "marks": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxooo"
+    }
+   ],
+   "span": 7,
+   "facts": "Today is Friday 25 December 2026.\nThe 7 days before today: Friday 18 December to Thursday 24 December (yesterday).\nFloss: on the list 7 days, ticked 5, left open 2: Wednesday 23 December and Thursday 24 December (yesterday).",
+   "fallback": "The 7 days before today: Friday 18 December to Thursday 24 December (yesterday).\nFloss: on the list 7 days, ticked 5, left open 2: Wednesday 23 December and Thursday 24 December (yesterday)."
+  },
+  {
+   "name": "a day to be taken off after today: reads as on the list",
+   "today": "2026-12-25",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Floss",
+     "marks": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxoxxoxo",
+     "ended": "2026-12-27"
+    }
+   ],
+   "span": 7,
+   "facts": "Today is Friday 25 December 2026.\nThe 7 days before today: Friday 18 December to Thursday 24 December (yesterday).\nFloss: on the list 7 days, ticked 5, left open 2: Sunday 20 December and Wednesday 23 December.",
+   "fallback": "The 7 days before today: Friday 18 December to Thursday 24 December (yesterday).\nFloss: on the list 7 days, ticked 5, left open 2: Sunday 20 December and Wednesday 23 December."
+  },
+  {
+   "name": "taken off, and put back under the same name",
+   "today": "2026-12-25",
+   "habits": [
+    {
+     "id": "b",
+     "name": "Floss",
+     "marks": "xxxxxxxxxxxxxxxxxxxxxxxxxxx---xoxxo"
+    },
+    {
+     "id": "a",
+     "name": "Floss",
+     "marks": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxo-----",
+     "ended": "2026-12-21"
+    }
+   ],
+   "span": 7,
+   "facts": "Today is Friday 25 December 2026.\nThe 7 days before today: Friday 18 December to Thursday 24 December (yesterday).\nFloss: on the list 4 days, ticked 3, left open 1: Tuesday 22 December.\nFloss, taken off the list on Monday 21 December: on the list 3 days, ticked 2, left open 1: Sunday 20 December.",
+   "fallback": "The 7 days before today: Friday 18 December to Thursday 24 December (yesterday).\nFloss: on the list 4 days, ticked 3, left open 1: Tuesday 22 December.\nFloss, taken off the list on Monday 21 December: on the list 3 days, ticked 2, left open 1: Sunday 20 December."
+  },
+  {
+   "name": "taken off across the new year",
+   "today": "2027-01-02",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Read 20 pages",
+     "marks": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxoxox---",
+     "ended": "2026-12-31"
+    }
+   ],
+   "span": 7,
+   "facts": "Today is Saturday 2 January 2027.\nThe 7 days before today: Saturday 26 December to Friday 1 January (yesterday).\nRead 20 pages, taken off the list on Thursday 31 December: on the list 5 days, ticked 3, left open 2: Sunday 27 December and Tuesday 29 December.",
+   "fallback": "The 7 days before today: Saturday 26 December to Friday 1 January (yesterday).\nRead 20 pages, taken off the list on Thursday 31 December: on the list 5 days, ticked 3, left open 2: Sunday 27 December and Tuesday 29 December."
   }
  ],
  "talks": [
@@ -1925,6 +2437,68 @@
    "today": "2026-12-25",
    "habits": [],
    "facts": "Today is Friday 25 December 2026."
+  },
+  {
+   "name": "one taken off the list is not in today so far",
+   "today": "2026-12-25",
+   "habits": [
+    {
+     "id": "b",
+     "name": "Gym",
+     "marks": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxo"
+    },
+    {
+     "id": "a",
+     "name": "Floss",
+     "marks": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxoxo---",
+     "ended": "2026-12-23"
+    }
+   ],
+   "facts": "Today is Friday 25 December 2026.\nThe 28 days before today: Friday 27 November to Thursday 24 December (yesterday).\nGym: on the list 28 days, ticked 28.\nFloss, taken off the list on Wednesday 23 December: on the list 26 days, ticked 24, left open 2: Sunday 20 December and Tuesday 22 December.\nToday so far: Gym open."
+  },
+  {
+   "name": "taken off today with today still open: not in today so far",
+   "today": "2026-12-25",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Floss",
+     "marks": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxoxxooo",
+     "ended": "2026-12-25"
+    },
+    {
+     "id": "b",
+     "name": "Gym",
+     "marks": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    }
+   ],
+   "facts": "Today is Friday 25 December 2026.\nThe 28 days before today: Friday 27 November to Thursday 24 December (yesterday).\nFloss, taken off the list today: on the list 28 days, ticked 25, left open 3: Sunday 20 December, Wednesday 23 December and Thursday 24 December (yesterday).\nGym: on the list 28 days, ticked 28.\nToday so far: Gym ticked."
+  },
+  {
+   "name": "only one taken off the list: no today so far",
+   "today": "2026-12-25",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Floss",
+     "marks": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxoxo---",
+     "ended": "2026-12-23"
+    }
+   ],
+   "facts": "Today is Friday 25 December 2026.\nThe 28 days before today: Friday 27 November to Thursday 24 December (yesterday).\nFloss, taken off the list on Wednesday 23 December: on the list 26 days, ticked 24, left open 2: Sunday 20 December and Tuesday 22 December."
+  },
+  {
+   "name": "a day to be taken off after today: in today so far",
+   "today": "2026-12-25",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Floss",
+     "marks": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxoxxoxo",
+     "ended": "2026-12-26"
+    }
+   ],
+   "facts": "Today is Friday 25 December 2026.\nThe 28 days before today: Friday 27 November to Thursday 24 December (yesterday).\nFloss: on the list 28 days, ticked 26, left open 2: Sunday 20 December and Wednesday 23 December.\nToday so far: Floss open."
   }
  ],
  "checks": [

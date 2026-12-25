@@ -122,19 +122,30 @@ engine()
     printf '%s\n' "$record" | (cd "$start" && node "$root/engine/cli.js" "$@")
 }
 
-# The record tool and the engine, joined on a made-up list: the day a habit's days were changed has to
-# get from the file to the review. No model is asked.
+# The record tool and the engine, joined on a made-up list: the day a habit's days were changed, and
+# the day one was taken off the list, have to get from the file to the review. No model is asked.
 joined()
 {
     list="$(mktemp -d)"
     # Removed however this ends, a stopped build included.
     trap 'rm -rf "$list"' EXIT
+    # Stretch had its days changed yesterday (D35). Floss was taken off the list on the 23rd (D40),
+    # and Walk before these 8 days, so it is not in the record at all.
     printf 'c1000001\t1111111\t-\t2026-12-01\t-\t2026-12-24\tStretch\n' > "$list/habits.tsv"
+    printf 'c1000002\t1111111\t-\t2026-12-01\t2026-12-23\t-\tFloss\n' >> "$list/habits.tsv"
+    printf 'c1000003\t1111111\t-\t2026-12-01\t2026-12-10\t-\tWalk\n' >> "$list/habits.tsv"
     printf '2026-12-22\tc1000001\t1\t1797990000\n' > "$list/ticks-2026-12.tsv"
-    want='Stretch, since its days were changed on Thursday 24 December (yesterday): on the list 1 day, ticked 0, left open 1: Thursday 24 December (yesterday).'
+    printf '2026-12-21\tc1000002\t1\t1797900000\n' >> "$list/ticks-2026-12.tsv"
+    printf '2026-12-09\tc1000003\t1\t1796860000\n' >> "$list/ticks-2026-12.tsv"
+    want='The 7 days before today: Friday 18 December to Thursday 24 December (yesterday).
+Stretch, since its days were changed on Thursday 24 December (yesterday): on the list 1 day, ticked 0, left open 1: Thursday 24 December (yesterday).
+Floss, taken off the list on Wednesday 23 December: on the list 5 days, ticked 1, left open 4: Friday 18 December, Saturday 19 December, Sunday 20 December and Tuesday 22 December.'
     # Neither step may end the script by failing: the made-up list is removed first, then the reason said.
     if record="$(swift run --package-path apple --quiet force-record --folder "$list" --today 2026-12-25 --days 8)"; then
         got="$(printf '%s\n' "$record" | node engine/cli.js review 7 --models none 2>&1)" || true
+        case "$record" in
+            *Walk*) got='(Walk is in the record, with no day on the list in it)' ;;
+        esac
     else
         got='(the record tool failed)'
     fi

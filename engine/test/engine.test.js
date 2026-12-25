@@ -158,6 +158,43 @@ test("review counts a habit from the day its days were changed, and says so", as
     assert.ok(since.calls[0].user.includes(facts));
 });
 
+test("a habit taken off the list is in a review and a talk, and earns no line", async () => {
+    const gone = { today, habits: [
+        { id: "a", name: "Gym", marks: "x".repeat(34) + "o" },
+        { id: "b", name: "Floss", marks: "x".repeat(27) + "xxoxo---", ended: "2026-12-23" },
+        { id: "c", name: "Read", marks: "x".repeat(32) + "ooo", ended: today },
+    ] };
+    const facts = reviewFacts(gone, 7);
+    assert.ok(facts.includes("Floss, taken off the list on Wednesday 23 December: on the list 5 days, ticked 3, left open 2: Sunday 20 December and Tuesday 22 December."));
+    assert.ok(facts.includes("Read, taken off the list today: on the list 7 days, ticked 5, left open 2: "));
+    const said = fake("claude", ["Floss was ticked on 3 of its 5 days before it came off the list on Wednesday 23 December."]);
+    const answer = await review(gone, 7, [said.model]);
+    assert.equal(answer.from, "model");
+    assert.ok(said.calls[0].user.includes(facts));
+    // Read is open on its last 2 days and today, but it was taken off: nothing is asked about it.
+    const unused = fake("claude", ["unused"]);
+    assert.equal((await line(gone, [unused.model])).why, "nothing");
+    assert.equal(unused.calls.length, 0);
+    assert.ok(talkFacts(gone).endsWith("\nToday so far: Gym open."));
+    assert.ok(rules.includes("taken off the list"));
+});
+
+test("a habit the facts don't name lends its name to nothing", async () => {
+    const old = { today, habits: [
+        { id: "a", name: "Gym", marks: "x".repeat(32) + "oxo" },
+        { id: "b", name: "Monday", marks: "x".repeat(10) + "-".repeat(25), ended: "2026-12-01" },
+    ] };
+    const reply = "Gym was left open on Monday.";
+    const week = fake("claude", [reply, reply]);
+    assert.equal((await review(old, 7, [week.model])).why, "claude: check day");
+    // In the 28 days the old habit has a line, so its name can be written.
+    const month = fake("claude", ["Monday was ticked on all 4 of its days."]);
+    assert.equal((await review(old, 28, [month.model])).from, "model");
+    const today7 = { today, habits: [{ id: "a", name: "Gym", marks: "x".repeat(34) + "o" }, { id: "b", name: "Monday", marks: "-".repeat(34) + "o" }] };
+    const asked = fake("claude", ["Monday is open today."]);
+    assert.equal((await talk(today7, "what is left?", [], [asked.model])).from, "model");
+});
+
 test("talk does not take a time of day from a habit's name, only from the person's own words", async () => {
     const named = { today, habits: [{ id: "a", name: "Morning run", marks: "x".repeat(32) + "ooo" }] };
     const words = "Morning run was left open on Wednesday and Thursday, both in the morning.";

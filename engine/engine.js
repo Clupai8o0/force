@@ -2,7 +2,7 @@
 
 import { check } from "./check.js";
 import { fallbackLine, fallbackReview } from "./fallback.js";
-import { lineFacts, pick, reviewFacts, talkFacts } from "./findings.js";
+import { lineFacts, pick, reviewFacts, reviewNames, talkFacts, talkNames } from "./findings.js";
 import { again, lineAsk, reviewAsk, rules, talkAsk } from "./prompt.js";
 
 const wrongs = ["auth", "pay", "limit", "down", "bad", "timeout", "refused", "cut", "empty"];
@@ -65,8 +65,7 @@ export async function review(record, span, models)
     if (facts === null) {
         return nothing(key);
     }
-    const names = record.habits.map((habit) => habit.name);
-    const said = await say("review", reviewAsk(facts), facts, names, models);
+    const said = await say("review", reviewAsk(facts), facts, reviewNames(record, span), models);
     return answer(said, key, fallbackReview(record, span));
 }
 
@@ -80,8 +79,7 @@ export async function talk(record, message, said, models)
     const facts = talkFacts(record);
     // The person's own numbers and days pass the check, so their words count as facts for it.
     const theirs = [...said.filter((turn) => turn.who === "you").map((turn) => turn.text), message];
-    const names = record.habits.map((habit) => habit.name);
-    const reply = await say("talk", talkAsk(facts, said, message), [facts, ...theirs].join("\n"), names, models);
+    const reply = await say("talk", talkAsk(facts, said, message), [facts, ...theirs].join("\n"), talkNames(record), models);
     return answer(reply, key, null);
 }
 
