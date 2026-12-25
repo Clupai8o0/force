@@ -77,6 +77,12 @@ Writing a line: the name, then ` @ `, then days (left out when every day), then 
 Days are written `mon-fri` when they are one run of three or more within Monday to Sunday, otherwise
 comma separated: `mon,wed,fri`.
 
+A written line reads back as the same habit. So two rare names are protected: when a habit is every
+day with no time and the end of its name would be taken for a schedule (`Gym @ mon`), ` @ daily` is
+added; and when a name starts with a mark or a box that reading would drop (`- stretch`), `[ ] ` goes
+in front. The first check looks at the name as it is, marks included: `* @ mon` is written
+`[ ] * @ mon @ daily`.
+
 **Saving an edit** matches the new lines to the habits that apply now or later (`ended` is `-`), so
 the history stays with the habit. In four passes, each in line order, each habit used once:
 

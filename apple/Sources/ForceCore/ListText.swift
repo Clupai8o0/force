@@ -21,19 +21,32 @@ public enum ListText
     public static func read(_ line: String) -> Line?
     {
         var text = Substring(tidy(line))
-        for bullet in ["-", "*", "•"] where drop(bullet, from: &text) {
+        for bullet in bullets where drop(bullet, from: &text) {
             break
         }
-        for box in ["[ ]", "[x]", "[X]"] where drop(box, from: &text) {
+        for box in boxes where drop(box, from: &text) {
             break
         }
-        if let at = text.lastIndex(of: "@") {
-            let name = tidy(text[..<at])
-            if !name.isEmpty, let (days, minute) = schedule(text[text.index(after: at)...]) {
-                return Line(name: name, days: days, minute: minute)
-            }
+        if let (name, days, minute) = split(text) {
+            return Line(name: name, days: days, minute: minute)
         }
         return text.isEmpty ? nil : Line(name: String(text), days: everyDay, minute: nil)
+    }
+
+    private static let bullets = ["-", "*", "•"]
+    private static let boxes = ["[ ]", "[x]", "[X]"]
+
+    /// The name and the schedule either side of the last `@`. Nil when that is not what the text is.
+    private static func split(_ text: Substring) -> (name: String, days: String, minute: Int?)?
+    {
+        guard let at = text.lastIndex(of: "@") else {
+            return nil
+        }
+        let name = tidy(text[..<at])
+        guard !name.isEmpty, let (days, minute) = schedule(text[text.index(after: at)...]) else {
+            return nil
+        }
+        return (name, days, minute)
     }
 
     /// Drops one leading mark and the space after it.
@@ -140,7 +153,14 @@ public enum ListText
         if let minute = line.minute {
             parts.append(clock(minute))
         }
-        return parts.isEmpty ? line.name : "\(line.name) @ \(parts.joined(separator: " "))"
+        // A name that would read as a name and a schedule gets a schedule of its own.
+        if parts.isEmpty, split(Substring(line.name)) != nil {
+            parts.append("daily")
+        }
+        let text = parts.isEmpty ? line.name : "\(line.name) @ \(parts.joined(separator: " "))"
+        // Reading drops one mark, then one box, so a box in front keeps a name that starts with either.
+        let isMarked = (bullets + boxes).contains { line.name == $0 || line.name.hasPrefix($0 + " ") }
+        return isMarked ? "[ ] \(text)" : text
     }
 
     /// `07:00`

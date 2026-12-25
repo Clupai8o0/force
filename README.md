@@ -33,7 +33,7 @@ iPhone, change the team in `apple/project.yml`.
 
 ## How it is made
 
-- [`spec/CORE.md`](spec/CORE.md): the rules, written once and tested on both sides from the same 127 cases
+- [`spec/CORE.md`](spec/CORE.md): the rules, written once and tested on both sides from the same 134 cases
 - [`spec/SCREENS.md`](spec/SCREENS.md): every screen and every word
 - [`FORCE-V2.md`](FORCE-V2.md): every decision and why, including the ones that were dropped
 

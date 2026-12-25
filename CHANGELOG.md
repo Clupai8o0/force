@@ -29,6 +29,13 @@ Force 2: a daily checklist that takes over the screen. Built on 25 December 2026
   choose when it takes over.
 - The earlier design (claims, voice, the Counsel) is parked in `docs/`, `design/`, `plans/` and `spikes/`.
 
+### Fixed
+
+- iPhone: with a list longer than the text box, the edit screen jumped so only two lines showed. The page and
+  the box now scroll as one, and a new line stays in view.
+- A habit whose name looks like a schedule or starts with a list mark (`Gym @ mon`, `- stretch`) changed on
+  the next save. Such a line is now written as `Gym @ mon @ daily` or `[ ] - stretch`, which reads back the same.
+
 ## Design work, August 2026 (parked)
 
 A decision record, four spikes with measurements attached, and a documentation set. No code came of it.

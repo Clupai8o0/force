@@ -6,8 +6,14 @@ struct EditView: View
     let model: ForceModel
     @State private var text = ""
     @FocusState private var focused: Bool
-    /// With very large text and a keyboard up, the page scrolls instead of squeezing the text box.
+    #if os(iOS)
+    @State private var selection: TextSelection?
+    /// Whether the cursor has been sent to the end of the list, where a new habit goes.
+    @State private var placed = false
+    #else
+    /// With very large text, the page scrolls instead of squeezing the text box.
     @ScaledMetric(relativeTo: .body) private var leastHeight = 220
+    #endif
 
     private static let example = """
     Vitamins after breakfast
@@ -18,65 +24,103 @@ struct EditView: View
     private static let how = "One habit a line. Add a time or days after @."
 
     var body: some View {
-        ScrollView {
-            page.containerRelativeFrame(.vertical) { height, _ in max(height, leastHeight) }
-        }
-        .scrollBounceBehavior(.basedOnSize)
-        .onAppear {
-            text = model.store?.text ?? ""
-            focused = true
-        }
+        scroller
+            .onAppear {
+                text = model.store?.text ?? ""
+                focused = true
+            }
     }
 
-    private var page: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Text("Your list")
-                .font(Face.title)
-                .foregroundStyle(Ash.ink)
-                .accessibilityAddTraits(.isHeader)
-            Text(model.hasHabits ? Self.how : "\(Self.how) Start with a few, each tied to something you already do.")
-                .font(Face.body)
-                .foregroundStyle(Ash.ink2)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 4)
-            editor
-                .padding(.vertical, 16)
-            if let message = model.message {
-                Text(message)
-                    .font(Face.body)
-                    .foregroundStyle(Ash.ink)
-                    .padding(.bottom, 12)
-            }
-            HStack(spacing: 12) {
-                if model.hasHabits {
-                    Button("Cancel") {
-                        model.message = nil
-                        model.screen = .list
+    #if os(iOS)
+    // One scroller for the whole page, and a text box that grows with the list. A text box that scrolls
+    // inside a page that scrolls sends the page to the wrong place once the list is longer than the box.
+    private var scroller: some View {
+        VStack(spacing: 0) {
+            GeometryReader { area in
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 0) {
+                        heading
+                        editor
+                            .padding(.vertical, 16)
                     }
-                    .buttonStyle(WideButton())
-                    .keyboardShortcut(.cancelAction)
+                    .frame(maxWidth: 560)
+                    .padding(.horizontal, 20)
+                    .frame(maxWidth: .infinity, minHeight: area.size.height, alignment: .top)
                 }
-                Button("Save") { _ = model.save(text: text) }
-                    .buttonStyle(WideButton(filled: true))
-                    .keyboardShortcut("s")
-                    .disabled(model.store == nil)
+                // The page opens at the end of the list, where the cursor is, and a new line stays in view.
+                .defaultScrollAnchor(.bottom)
+                .scrollDismissesKeyboard(.interactively)
             }
+            VStack(alignment: .leading, spacing: 0) {
+                footer
+            }
+            .frame(maxWidth: 560)
+            .padding(.horizontal, 20)
+            .padding(.bottom, 16)
         }
-        .frame(maxWidth: 560)
-        .padding(.horizontal, 20)
-        .padding(.bottom, 16)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+    #else
+    private var scroller: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                heading
+                editor
+                    .padding(.vertical, 16)
+                footer
+            }
+            .frame(maxWidth: 560)
+            .padding(.horizontal, 20)
+            .padding(.bottom, 16)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .containerRelativeFrame(.vertical) { height, _ in max(height, leastHeight) }
+        }
+        .scrollBounceBehavior(.basedOnSize)
+    }
+    #endif
+
+    @ViewBuilder private var heading: some View {
+        Text("Your list")
+            .font(Face.title)
+            .foregroundStyle(Ash.ink)
+            .accessibilityAddTraits(.isHeader)
+        Text(model.hasHabits ? Self.how : "\(Self.how) Start with a few, each tied to something you already do.")
+            .font(Face.body)
+            .foregroundStyle(Ash.ink2)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.top, 4)
+    }
+
+    /// The message, when there is one, and the buttons.
+    @ViewBuilder private var footer: some View {
+        if let message = model.message {
+            Text(message)
+                .font(Face.body)
+                .foregroundStyle(Ash.ink)
+                .padding(.bottom, 12)
+        }
+        HStack(spacing: 12) {
+            if model.hasHabits {
+                Button("Cancel") {
+                    model.message = nil
+                    model.screen = .list
+                }
+                .buttonStyle(WideButton())
+                .keyboardShortcut(.cancelAction)
+            }
+            Button("Save") { _ = model.save(text: text) }
+                .buttonStyle(WideButton(filled: true))
+                .keyboardShortcut("s")
+                .disabled(model.store == nil)
+        }
     }
 
     private var editor: some View {
-        TextEditor(text: $text)
+        box
             .font(Face.body)
             .lineSpacing(6)
             .foregroundStyle(Ash.ink)
-            .scrollContentBackground(.hidden)
             .autocorrectionDisabled()
             .focused($focused)
-            .padding(10)
             .background(alignment: .topLeading) {
                 if text.isEmpty {
                     Text(Self.example)
@@ -91,6 +135,44 @@ struct EditView: View
             .background(Ash.bg2, in: RoundedRectangle(cornerRadius: 12))
             .accessibilityLabel("Your list")
     }
+
+    #if os(iOS)
+    private var box: some View {
+        VStack(spacing: 0) {
+            ZStack(alignment: .topLeading) {
+                // Keeps the box as tall as the example, at any text size.
+                Text(Self.example)
+                    .hidden()
+                TextField("", text: $text, selection: $selection, axis: .vertical)
+                    .lineLimit(3...)
+                    .onChange(of: selection) {
+                        // The system opens the box with the cursor near the start. Once, send it to the end.
+                        if !placed, selection != nil {
+                            placed = true
+                            selection = TextSelection(insertionPoint: text.endIndex)
+                        }
+                    }
+            }
+            // The rest of the box. A tap there goes to the end of the list.
+            Color.clear
+                .frame(maxHeight: .infinity)
+                .contentShape(Rectangle())
+                .onTapGesture {
+                    selection = TextSelection(insertionPoint: text.endIndex)
+                    focused = true
+                }
+                .accessibilityHidden(true)
+        }
+        .padding(.horizontal, 15)
+        .padding(.vertical, Self.exampleTop)
+    }
+    #else
+    private var box: some View {
+        TextEditor(text: $text)
+            .scrollContentBackground(.hidden)
+            .padding(10)
+    }
+    #endif
 
     // The text box insets its first line by a different amount on each system.
     #if os(macOS)

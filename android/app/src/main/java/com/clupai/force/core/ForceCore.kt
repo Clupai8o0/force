@@ -72,17 +72,23 @@ object ListText {
     /** Null when there is no name on the line. */
     fun read(line: String): Line? {
         var value = collapse(line)
-        value = drop(value, "-", "*", "•")
-        value = drop(value, "[ ]", "[x]", "[X]")
+        value = drop(value, *bullets)
+        value = drop(value, *boxes)
+        return split(value) ?: if (value.isEmpty()) null else Line(value, EVERY_DAY, null)
+    }
+
+    private val bullets = arrayOf("-", "*", "•")
+    private val boxes = arrayOf("[ ]", "[x]", "[X]")
+
+    /** The name and the schedule either side of the last `@`. Null when that is not what the text is. */
+    private fun split(value: String): Line? {
         val at = value.lastIndexOf('@')
-        if (at > 0) {
-            val name = value.substring(0, at).trim()
-            val schedule = schedule(value.substring(at + 1))
-            if (name.isNotEmpty() && schedule != null) {
-                return Line(name, schedule.first, schedule.second)
-            }
+        if (at <= 0) {
+            return null
         }
-        return if (value.isEmpty()) null else Line(value, EVERY_DAY, null)
+        val name = value.substring(0, at).trim()
+        val schedule = schedule(value.substring(at + 1))
+        return if (name.isNotEmpty() && schedule != null) Line(name, schedule.first, schedule.second) else null
     }
 
     /** Drops one leading mark and the space after it. */
@@ -124,7 +130,14 @@ object ListText {
             parts += formatDays(line.days)
         }
         line.minute?.let { parts += clock(it) }
-        return if (parts.isEmpty()) name else "$name @ ${parts.joinToString(" ")}"
+        // A name that would read as a name and a schedule gets a schedule of its own.
+        if (parts.isEmpty() && split(name) != null) {
+            parts += "daily"
+        }
+        val text = if (parts.isEmpty()) name else "$name @ ${parts.joinToString(" ")}"
+        // Reading drops one mark, then one box, so a box in front keeps a name that starts with either.
+        val isMarked = (bullets + boxes).any { name == it || name.startsWith("$it ") }
+        return if (isMarked) "[ ] $text" else text
     }
 
     fun clock(minute: Int): String = String.format(Locale.ROOT, "%02d:%02d", minute / 60, minute % 60)

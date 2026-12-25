@@ -67,6 +67,7 @@ class VectorTest {
             if (case.has("written")) {
                 assertEquals(case.getString("text"), case.getString("written"), ListText.write(actual!!))
             }
+            assertEquals(case.getString("text") + " survives a second reading", actual, ListText.read(ListText.write(actual!!)))
         }
     }
 

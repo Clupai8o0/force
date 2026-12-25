@@ -339,6 +339,55 @@
    "written": "Posten üben @ 10:00"
   },
   {
+   "text": "Gym @ mon @ daily",
+   "name": "Gym @ mon",
+   "days": "1111111",
+   "minute": null,
+   "written": "Gym @ mon @ daily"
+  },
+  {
+   "text": "Email sam@fri @ daily",
+   "name": "Email sam@fri",
+   "days": "1111111",
+   "minute": null,
+   "written": "Email sam@fri @ daily"
+  },
+  {
+   "text": "Gym @ mon @ 7am",
+   "name": "Gym @ mon",
+   "days": "1111111",
+   "minute": 420,
+   "written": "Gym @ mon @ 07:00"
+  },
+  {
+   "text": "- - stretch",
+   "name": "- stretch",
+   "days": "1111111",
+   "minute": null,
+   "written": "[ ] - stretch"
+  },
+  {
+   "text": "[x] [ ] box @ sat",
+   "name": "[ ] box",
+   "days": "0000010",
+   "minute": null,
+   "written": "[ ] [ ] box @ sat"
+  },
+  {
+   "text": "* * @ mon @ daily",
+   "name": "* @ mon",
+   "days": "1111111",
+   "minute": null,
+   "written": "[ ] * @ mon @ daily"
+  },
+  {
+   "text": "- -",
+   "name": "-",
+   "days": "1111111",
+   "minute": null,
+   "written": "[ ] -"
+  },
+  {
    "text": "   ",
    "name": null
   },
