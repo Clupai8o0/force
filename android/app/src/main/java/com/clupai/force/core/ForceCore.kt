@@ -1,0 +1,503 @@
+package com.clupai.force.core
+
+import java.io.File
+import java.io.FileOutputStream
+import java.io.IOException
+import java.io.RandomAccessFile
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
+import java.security.SecureRandom
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+import java.util.Locale
+
+data class Moment(val day: String, val dayMinute: Int, val epoch: Long) {
+    companion object {
+        fun at(instant: Instant, zone: ZoneId, dayStart: Int): Moment {
+            val local = instant.atZone(zone)
+            val clockMinute = local.hour * 60 + local.minute
+            val day = if (clockMinute < dayStart) local.toLocalDate().minusDays(1) else local.toLocalDate()
+            return Moment(day.toString(), Day.dayMinute(clockMinute, dayStart), instant.epochSecond)
+        }
+    }
+}
+
+object Day {
+    fun weekday(day: String): Int? = try {
+        LocalDate.parse(day).dayOfWeek.value - 1
+    } catch (_: RuntimeException) {
+        null
+    }
+
+    fun adding(days: Int, day: String): String = LocalDate.parse(day).plusDays(days.toLong()).toString()
+
+    fun dayMinute(clock: Int, dayStart: Int): Int = Math.floorMod(clock - dayStart, 1440)
+}
+
+data class Habit(
+    val id: String,
+    val name: String,
+    val days: String,
+    val minute: Int?,
+    val created: String,
+    val ended: String?,
+) {
+    fun applies(day: String): Boolean {
+        val weekday = Day.weekday(day) ?: return false
+        return created <= day && (ended == null || day < ended) &&
+            days.length == 7 && days[weekday] == '1'
+    }
+
+    companion object {
+        fun ordered(habits: List<Habit>, dayStart: Int): List<Habit> = habits.withIndex()
+            .sortedWith(compareBy<IndexedValue<Habit>> { it.value.minute == null }
+                .thenBy { it.value.minute?.let { minute -> Day.dayMinute(minute, dayStart) } ?: 0 }
+                .thenBy { it.index })
+            .map { it.value }
+    }
+}
+
+object ListText {
+    data class Line(val name: String, val days: String, val minute: Int?)
+
+    private val dayNames = listOf(
+        listOf("mon", "monday"), listOf("tue", "tuesday"), listOf("wed", "wednesday"),
+        listOf("thu", "thursday"), listOf("fri", "friday"), listOf("sat", "saturday"),
+        listOf("sun", "sunday"),
+    )
+    private val timePattern = Regex("(\\d{1,2})(?::(\\d{2}))?(am|pm)?")
+    private const val EVERY_DAY = "1111111"
+
+    /** Null when there is no name on the line. */
+    fun read(line: String): Line? {
+        var value = collapse(line)
+        value = drop(value, "-", "*", "•")
+        value = drop(value, "[ ]", "[x]", "[X]")
+        val at = value.lastIndexOf('@')
+        if (at > 0) {
+            val name = value.substring(0, at).trim()
+            val schedule = schedule(value.substring(at + 1))
+            if (name.isNotEmpty() && schedule != null) {
+                return Line(name, schedule.first, schedule.second)
+            }
+        }
+        return if (value.isEmpty()) null else Line(value, EVERY_DAY, null)
+    }
+
+    /** Drops one leading mark and the space after it. */
+    private fun drop(value: String, vararg marks: String): String {
+        val mark = marks.firstOrNull { value == it || value.startsWith("$it ") } ?: return value
+        return value.substring(mark.length).trimStart()
+    }
+
+    /** Null unless every part is understood. */
+    private fun schedule(text: String): Pair<String, Int?>? {
+        val parts = text.lowercase(Locale.ROOT).split(' ', ',').filter { it.isNotEmpty() }
+        if (parts.isEmpty()) {
+            return null
+        }
+        var minute: Int? = null
+        val flags = BooleanArray(7)
+        for (part in parts) {
+            val time = parseTime(part)
+            if (time != null) {
+                if (minute != null) {
+                    return null
+                }
+                minute = time
+                continue
+            }
+            val days = parseDays(part) ?: return null
+            for (index in days.indices) {
+                flags[index] = flags[index] || days[index]
+            }
+        }
+        val days = if (flags.none { it }) EVERY_DAY else flags.joinToString("") { if (it) "1" else "0" }
+        return days to minute
+    }
+
+    fun write(line: Line): String {
+        val name = collapse(line.name)
+        val parts = mutableListOf<String>()
+        if (line.days != "1111111" && line.days.length == 7) {
+            parts += formatDays(line.days)
+        }
+        line.minute?.let { parts += clock(it) }
+        return if (parts.isEmpty()) name else "$name @ ${parts.joinToString(" ")}"
+    }
+
+    fun clock(minute: Int): String = String.format(Locale.ROOT, "%02d:%02d", minute / 60, minute % 60)
+
+    fun apply(text: String, habits: List<Habit>, today: String): List<Habit> {
+        val uniqueLines = text.lines().mapNotNull(::read).distinct()
+        val candidates = habits.filter { it.ended == null }
+        val matches = arrayOfNulls<Habit>(uniqueLines.size)
+        val used = mutableSetOf<String>()
+        for (pass in 1..4) {
+            for (index in uniqueLines.indices) {
+                if (matches[index] != null) {
+                    continue
+                }
+                val line = uniqueLines[index]
+                val found = candidates.firstOrNull { habit ->
+                    if (habit.id in used) {
+                        false
+                    } else {
+                        when (pass) {
+                            1 -> habit.name == line.name && habit.days == line.days && habit.minute == line.minute
+                            2 -> sameName(habit.name, line.name) && habit.minute == line.minute
+                            3 -> sameName(habit.name, line.name)
+                            else -> sharesWord(habit.name, line.name)
+                        }
+                    }
+                }
+                if (found != null) {
+                    matches[index] = found
+                    used += found.id
+                }
+            }
+        }
+
+        val ids = habits.mapTo(mutableSetOf()) { it.id }
+        val active = uniqueLines.mapIndexed { index, line ->
+            val prior = matches[index]
+            Habit(prior?.id ?: newId(ids), line.name, line.days, line.minute, prior?.created ?: today, null)
+        }
+        val ended = habits.mapNotNull { habit ->
+            when {
+                habit.ended != null -> habit
+                habit.id in used || habit.created >= today -> null
+                else -> habit.copy(ended = today)
+            }
+        }
+        return active + ended
+    }
+
+    private fun parseTime(part: String): Int? {
+        val match = timePattern.matchEntire(part) ?: return null
+        val (hours, minutes, half) = match.destructured
+        if (minutes.isEmpty() && half.isEmpty()) {
+            return null
+        }
+        val hour = hours.toInt()
+        val minute = if (minutes.isEmpty()) 0 else minutes.toInt()
+        if (minute > 59) {
+            return null
+        }
+        if (half.isEmpty()) {
+            return if (hour < 24) hour * 60 + minute else null
+        }
+        return if (hour in 1..12) (hour % 12 + if (half == "pm") 12 else 0) * 60 + minute else null
+    }
+
+    private fun parseDays(part: String): BooleanArray? {
+        val result = BooleanArray(7)
+        when (part) {
+            "daily" -> return BooleanArray(7) { true }
+            "weekdays" -> return BooleanArray(7) { it < 5 }
+            "weekends" -> return BooleanArray(7) { it >= 5 }
+        }
+        if (part.contains('-')) {
+            val sides = part.split('-')
+            if (sides.size != 2) {
+                return null
+            }
+            val start = dayIndex(sides[0]) ?: return null
+            val end = dayIndex(sides[1]) ?: return null
+            var index = start
+            while (true) {
+                result[index] = true
+                if (index == end) {
+                    break
+                }
+                index = (index + 1) % 7
+            }
+            return result
+        }
+        val day = dayIndex(part) ?: return null
+        result[day] = true
+        return result
+    }
+
+    private fun dayIndex(value: String): Int? = dayNames.indexOfFirst { value in it }.takeIf { it >= 0 }
+
+    private fun formatDays(days: String): String {
+        val enabled = days.map { it == '1' }
+        val labels = listOf("mon", "tue", "wed", "thu", "fri", "sat", "sun")
+        if (enabled.all { it }) {
+            return ""
+        }
+        val selected = enabled.indices.filter { enabled[it] }
+        if (selected.size >= 3 && selected.last() - selected.first() + 1 == selected.size) {
+            return "${labels[selected.first()]}-${labels[selected.last()]}"
+        }
+        return selected.map { labels[it] }.joinToString(",")
+    }
+
+    /** Tabs, new lines and control characters become spaces, and runs of space become one. */
+    private fun collapse(value: String): String =
+        value.map { if (it.isWhitespace() || it.isISOControl()) ' ' else it }.joinToString("")
+            .split(' ').filter { it.isNotEmpty() }.joinToString(" ")
+
+    private fun sameName(first: String, second: String): Boolean =
+        first.lowercase(Locale.ROOT) == second.lowercase(Locale.ROOT)
+
+    private fun sharesWord(first: String, second: String): Boolean {
+        val words = Regex("[^\\p{L}\\p{N}]+").split(first.lowercase(Locale.ROOT))
+            .filter { it.length >= 3 }.toSet()
+        return Regex("[^\\p{L}\\p{N}]+").split(second.lowercase(Locale.ROOT))
+            .any { it.length >= 3 && it in words }
+    }
+
+    private fun newId(used: MutableSet<String>): String {
+        while (true) {
+            val id = "%08x".format(Locale.ROOT, random.nextInt())
+            if (used.add(id)) {
+                return id
+            }
+        }
+    }
+
+    private val random = SecureRandom()
+}
+
+data class Settings(
+    val first: Boolean = true,
+    val every: Boolean = false,
+    val times: List<Int> = listOf(1260),
+    val dayStart: Int = 240,
+)
+
+object Takeover {
+    fun isDue(settings: Settings, now: Moment, closed: Moment?, woke: Long?, open: Int): Boolean {
+        if (open == 0) {
+            return false
+        }
+        val validClosed = closed?.takeIf { it.epoch <= now.epoch + 60 }
+        val validWoke = woke?.takeIf { it <= now.epoch + 60 }
+        val last = when {
+            validClosed == null -> null
+            validClosed.day < now.day -> null
+            validClosed.day > now.day -> now.dayMinute
+            else -> validClosed.dayMinute
+        }
+        if (settings.first && last == null) {
+            return true
+        }
+        if (settings.times.any { time ->
+                val timeMinute = Day.dayMinute(time, settings.dayStart)
+                timeMinute <= now.dayMinute && (last == null || last < timeMinute)
+            }) {
+            return true
+        }
+        return settings.every && validWoke != null &&
+            (validClosed == null || validClosed.epoch < validWoke)
+    }
+
+    fun minutesToNext(settings: Settings, nowDayMinute: Int): Int {
+        val nextTime = settings.times.map { Day.dayMinute(it, settings.dayStart) }
+            .filter { it > nowDayMinute }.minOrNull() ?: 1440
+        return minOf(nextTime - nowDayMinute, 1440 - nowDayMinute)
+    }
+}
+
+data class Item(val habit: Habit, val done: Boolean)
+
+/** Plain text files in one folder. Memory changes only after the file has. */
+class Store(private val folder: File) {
+    private class Tick(val done: Boolean, val epoch: Long)
+
+    /** Month to day and habit to the tick that counts. */
+    private val months = mutableMapOf<String, MutableMap<String, Tick>>()
+    private var unknownSettings = emptyMap<String, String>()
+
+    var habits: List<Habit> = records(HABITS).mapNotNull(::readHabit)
+        private set
+    var settings: Settings = readSettings()
+        private set
+
+    /** When the takeover was last closed. */
+    var closed: Long? = null
+        private set
+
+    /** When the device was last started, woken or unlocked. */
+    var woke: Long? = null
+        private set
+
+    init {
+        for (fields in records(STATE).filter { it.size == 2 }) {
+            when (fields[0]) {
+                "closed" -> closed = fields[1].toLongOrNull() ?: closed
+                "woke" -> woke = fields[1].toLongOrNull() ?: woke
+            }
+        }
+    }
+
+    /** The running habits as text, ready to edit. */
+    val text: String
+        get() = habits.filter { it.ended == null }
+            .joinToString("\n") { ListText.write(ListText.Line(it.name, it.days, it.minute)) }
+
+    fun save(text: String, today: String) {
+        val updated = ListText.apply(text, habits, today)
+        write(HABITS, updated.joinToString("") { habit ->
+            "${habit.id}\t${habit.days}\t${habit.minute ?: "-"}\t${habit.created}\t${habit.ended ?: "-"}\t${habit.name}\n"
+        })
+        habits = updated
+    }
+
+    fun save(settings: Settings) {
+        val tidy = settings.copy(times = settings.times.distinct().sorted())
+        val values = linkedMapOf(
+            "first" to if (tidy.first) "1" else "0",
+            "every" to if (tidy.every) "1" else "0",
+            "times" to tidy.times.joinToString(","),
+            "dayStart" to tidy.dayStart.toString(),
+        ) + unknownSettings
+        write(SETTINGS, values.entries.joinToString("") { "${it.key}\t${it.value}\n" })
+        this.settings = tidy
+    }
+
+    fun items(day: String): List<Item> {
+        val ticks = month(day)
+        return Habit.ordered(habits.filter { it.applies(day) }, settings.dayStart)
+            .map { Item(it, ticks["$day\t${it.id}"]?.done ?: false) }
+    }
+
+    fun isDone(id: String, day: String): Boolean = month(day)["$day\t$id"]?.done ?: false
+
+    fun tick(id: String, day: String, done: Boolean, epoch: Long) {
+        val ticks = month(day)
+        val key = "$day\t$id"
+        // Never older than the tick it replaces, or a clock set back would make this one lose.
+        val at = maxOf(epoch, ticks[key]?.epoch ?: epoch)
+        append(ticksName(day), "$key\t${if (done) 1 else 0}\t$at\n")
+        ticks[key] = Tick(done, at)
+    }
+
+    fun close(epoch: Long) {
+        writeState(epoch, woke)
+        closed = epoch
+    }
+
+    fun wake(epoch: Long) {
+        writeState(closed, epoch)
+        woke = epoch
+    }
+
+    fun isDue(now: Instant, zone: ZoneId): Boolean {
+        val moment = Moment.at(now, zone, settings.dayStart)
+        val last = closed?.let { Moment.at(Instant.ofEpochSecond(it), zone, settings.dayStart) }
+        return Takeover.isDue(settings, moment, last, woke, items(moment.day).count { !it.done })
+    }
+
+    // Reading
+
+    /** The highest epoch wins. On a tie, the later line. */
+    private fun month(day: String): MutableMap<String, Tick> = months.getOrPut(day.take(7)) {
+        val ticks = mutableMapOf<String, Tick>()
+        for (fields in records(ticksName(day))) {
+            val epoch = fields.getOrNull(3)?.toLongOrNull()
+            if (fields.size != 4 || epoch == null || (fields[2] != "0" && fields[2] != "1")) {
+                continue
+            }
+            val key = "${fields[0]}\t${fields[1]}"
+            if (epoch >= (ticks[key]?.epoch ?: Long.MIN_VALUE)) {
+                ticks[key] = Tick(fields[2] == "1", epoch)
+            }
+        }
+        ticks
+    }
+
+    private fun readHabit(fields: List<String>): Habit? {
+        if (fields.size != 6 || fields[0].isEmpty() || fields[5].isEmpty() ||
+            fields[1].length != 7 || fields[1].any { it != '0' && it != '1' }) {
+            return null
+        }
+        val minute = fields[2].toIntOrNull()
+        val ended = fields[4].takeIf { it != "-" }
+        if ((fields[2] != "-" && minute !in 0..1439) || Day.weekday(fields[3]) == null ||
+            (ended != null && Day.weekday(ended) == null)) {
+            return null
+        }
+        return Habit(fields[0], fields[5], fields[1], minute, fields[3], ended)
+    }
+
+    private fun readSettings(): Settings {
+        val values = records(SETTINGS).filter { it.size >= 2 }.associate { it[0] to it.drop(1).joinToString("\t") }
+        unknownSettings = values - setOf("first", "every", "times", "dayStart")
+        val usual = Settings()
+        return Settings(
+            first = flag(values["first"]) ?: usual.first,
+            every = flag(values["every"]) ?: usual.every,
+            times = values["times"]?.let(::readTimes) ?: usual.times,
+            dayStart = values["dayStart"]?.toIntOrNull()?.takeIf { it in 0..1439 } ?: usual.dayStart,
+        )
+    }
+
+    private fun readTimes(value: String): List<Int>? {
+        val times = value.split(',').filter { it.isNotEmpty() }.map { it.toIntOrNull() ?: return null }
+        return times.distinct().sorted().takeIf { all -> all.all { it in 0..1439 } }
+    }
+
+    private fun flag(value: String?): Boolean? = when (value) {
+        "1" -> true
+        "0" -> false
+        else -> null
+    }
+
+    /** A missing file is an empty one. A file that is there but can't be read throws. */
+    private fun records(name: String): List<List<String>> {
+        val file = File(folder, name)
+        if (!file.exists()) {
+            return emptyList()
+        }
+        return file.readText().split('\n').filter { it.isNotEmpty() }.map { it.split('\t') }
+    }
+
+    // Writing
+
+    private fun writeState(closed: Long?, woke: Long?) {
+        write(STATE, (closed?.let { "closed\t$it\n" } ?: "") + (woke?.let { "woke\t$it\n" } ?: ""))
+    }
+
+    /** All of it or none of it. */
+    private fun write(name: String, body: String) {
+        makeFolder()
+        val temp = File(folder, "$name.new")
+        FileOutputStream(temp).use { output ->
+            output.write(body.toByteArray())
+            output.fd.sync()
+        }
+        Files.move(temp.toPath(), File(folder, name).toPath(), StandardCopyOption.ATOMIC_MOVE)
+    }
+
+    private fun append(name: String, line: String) {
+        makeFolder()
+        RandomAccessFile(File(folder, name), "rw").use { file ->
+            var torn = false
+            if (file.length() > 0) {
+                file.seek(file.length() - 1)
+                torn = file.read() != '\n'.code
+            }
+            file.seek(file.length())
+            // A torn last line can then only lose itself.
+            file.write((if (torn) "\n$line" else line).toByteArray())
+        }
+    }
+
+    private fun makeFolder() {
+        if (!folder.isDirectory && !folder.mkdirs()) {
+            throw IOException("Can't make ${folder.name}")
+        }
+    }
+
+    private fun ticksName(day: String): String = "ticks-${day.take(7)}.tsv"
+
+    private companion object {
+        const val HABITS = "habits.tsv"
+        const val SETTINGS = "settings.tsv"
+        const val STATE = "state.tsv"
+    }
+}

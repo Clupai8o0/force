@@ -1,0 +1,402 @@
+package com.clupai.force
+
+import android.animation.ValueAnimator
+import android.annotation.SuppressLint
+import android.content.Context
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.Path
+import android.os.Build
+import android.text.format.DateFormat
+import android.view.Gravity
+import android.view.HapticFeedbackConstants
+import android.view.KeyEvent
+import android.view.View
+import android.view.ViewGroup.LayoutParams.MATCH_PARENT
+import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+import android.view.accessibility.AccessibilityNodeInfo
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.window.OnBackInvokedCallback
+import android.window.OnBackInvokedDispatcher
+import com.clupai.force.core.Day
+import com.clupai.force.core.Habit
+import com.clupai.force.core.Item
+import com.clupai.force.core.ListText
+import java.io.IOException
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.time.format.TextStyle
+import java.util.Locale
+
+/**
+ * Today's list. The app and the takeover are the same view: with [notNow] set it is the takeover,
+ * which has one button and no way to wander off.
+ */
+class ListScreen(
+    context: Context,
+    private val app: ForceApp,
+    private val notNow: (() -> Unit)? = null,
+    private val edit: () -> Unit = {},
+    private val settings: () -> Unit = {},
+) : Page(context) {
+    private var today = ""
+    private var day = ""
+    private var showsWeek = false
+
+    private val weekday = context.label("", HEADING, bold = true).apply { isAccessibilityHeading = true }
+    private val date = context.label("", color = Ash.INK2)
+    private val count = context.label("", color = Ash.INK2).apply { fontFeatureSettings = "tnum" }
+    private val previous = context.quietButton(context.getText(R.string.prev_day_symbol)) { move(-1) }
+    private val next = context.quietButton(context.getText(R.string.next_day_symbol)) { move(1) }
+    private val rows = LinearLayout(context).apply { orientation = VERTICAL }
+    private val message = messageLine()
+    private val week = context.quietButton("") {
+        showsWeek = !showsWeek
+        show()
+    }
+
+    init {
+        val heading = LinearLayout(context).apply {
+            addView(
+                LinearLayout(context).apply {
+                    orientation = VERTICAL
+                    addView(weekday)
+                    addView(date)
+                    baselineAlignedChildIndex = 0
+                },
+                LayoutParams(0, WRAP_CONTENT, 1f),
+            )
+            for (arrow in listOf(previous, next)) {
+                arrow.gravity = Gravity.CENTER
+                addView(arrow)
+            }
+            addView(count, LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply { marginStart = dp(8) })
+        }
+        previous.contentDescription = context.getText(R.string.cd_previous_day)
+        next.contentDescription = context.getText(R.string.cd_next_day)
+        add(heading)
+        add(ScrollView(context).apply { addView(rows, MATCH_PARENT, WRAP_CONTENT) }, top = 16, weight = 1f)
+        add(message, top = 12)
+        if (notNow != null) {
+            add(context.wideButton(context.getText(R.string.action_not_now), press = notNow), top = 12)
+        } else {
+            val links = Flow(context, dp(24))
+            links.addView(week)
+            links.addView(context.quietButton(context.getText(R.string.action_edit_list), edit))
+            links.addView(context.quietButton(context.getText(R.string.action_settings), settings))
+            add(links, top = 8)
+        }
+        refresh()
+    }
+
+    /** Reads the clock again. Someone looking at today moves on with it; someone looking back stays put. */
+    fun refresh() {
+        val current = app.now().day
+        if (current == today) {
+            return
+        }
+        if (day.isEmpty() || day == today) {
+            day = current
+        }
+        today = current
+        show()
+    }
+
+    private fun move(days: Int) {
+        day = Day.adding(days, day)
+        show()
+    }
+
+    private fun show() {
+        val store = app.store
+        val shown = LocalDate.parse(day)
+        val locale = Locale.getDefault()
+        weekday.text = shown.dayOfWeek.getDisplayName(TextStyle.FULL_STANDALONE, locale)
+        date.text = shown.format(DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "dMMMM"), locale))
+        val firstDay = store?.habits?.minOfOrNull { it.created } ?: today
+        previous.visibility = if (notNow == null && day > firstDay) VISIBLE else GONE
+        next.visibility = if (notNow == null && day < today) VISIBLE else GONE
+        week.setText(if (showsWeek) R.string.action_show_times else R.string.action_last_7_days)
+
+        rows.removeAllViews()
+        message.say(null)
+        val items = try {
+            store?.items(day)
+        } catch (_: IOException) {
+            null
+        }
+        if (items == null) {
+            message.say(R.string.error_read_list)
+        } else if (items.isEmpty()) {
+            rows.addView(context.label(context.getString(R.string.empty_day, weekday.text), color = Ash.INK2))
+        } else {
+            fill(items)
+        }
+        week.visibility = if (items.isNullOrEmpty()) GONE else VISIBLE
+        showCount()
+    }
+
+    private fun fill(items: List<Item>) {
+        var timed = false
+        for (item in items) {
+            val row = HabitRow(context, item, if (showsWeek) marks(item.habit) else null)
+            row.setOnClickListener { toggle(row) }
+            val gap = timed && item.habit.minute == null
+            timed = item.habit.minute != null
+            rows.addView(row, LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = if (gap) dp(20) else 0 })
+        }
+    }
+
+    private fun toggle(row: HabitRow) {
+        val done = !row.done
+        row.done = done
+        row.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+        try {
+            app.store?.tick(row.habit.id, day, done, app.now().epoch)
+            message.say(null)
+        } catch (_: IOException) {
+            row.done = !done
+            message.say(R.string.error_save_tick)
+        }
+        if (showsWeek) {
+            row.week = marks(row.habit)
+        }
+        showCount()
+        app.onChange()
+    }
+
+    private fun showCount() {
+        val all = (0 until rows.childCount).mapNotNull { rows.getChildAt(it) as? HabitRow }
+        count.visibility = if (all.isEmpty()) GONE else VISIBLE
+        count.text = context.getString(R.string.count_done_of_total, all.count { it.done }, all.size)
+    }
+
+    /** Seven days, oldest first, ending on the day shown. Null is a day the habit was not on the list. */
+    private fun marks(habit: Habit): List<Boolean?> = (-6..0).map { offset ->
+        val day = Day.adding(offset, day)
+        if (habit.applies(day)) {
+            try {
+                app.store?.isDone(habit.id, day)
+            } catch (_: IOException) {
+                false
+            }
+        } else {
+            null
+        }
+    }
+
+    // Back means "Not now" in the takeover. The activity handles its own.
+
+    private var back: Any? = null
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        if (notNow != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            val callback = OnBackInvokedCallback { notNow.invoke() }
+            findOnBackInvokedDispatcher()
+                ?.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, callback)
+            back = callback
+        }
+    }
+
+    override fun onDetachedFromWindow() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            (back as? OnBackInvokedCallback)?.let { findOnBackInvokedDispatcher()?.unregisterOnBackInvokedCallback(it) }
+            back = null
+        }
+        super.onDetachedFromWindow()
+    }
+
+    @SuppressLint("GestureBackNavigation") // Only Android 12 and older still send Back as a key.
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (notNow != null && event.keyCode == KeyEvent.KEYCODE_BACK) {
+            if (event.action == KeyEvent.ACTION_UP) {
+                notNow.invoke()
+            }
+            return true
+        }
+        return super.dispatchKeyEvent(event)
+    }
+}
+
+/** One habit. The whole row is the target, and a screen reader hears it as one checkbox. */
+private class HabitRow(context: Context, item: Item, marks: List<Boolean?>?) : LinearLayout(context) {
+    val habit = item.habit
+    private val mark = Mark(context, item.done)
+    private val name = context.label(habit.name)
+    private val dots = marks?.let { WeekDots(context, it) }
+
+    var done = item.done
+        set(value) {
+            field = value
+            mark.set(value)
+            color()
+        }
+
+    var week: List<Boolean?>?
+        get() = dots?.marks
+        set(value) {
+            if (value != null) {
+                dots?.marks = value
+                describe()
+            }
+        }
+
+    init {
+        gravity = Gravity.CENTER_VERTICAL
+        minimumHeight = dp(48)
+        setPadding(0, dp(8), 0, dp(8))
+        addView(mark, LayoutParams(dp(22), dp(22)))
+        addView(name, LayoutParams(0, WRAP_CONTENT, 1f).apply { marginStart = dp(14) })
+        val minute = habit.minute
+        if (dots != null) {
+            addView(dots, LayoutParams(dp(7 * 8 + 6 * 5), dp(8)).apply { marginStart = dp(12) })
+        } else if (minute != null) {
+            val time = context.label(ListText.clock(minute), SMALL, Ash.INK2).apply { fontFeatureSettings = "tnum" }
+            addView(time, LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply { marginStart = dp(12) })
+        }
+        for (index in 0 until childCount) {
+            getChildAt(index).importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
+        }
+        color()
+        describe()
+    }
+
+    private fun color() {
+        name.setTextColor(if (done) Ash.INK3 else Ash.INK)
+    }
+
+    private fun describe() {
+        val second = dots?.let { context.getString(R.string.cd_seven_day_marks, it.marks.count { mark -> mark == true }) }
+            ?: habit.minute?.let { ListText.clock(it) }
+        contentDescription =
+            if (second == null) habit.name else context.getString(R.string.cd_row_with_time, habit.name, second)
+    }
+
+    override fun onInitializeAccessibilityNodeInfo(info: AccessibilityNodeInfo) {
+        super.onInitializeAccessibilityNodeInfo(info)
+        info.className = "android.widget.CheckBox"
+        info.isCheckable = true
+        @Suppress("DEPRECATION")
+        info.isChecked = done
+    }
+}
+
+/** A ring when open, a filled circle with a tick when done. */
+private class Mark(context: Context, done: Boolean) : View(context) {
+    private var fill = if (done) 1f else 0f
+    private var fade: ValueAnimator? = null
+    private val ring = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        color = Ash.INK3
+    }
+    private val disc = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val line = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeCap = Paint.Cap.ROUND
+        strokeJoin = Paint.Join.ROUND
+    }
+    private val tick = Path()
+
+    fun set(done: Boolean) {
+        fade?.cancel()
+        fade = ValueAnimator.ofFloat(fill, if (done) 1f else 0f).apply {
+            duration = 120
+            addUpdateListener {
+                fill = it.animatedValue as Float
+                invalidate()
+            }
+            start()
+        }
+    }
+
+    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+        ring.strokeWidth = w * 1.5f / 22
+        line.strokeWidth = w * 2f / 22
+        tick.reset()
+        tick.moveTo(w * 0.29f, h * 0.52f)
+        tick.lineTo(w * 0.44f, h * 0.67f)
+        tick.lineTo(w * 0.72f, h * 0.36f)
+    }
+
+    override fun onDraw(canvas: Canvas) {
+        val middle = width / 2f
+        canvas.drawCircle(middle, middle, middle - ring.strokeWidth / 2, ring)
+        if (fill > 0f) {
+            val alpha = (fill * 255).toInt()
+            disc.color = Ash.INK
+            disc.alpha = alpha
+            line.color = Ash.BG
+            line.alpha = alpha
+            canvas.drawCircle(middle, middle, middle, disc)
+            canvas.drawPath(tick, line)
+        }
+    }
+}
+
+/** Seven days, oldest first. A missed day is an empty ring and nothing more (D12). */
+private class WeekDots(context: Context, marks: List<Boolean?>) : View(context) {
+    var marks = marks
+        set(value) {
+            field = value
+            invalidate()
+        }
+    private val disc = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Ash.INK }
+    private val ring = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeWidth = dp(3) / 2f
+        color = Ash.INK3
+    }
+
+    override fun onDraw(canvas: Canvas) {
+        val radius = height / 2f
+        for ((index, done) in marks.withIndex()) {
+            val x = radius + index * dp(13)
+            when (done) {
+                true -> canvas.drawCircle(x, radius, radius, disc)
+                false -> canvas.drawCircle(x, radius, radius - ring.strokeWidth / 2, ring)
+                null -> Unit
+            }
+        }
+    }
+}
+
+/** Puts buttons side by side, and on a new line when large text leaves no room. */
+private class Flow(context: Context, private val gap: Int) : android.view.ViewGroup(context) {
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        val width = MeasureSpec.getSize(widthMeasureSpec)
+        measureChildren(MeasureSpec.makeMeasureSpec(width, MeasureSpec.AT_MOST), MeasureSpec.UNSPECIFIED)
+        setMeasuredDimension(width, place(width) { _, _, _ -> })
+    }
+
+    override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
+        val rtl = layoutDirection == LAYOUT_DIRECTION_RTL
+        place(width) { child, x, y ->
+            val left = if (rtl) width - x - child.measuredWidth else x
+            child.layout(left, y, left + child.measuredWidth, y + child.measuredHeight)
+        }
+    }
+
+    /** Returns the height used. */
+    private fun place(width: Int, put: (View, Int, Int) -> Unit): Int {
+        var x = 0
+        var y = 0
+        var line = 0
+        for (index in 0 until childCount) {
+            val child = getChildAt(index)
+            if (child.visibility == GONE) {
+                continue
+            }
+            if (x > 0 && x + child.measuredWidth > width) {
+                x = 0
+                y += line
+                line = 0
+            }
+            put(child, x, y)
+            x += child.measuredWidth + gap
+            line = maxOf(line, child.measuredHeight)
+        }
+        return y + line
+    }
+}

@@ -76,3 +76,6 @@ dist/
 #
 # Note `build/` above does not match `design/built/` — different word.
 # ─────────────────────────────────────────────────────────────────────────────
+
+# xcodegen writes these from apple/project.yml
+apple/Generated/

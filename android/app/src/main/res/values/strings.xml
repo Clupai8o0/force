@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Force</string>
+    <string name="service_description">Force uses Accessibility to open over other apps when you start your phone or at your set times. It can\'t read your screen, and it has no internet access.</string>
+
+    <string name="error_read_list">Couldn\'t read your list. Nothing has been changed.</string>
+    <string name="error_save_tick">Couldn\'t save that tick.</string>
+    <string name="error_save_list">Couldn\'t save. Your list is unchanged.</string>
+    <string name="error_save_settings">Couldn\'t save that setting.</string>
+
+    <string name="count_done_of_total">%1$d of %2$d</string>
+    <string name="empty_day">Nothing on the list for %1$s.</string>
+
+    <string name="action_last_7_days">Last 7 days</string>
+    <string name="action_show_times">Show times</string>
+    <string name="action_edit_list">Edit list</string>
+    <string name="action_settings">Settings</string>
+    <string name="action_not_now">Not now</string>
+    <string name="action_save">Save</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_continue">Continue</string>
+    <string name="action_add_time">Add a time</string>
+    <string name="action_done">Done</string>
+    <string name="action_remove">Remove</string>
+
+    <string name="prev_day_symbol">‹</string>
+    <string name="next_day_symbol">›</string>
+    <string name="cd_previous_day">Previous day</string>
+    <string name="cd_next_day">Next day</string>
+    <string name="cd_seven_day_marks">Done %1$d of the last 7 days</string>
+    <string name="cd_row_with_time">%1$s, %2$s</string>
+    <string name="cd_remove_time">Remove %1$s</string>
+
+    <string name="edit_title">Your list</string>
+    <string name="edit_subtitle">One habit a line. Add a time or days after @.</string>
+    <string name="edit_hint">Weigh-in @ 7:00\nGym @ mon-fri\nBrush and floss @ 21:45\nWater</string>
+
+    <string name="settings_title">When it takes over</string>
+    <string name="settings_subtitle">Only while something on today\'s list is still open.</string>
+    <string name="settings_first">First time I use it each day</string>
+    <string name="settings_every">Every time I start or unlock it</string>
+    <string name="settings_set_times">Set times</string>
+    <string name="settings_day_start">New day starts at</string>
+    <string name="settings_value">%1$s, %2$s</string>
+    <string name="settings_permission">Let Force cover the screen</string>
+    <string name="state_on">On</string>
+    <string name="state_off">Off</string>
+    <string name="explain_permission">@string/service_description</string>
+</resources>

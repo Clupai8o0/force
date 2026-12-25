@@ -1,0 +1,199 @@
+import Foundation
+
+public struct Item: Identifiable, Equatable, Sendable
+{
+    public let habit: Habit
+    public var done: Bool
+
+    public var id: String {
+        habit.id
+    }
+}
+
+/// Plain text files in one folder. Memory changes only after the file has.
+public final class Store
+{
+    public private(set) var habits: [Habit]
+    public private(set) var settings: Settings
+    /// When the takeover was last closed.
+    public private(set) var closed: Int?
+    /// When the device was last started, woken or unlocked.
+    public private(set) var woke: Int?
+
+    private let folder: URL
+    /// Month to day and habit to the tick that counts.
+    private var months: [String: [String: Tick]] = [:]
+
+    private struct Tick
+    {
+        let done: Bool
+        let epoch: Int
+    }
+
+    /// A missing file is an empty one. A file that is there but can't be read throws.
+    public init(folder: URL) throws
+    {
+        self.folder = folder
+        habits = try Self.read(folder, "habits.tsv").split(separator: "\n").compactMap(Habit.init(line:))
+        settings = try Settings(reading: Self.read(folder, "settings.tsv"))
+        for line in try Self.read(folder, "state.tsv").split(separator: "\n") {
+            let parts = line.split(separator: "\t")
+            guard parts.count == 2, let epoch = Int(parts[1]) else {
+                continue
+            }
+            switch parts[0] {
+            case "closed": closed = epoch
+            case "woke": woke = epoch
+            default: break
+            }
+        }
+    }
+
+    // MARK: The list
+
+    /// The running habits as text, ready to edit.
+    public var text: String {
+        habits.filter { $0.ended == nil }
+            .map { ListText.write(ListText.Line(name: $0.name, days: $0.days, minute: $0.minute)) }
+            .joined(separator: "\n")
+    }
+
+    public func save(text: String, today: String) throws
+    {
+        let next = ListText.apply(text, to: habits, today: today)
+        try write("habits.tsv", next.map(\.line).joined())
+        habits = next
+    }
+
+    public func save(_ settings: Settings) throws
+    {
+        try write("settings.tsv", settings.text)
+        self.settings = settings
+    }
+
+    // MARK: Days
+
+    public func items(on day: String) throws -> [Item]
+    {
+        let ticks = try month(of: day)
+        return Habit.ordered(habits.filter { $0.applies(on: day) }, dayStart: settings.dayStart)
+            .map { Item(habit: $0, done: ticks[Self.key(day, $0.id)]?.done ?? false) }
+    }
+
+    public func isDone(_ id: String, on day: String) throws -> Bool
+    {
+        try month(of: day)[Self.key(day, id)]?.done ?? false
+    }
+
+    public func tick(_ id: String, on day: String, done: Bool, at epoch: Int) throws
+    {
+        let ticks = try month(of: day)
+        // Never older than the tick it replaces, or a clock set back would make this one lose.
+        let epoch = max(epoch, ticks[Self.key(day, id)]?.epoch ?? epoch)
+        try append("ticks-\(day.prefix(7)).tsv", "\(day)\t\(id)\t\(done ? 1 : 0)\t\(epoch)\n")
+        months[String(day.prefix(7))]?[Self.key(day, id)] = Tick(done: done, epoch: epoch)
+    }
+
+    private static func key(_ day: String, _ id: String) -> String
+    {
+        "\(day)\t\(id)"
+    }
+
+    private func month(of day: String) throws -> [String: Tick]
+    {
+        let month = String(day.prefix(7))
+        if let loaded = months[month] {
+            return loaded
+        }
+        let ticks = try Self.ticks(in: Self.read(folder, "ticks-\(month).tsv"))
+        months[month] = ticks
+        return ticks
+    }
+
+    /// The highest epoch wins. On a tie, the later line.
+    private static func ticks(in text: String) -> [String: Tick]
+    {
+        var ticks: [String: Tick] = [:]
+        for line in text.split(separator: "\n") {
+            let parts = line.split(separator: "\t", omittingEmptySubsequences: false)
+            guard parts.count == 4, Day.number(String(parts[0])) != nil, !parts[1].isEmpty,
+                  parts[2] == "0" || parts[2] == "1", let epoch = Int(parts[3]) else {
+                continue
+            }
+            let key = "\(parts[0])\t\(parts[1])"
+            if ticks[key].map({ $0.epoch <= epoch }) ?? true {
+                ticks[key] = Tick(done: parts[2] == "1", epoch: epoch)
+            }
+        }
+        return ticks
+    }
+
+    // MARK: The takeover
+
+    public func isDue(now date: Date, timeZone: TimeZone) throws -> Bool
+    {
+        let now = Moment(date, timeZone: timeZone, dayStart: settings.dayStart)
+        let closed = closed.map {
+            Moment(Date(timeIntervalSince1970: TimeInterval($0)), timeZone: timeZone, dayStart: settings.dayStart)
+        }
+        let open = try items(on: now.day).count { !$0.done }
+        return Takeover.isDue(settings, now: now, closed: closed, woke: woke, open: open)
+    }
+
+    public func close(at epoch: Int) throws
+    {
+        try write("state.tsv", Self.state(closed: epoch, woke: woke))
+        closed = epoch
+    }
+
+    public func wake(at epoch: Int) throws
+    {
+        try write("state.tsv", Self.state(closed: closed, woke: epoch))
+        woke = epoch
+    }
+
+    private static func state(closed: Int?, woke: Int?) -> String
+    {
+        (closed.map { "closed\t\($0)\n" } ?? "") + (woke.map { "woke\t\($0)\n" } ?? "")
+    }
+
+    // MARK: Files
+
+    private static func read(_ folder: URL, _ name: String) throws -> String
+    {
+        do {
+            return try String(decoding: Data(contentsOf: folder.appending(path: name)), as: UTF8.self)
+        } catch let error as CocoaError where error.code == .fileReadNoSuchFile {
+            return ""
+        }
+    }
+
+    private func write(_ name: String, _ text: String) throws
+    {
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        try Data(text.utf8).write(to: folder.appending(path: name), options: .atomic)
+    }
+
+    private func append(_ name: String, _ line: String) throws
+    {
+        let url = folder.appending(path: name)
+        guard FileManager.default.fileExists(atPath: url.path) else {
+            try write(name, line)
+            return
+        }
+        let file = try FileHandle(forUpdating: url)
+        defer {
+            try? file.close()
+        }
+        let end = try file.seekToEnd()
+        var data = Data(line.utf8)
+        if end > 0 {
+            try file.seek(toOffset: end - 1)
+            // A torn last line can then only lose itself.
+            if try file.read(upToCount: 1) != Data("\n".utf8) {
+                data.insert(UInt8(ascii: "\n"), at: 0)
+            }
+        }
+        try file.write(contentsOf: data)
+    }
+}

@@ -1,0 +1,114 @@
+#!/bin/sh
+# ./force check      rules on both sides, then lint
+# ./force mac        build Force and put it in /Applications
+# ./force iphone     build Force and install it on the connected iPhone
+# ./force android    build Force and install it on the connected Android phone
+# ./force shots DIR  draw the Mac screens to PNG files, without touching the display
+set -eu
+cd "$(dirname "$0")"
+
+# Gradle needs Java 21. Android Studio's own Java works too.
+if [ -z "${JAVA_HOME:-}" ]; then
+    JAVA_HOME=/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home
+    [ -d "$JAVA_HOME" ] || JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
+fi
+export JAVA_HOME
+export ANDROID_HOME="${ANDROID_HOME:-$HOME/Library/Android/sdk}"
+ADB="$ANDROID_HOME/platform-tools/adb"
+KEY_DIR="$HOME/.config/force"
+
+xcode()
+{
+    scheme="$1"
+    shift
+    xcodegen generate --quiet --spec apple/project.yml
+    xcodebuild -project apple/Force.xcodeproj -scheme "$scheme" -derivedDataPath apple/build/"$scheme" -quiet "$@" build
+}
+
+mac()
+{
+    xcode ForceMac -configuration Release -destination 'generic/platform=macOS'
+    app=/Applications/Force.app
+    # Asks the running copy to quit, by its full path, so nothing else is touched.
+    pid="$(pgrep -f "^$app/Contents/MacOS/Force" || true)"
+    if [ -n "$pid" ]; then
+        kill "$pid"
+        while kill -0 "$pid" 2>/dev/null; do
+            sleep 0.1
+        done
+    fi
+    rsync -a --delete apple/build/ForceMac/Build/Products/Release/Force.app/ "$app"/
+    open "$app"
+}
+
+iphone()
+{
+    phone="${IPHONE:-$(xcrun devicectl list devices 2>/dev/null \
+        | awk '/iPhone/ && /physical/ { if (match($0, /[0-9A-F]+-[0-9A-F]+ \(UDID\)/)) print substr($0, RSTART, RLENGTH - 7) }')}"
+    if [ "$(printf '%s\n' "$phone" | grep -c .)" -ne 1 ]; then
+        echo "Connect one iPhone, or set IPHONE to its identifier: xcrun devicectl list devices" >&2
+        exit 1
+    fi
+    xcode ForcePhone -configuration Release -destination 'generic/platform=iOS' -allowProvisioningUpdates
+    # Installing over the old copy keeps the list. Never uninstall here.
+    xcrun devicectl device install app --device "$phone" apple/build/ForcePhone/Build/Products/Release-iphoneos/Force.app
+}
+
+# The key that signs the Android app. Another key would mean reinstalling, which wipes the list.
+make_key()
+{
+    if [ -f "$KEY_DIR/release.jks" ] && [ -f "$KEY_DIR/signing.properties" ]; then
+        return
+    fi
+    if [ -e "$KEY_DIR/release.jks" ] || [ -e "$KEY_DIR/signing.properties" ]; then
+        echo "Half a signing key in $KEY_DIR. Restore the missing file; do not replace the key." >&2
+        exit 1
+    fi
+    umask 077
+    mkdir -p "$KEY_DIR"
+    FORCE_KEY_PASSWORD="$(openssl rand -hex 24)"
+    export FORCE_KEY_PASSWORD
+    "$JAVA_HOME/bin/keytool" -genkeypair -keystore "$KEY_DIR/release.jks" -storetype PKCS12 -alias force \
+        -keyalg EC -groupname secp256r1 -sigalg SHA256withECDSA -validity 18250 -dname "CN=Force" \
+        -storepass:env FORCE_KEY_PASSWORD -keypass:env FORCE_KEY_PASSWORD
+    printf 'storeFile=%s\nkeyAlias=force\npassword=%s\n' "$KEY_DIR/release.jks" "$FORCE_KEY_PASSWORD" \
+        > "$KEY_DIR/signing.properties"
+    unset FORCE_KEY_PASSWORD
+    echo "New signing key in $KEY_DIR. Back that folder up."
+}
+
+android()
+{
+    # The shared test emulator may be attached too, so only a real phone is picked without asking.
+    phone="${ANDROID_SERIAL:-$("$ADB" devices | awk 'NR > 1 && $2 == "device" && $1 !~ /^emulator-/ { print $1 }')}"
+    if [ "$(printf '%s\n' "$phone" | grep -c .)" -ne 1 ]; then
+        echo "Connect one Android phone and allow debugging, or set ANDROID_SERIAL." >&2
+        exit 1
+    fi
+    make_key
+    (cd android && ./gradlew -q assembleRelease)
+    # -r keeps the list. Never uninstall here.
+    "$ADB" -s "$phone" install -r android/app/build/outputs/apk/release/app-release.apk
+    "$ADB" -s "$phone" shell am start -n com.clupai.force/.MainActivity
+}
+
+case "${1:-}" in
+    check)
+        (cd apple && swift test --quiet)
+        (cd android && ./gradlew -q testDebugUnitTest lintRelease)
+        echo "All checks passed."
+        ;;
+    mac) mac ;;
+    iphone) iphone ;;
+    android) android ;;
+    shots)
+        out="${2:?Usage: ./force shots DIR}"
+        mkdir -p "$out"
+        xcode Shots -configuration Debug -destination 'platform=macOS,arch=arm64'
+        apple/build/Shots/Build/Products/Debug/Shots "$out"
+        ;;
+    *)
+        sed -n '2,6s/^# //p' "$0"
+        exit 1
+        ;;
+esac

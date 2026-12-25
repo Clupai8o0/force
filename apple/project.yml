@@ -1,0 +1,151 @@
+name: Force
+options:
+  bundleIdPrefix: com.clupai
+  createIntermediateGroups: true
+  deploymentTarget:
+    iOS: "26.5"
+    macOS: "15.0"
+packages:
+  ForceCore:
+    path: .
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    MARKETING_VERSION: "2.0"
+    CURRENT_PROJECT_VERSION: "1"
+    CODE_SIGN_STYLE: Automatic
+    DEVELOPMENT_TEAM: QL7UNKBS7B
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    STRING_CATALOG_GENERATE_SYMBOLS: NO
+    SWIFT_TREAT_WARNINGS_AS_ERRORS: YES
+  configs:
+    Release:
+      SWIFT_OPTIMIZATION_LEVEL: -Osize
+      DEAD_CODE_STRIPPING: YES
+      STRIP_INSTALLED_PRODUCT: YES
+      LLVM_LTO: YES_THIN
+
+targetTemplates:
+  Extension:
+    type: app-extension
+    platform: iOS
+    sources: [Shared]
+    dependencies:
+      - package: ForceCore
+      - sdk: DeviceActivity.framework
+      - sdk: ManagedSettings.framework
+    settings:
+      TARGETED_DEVICE_FAMILY: "1"
+
+targets:
+  ForceMac:
+    type: application
+    platform: macOS
+    sources: [UI, Mac]
+    dependencies:
+      - package: ForceCore
+    settings:
+      PRODUCT_NAME: Force
+      PRODUCT_BUNDLE_IDENTIFIER: com.clupai.force
+      SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
+      ENABLE_HARDENED_RUNTIME: YES
+      ARCHS: arm64
+      ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    info:
+      path: Generated/Mac.plist
+      properties:
+        LSUIElement: true
+        LSApplicationCategoryType: public.app-category.productivity
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+
+  # Draws the Mac screens to pictures. Never shipped.
+  Shots:
+    type: tool
+    platform: macOS
+    sources: [UI, Shots]
+    dependencies:
+      - package: ForceCore
+    settings:
+      SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
+      ARCHS: arm64
+
+  ForcePhone:
+    type: application
+    platform: iOS
+    sources: [UI, Shared, Phone]
+    dependencies:
+      - package: ForceCore
+      - target: ForceMonitor
+      - target: ForceShield
+      - target: ForceShieldAction
+    settings:
+      PRODUCT_NAME: Force
+      PRODUCT_BUNDLE_IDENTIFIER: com.clupai.force
+      SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
+      TARGETED_DEVICE_FAMILY: "1"
+      ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    info:
+      path: Generated/Phone.plist
+      properties:
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen: { UIColorName: Launch }
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UIUserInterfaceStyle: Dark
+        ITSAppUsesNonExemptEncryption: false
+    entitlements: &entitlements
+      path: Generated/Phone.entitlements
+      properties:
+        com.apple.developer.family-controls: true
+        com.apple.security.application-groups: [group.com.clupai.force]
+
+  ForceMonitor:
+    templates: [Extension]
+    sources: [Monitor]
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: com.clupai.force.monitor
+    info:
+      path: Generated/Monitor.plist
+      properties:
+        CFBundleDisplayName: Force
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.deviceactivity.monitor-extension
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).Monitor
+    entitlements: *entitlements
+
+  ForceShield:
+    templates: [Extension]
+    sources: [Shield]
+    dependencies:
+      - sdk: ManagedSettingsUI.framework
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: com.clupai.force.shield
+    info:
+      path: Generated/Shield.plist
+      properties:
+        CFBundleDisplayName: Force
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.ManagedSettingsUI.shield-configuration-service
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ShieldScreen
+    entitlements: *entitlements
+
+  ForceShieldAction:
+    templates: [Extension]
+    sources: [ShieldAction]
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: com.clupai.force.shieldaction
+    info:
+      path: Generated/ShieldAction.plist
+      properties:
+        CFBundleDisplayName: Force
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.ManagedSettings.shield-action-service
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ShieldButtons
+    entitlements: *entitlements

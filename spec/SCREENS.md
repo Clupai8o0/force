@@ -69,6 +69,6 @@ high, and the whole row is the target.
   - Mac: switch `Open when I log in`
   - Android: `Let Force cover the screen`, `On` or `Off`, opens the phone's Accessibility settings.
     Before it opens, one screen says what it is for: `Force uses Accessibility to open over other apps
-    when you start your phone or at your set times. It can't read your screen, and nothing leaves your
-    phone.` Buttons `Continue`, `Not now`.
+    when you start your phone or at your set times. It can't read your screen, and it has no
+    internet access.` Buttons `Continue`, `Not now`.
   - iPhone: `Let Force cover other apps`, asks for Screen Time access.

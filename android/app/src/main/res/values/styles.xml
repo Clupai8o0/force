@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Force" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/ash_bg</item>
+        <item name="android:colorBackground">@color/ash_bg</item>
+        <item name="android:colorBackgroundFloating">@color/ash_bg2</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+        <item name="android:textColorPrimary">@color/ash_ink</item>
+        <item name="android:textColorSecondary">@color/ash_ink2</item>
+        <item name="android:colorAccent">@color/ash_ink</item>
+        <item name="android:colorControlActivated">@color/ash_ink</item>
+        <item name="android:colorControlNormal">@color/ash_ink3</item>
+    </style>
+</resources>
