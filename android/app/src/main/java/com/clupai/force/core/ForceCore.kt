@@ -55,6 +55,24 @@ data class Habit(
                 .thenBy { it.value.minute?.let { minute -> Day.dayMinute(minute, dayStart) } ?: 0 }
                 .thenBy { it.index })
             .map { it.value }
+
+        fun leftOpen(
+            habits: List<Habit>,
+            today: String,
+            dayStart: Int,
+            isDone: (String, String) -> Boolean,
+        ): List<Habit> = ordered(habits.filter { habit ->
+            if (!habit.applies(today) || isDone(habit.id, today)) {
+                return@filter false
+            }
+            for (offset in 1..7) {
+                val day = Day.adding(-offset, today)
+                if (habit.applies(day)) {
+                    return@filter !isDone(habit.id, day)
+                }
+            }
+            false
+        }, dayStart)
     }
 }
 
@@ -62,11 +80,12 @@ object ListText {
     data class Line(val name: String, val days: String, val minute: Int?)
 
     private val dayNames = listOf(
-        listOf("mon", "monday"), listOf("tue", "tuesday"), listOf("wed", "wednesday"),
-        listOf("thu", "thursday"), listOf("fri", "friday"), listOf("sat", "saturday"),
+        listOf("mon", "monday"), listOf("tue", "tues", "tuesday"), listOf("wed", "weds", "wednesday"),
+        listOf("thu", "thur", "thurs", "thursday"), listOf("fri", "friday"), listOf("sat", "saturday"),
         listOf("sun", "sunday"),
     )
-    private val timePattern = Regex("(\\d{1,2})(?::(\\d{2}))?(am|pm)?")
+    // Not \d: on Android that takes digits of every script, and those are not read (D31).
+    private val timePattern = Regex("([0-9]{1,2})(?::([0-9]{2}))?(am|pm)?")
     private const val EVERY_DAY = "1111111"
 
     /** Null when there is no name on the line. */
@@ -105,19 +124,35 @@ object ListText {
         }
         var minute: Int? = null
         val flags = BooleanArray(7)
-        for (part in parts) {
+        var index = 0
+        while (index < parts.size) {
+            val part = parts[index]
+            if (part == "am" || part == "pm") {
+                return null
+            }
+            if (index + 1 < parts.size && (parts[index + 1] == "am" || parts[index + 1] == "pm")) {
+                val time = parseTime(part + parts[index + 1]) ?: return null
+                if (minute != null) {
+                    return null
+                }
+                minute = time
+                index += 2
+                continue
+            }
             val time = parseTime(part)
             if (time != null) {
                 if (minute != null) {
                     return null
                 }
                 minute = time
+                index++
                 continue
             }
             val days = parseDays(part) ?: return null
-            for (index in days.indices) {
-                flags[index] = flags[index] || days[index]
+            for (day in days.indices) {
+                flags[day] = flags[day] || days[day]
             }
+            index++
         }
         val days = if (flags.none { it }) EVERY_DAY else flags.joinToString("") { if (it) "1" else "0" }
         return days to minute
@@ -188,6 +223,12 @@ object ListText {
     }
 
     private fun parseTime(part: String): Int? {
+        if (part == "noon") {
+            return 720
+        }
+        if (part == "midnight") {
+            return 0
+        }
         val match = timePattern.matchEntire(part) ?: return null
         val (hours, minutes, half) = match.destructured
         if (minutes.isEmpty() && half.isEmpty()) {
@@ -456,6 +497,8 @@ class Store(private val folder: File) {
     }
 
     fun reminders(now: Moment, limit: Int): List<Reminder> = Reminder.next(habits, settings, now, limit, ::isDone)
+
+    fun leftOpen(today: String): List<Habit> = Habit.leftOpen(habits, today, settings.dayStart, ::isDone)
 
     // Reading
 

@@ -44,7 +44,7 @@ became a reflex — scroll, tick, close.
 
 ## 0b. What Force is now (25 Dec 2026)
 
-Six decisions that change the ones below. Where they disagree with an older decision, these win.
+Ten decisions that change the ones below. Where they disagree with an older decision, these win.
 
 ### D25 — Force is a habit tracker: one daily checklist
 The owner's call, in their words: *"Make force the habit tracker. Focusing on just the core feature
@@ -120,9 +120,9 @@ abstracts and summaries, not full papers, so treat the sizes as rough.
 | Showing a broken streak lowers the wish to go on. [Silverman and Barasch 2023](https://www.insead.edu/faculty-research/publications/journal-articles/or-track-how-broken-streaks-affect-consumer) | No streaks. The last 7 days stay behind a button |
 | Medians of 59 to 66 days, and anything from 4 to 335. [Singh 2024](https://pubmed.ncbi.nlm.nih.gov/39685110/) | Force promises no number of days |
 
-**Not built, the owner's call:** a nudge the day after a miss. In a gym study of 61,293 people a small bonus for coming
-back after a miss did best ([Milkman 2021](https://authors.library.caltech.edu/records/mys88-cc756)). That was a
-reward, not a message, and words about a miss would break D12.
+**A nudge the day after a miss** was left to the owner, who chose it: see D32. In a gym study of 61,293 people a
+small bonus for coming back after a miss did best ([Milkman 2021](https://authors.library.caltech.edu/records/mys88-cc756)).
+That was a reward, not a message.
 
 ### D30 — Reminders, and the list kept in sight
 The owner asked for *"notification reminders and a constant notification checklist"* (25 Dec 2026). Two switches,
@@ -135,6 +135,51 @@ both on at first:
 They pull in different directions. The list in sight makes recording easy, which D29 found helps. Reminders keep
 people repeating but may slow the habit itself (Stawarz 2015), so they have their own switch, and a habit with no
 time is never announced. Neither touches the takeover, and neither says anything about a miss (D12).
+
+### D31 — More ways to write a time or a day
+Found by testing with made-up lists, and chosen by the owner (25 Dec 2026): *"people type these; today they stay
+part of the name."* The list is typed by hand, so the schedule after `@` now also reads:
+
+- `7 pm` and `7:30 PM`, with a space before `am` or `pm`, the narrow space iOS puts there included
+- `noon` and `midnight`
+- `tues`, `weds`, `thur` and `thurs`
+
+Force still writes a time as `19:00` and a day as `tue`, so nothing already saved changes. Digits from other
+scripts (`٧`) are still not read. Nobody asked for them, and the two sides would have to agree on every script.
+
+### D32 — The day after a miss, one line names what was left open
+**Amends D12 and D29.** The owner's call (25 Dec 2026), taken against the recommendation to say nothing: *"A nudge."*
+
+One line on today's list, in the app and in the takeover: `Gym was left open last time.` It names a habit that is
+open today and was not ticked the last time it was on the list, looking back a week. Tick it and its name is gone
+the next time the list comes up. Not at the tick itself: the line would change length and move the rows under the
+finger, and rows never move on a tick.
+
+Why this shape:
+
+- The best result in the gym study was for coming back after a miss (Milkman 2021), and one miss does little harm
+  while a run of them does (Lally 2010). So the line is about today, and it leaves once today is ticked.
+- It says only what the ticks prove, and it names the habit, which a general "you missed a day" could not.
+- It does not grade. No red, no count of misses, no streak, no "again". `Not now` still closes with one tap (D7).
+- It is worked out from the files and the clock, like the takeover (D8). There is nothing to dismiss or remember.
+
+What stays of D12: the ring for a missed day is still just empty, and nothing is said in a notification, on the
+iPhone's cover or in the menu bar. There is no switch for the line yet. Add one if it grates.
+
+### D33 — Android says when it can't cover the screen
+The owner's call (25 Dec 2026). With Accessibility off for Force the takeover never comes, and only Settings said
+so. Force-stopping the app turns it off without a word, so this can happen long after the first day. While a
+takeover switch is on and Accessibility is off, the list shows one line with a way to turn it on. The iPhone does
+the same for Screen Time.
+
+### D34 — Android asks for the Phone permission, to step aside for calls on silent
+The owner's call (25 Dec 2026), against the recommendation to leave it. Android tells an app that the phone is
+ringing only through the sound mode, which does not change on silent or vibrate, so the takeover stayed over the
+call until `Not now`. With the Phone permission (`READ_PHONE_STATE`) Android reports the ring itself.
+
+It is asked for only from a row in Settings, after one screen that says what it is for, because Android's own
+question reads "make and manage phone calls". Force declares nothing that could place a call, and Android gives
+it no number. Without the permission Force works as before.
 
 ---
 

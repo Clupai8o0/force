@@ -145,6 +145,13 @@ public final class Store
         try Reminder.next(habits, settings: settings, now: now, limit: limit, isDone: isDone)
     }
 
+    public func leftOpen(on today: String) throws -> [Habit]
+    {
+        try Habit.leftOpen(habits, today: today, dayStart: settings.dayStart) { id, day in
+            try isDone(id, on: day)
+        }
+    }
+
     public func close(at epoch: Int) throws
     {
         try write("state.tsv", Self.state(closed: epoch, woke: woke))

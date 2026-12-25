@@ -37,6 +37,31 @@ public struct Habit: Identifiable, Equatable, Sendable
         return keyed.sorted { ($0.0, $0.1) < ($1.0, $1.1) }.map(\.2)
     }
 
+    public static func leftOpen(
+        _ habits: [Habit],
+        today: String,
+        dayStart: Int,
+        isDone: (_ id: String, _ day: String) throws -> Bool
+    ) rethrows -> [Habit]
+    {
+        var left: [Habit] = []
+        for habit in habits where habit.applies(on: today) {
+            if try isDone(habit.id, today) {
+                continue
+            }
+            for offset in 1 ... 7 {
+                let day = Day.adding(-offset, to: today)
+                if habit.applies(on: day) {
+                    if try isDone(habit.id, day) == false {
+                        left.append(habit)
+                    }
+                    break
+                }
+            }
+        }
+        return ordered(left, dayStart: dayStart)
+    }
+
     // MARK: File line
 
     init?(line: Substring)

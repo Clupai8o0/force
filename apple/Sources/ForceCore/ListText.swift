@@ -61,6 +61,8 @@ public enum ListText
 
     private static let everyDay = "1111111"
     private static let names = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
+    private static let aliases = ["mon": 0, "tue": 1, "tues": 1, "wed": 2, "weds": 2,
+                                  "thu": 3, "thur": 3, "thurs": 3, "fri": 4, "sat": 5, "sun": 6]
 
     /// Nil unless every part is understood.
     private static func schedule(_ text: Substring) -> (days: String, minute: Int?)?
@@ -68,7 +70,20 @@ public enum ListText
         let parts = text.lowercased().split { $0 == " " || $0 == "," }
         var minute: Int?
         var days = Set<Int>()
-        for part in parts {
+        var index = 0
+        while index < parts.count {
+            let part = parts[index]
+            if part == "am" || part == "pm" {
+                return nil
+            }
+            if index + 1 < parts.count, parts[index + 1] == "am" || parts[index + 1] == "pm" {
+                guard let value = time(part + parts[index + 1]), minute == nil else {
+                    return nil
+                }
+                minute = value
+                index += 2
+                continue
+            }
             if let time = time(part) {
                 guard minute == nil else {
                     return nil
@@ -79,6 +94,7 @@ public enum ListText
             } else {
                 return nil
             }
+            index += 1
         }
         guard !parts.isEmpty else {
             return nil
@@ -89,6 +105,8 @@ public enum ListText
 
     private static func time(_ text: Substring) -> Int?
     {
+        if text == "noon" { return 720 }
+        if text == "midnight" { return 0 }
         var digits = text
         var half: Int?
         if digits.hasSuffix("am") || digits.hasSuffix("pm") {
@@ -127,7 +145,7 @@ public enum ListText
         default: break
         }
         let ends = text.split(separator: "-", omittingEmptySubsequences: false).map { end in
-            names.firstIndex { $0 == end || $0.prefix(3) == end }
+            aliases[String(end)] ?? names.firstIndex { $0 == end }
         }
         switch (ends.count, ends.first ?? nil, ends.last ?? nil) {
         case let (1, day?, _):

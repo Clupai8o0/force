@@ -22,6 +22,9 @@ final class ForceModel
     private(set) var today = ""
     private(set) var day = ""
     private(set) var items: [Item] = []
+    /// Today's open habits that were not ticked the last time they were on the list (D32).
+    private(set) var leftOpen: [String] = []
+    @ObservationIgnored private var isTicking = false
     /// False when `items` is empty only because the day couldn't be read.
     private(set) var isRead = false
     private(set) var settings = Settings()
@@ -75,6 +78,7 @@ final class ForceModel
         } catch {
             items = []
             isRead = false
+            leftOpen = []
             message = unreadable
         }
     }
@@ -107,6 +111,9 @@ final class ForceModel
         if day.isEmpty || day == today {
             day = current
         }
+        if today != current {
+            leftOpen = []
+        }
         today = current
         load()
     }
@@ -122,7 +129,38 @@ final class ForceModel
         } catch {
             items = []
             isRead = false
+            leftOpen = []
             message = "Couldn't read that day. Nothing has been changed."
+            return
+        }
+        if !isTicking {
+            lookBack()
+        }
+    }
+
+    /// Only today's list says anything about last time. Not worked out again at the tick itself, or the
+    /// line would change length and move the rows under the finger. It catches up at the next look.
+    private func lookBack()
+    {
+        guard day == today, let store else {
+            leftOpen = []
+            return
+        }
+        // If the ticks can't be read the line stays as it was: no line would say nothing was left open.
+        if let found = try? store.leftOpen(on: today) {
+            leftOpen = found.map(\.name)
+        }
+    }
+
+    /// One line the day after a miss, or nothing. It names what the ticks prove and no more (D32).
+    var leftOpenLine: String? {
+        let names = leftOpen
+        switch names.count {
+        case 0: return nil
+        case 1: return "\(names[0]) was left open last time."
+        case 2: return "\(names[0]) and \(names[1]) were left open last time."
+        case 3: return "\(names[0]), \(names[1]) and \(names[2]) were left open last time."
+        default: return "\(names[0]), \(names[1]) and \(names.count - 2) more were left open last time."
         }
     }
 
@@ -195,6 +233,8 @@ final class ForceModel
             items[index].done = !done
             message = "Couldn't save that tick."
         }
+        isTicking = true
+        defer { isTicking = false }
         onChange()
     }
 

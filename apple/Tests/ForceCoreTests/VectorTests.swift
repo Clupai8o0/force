@@ -18,6 +18,7 @@ struct VectorTests
         let next: [NextCase]
         let settings: [SettingsCase]
         let reminders: [ReminderCase]
+        let leftOpen: [LeftOpenCase]
     }
 
     private struct MomentCase: Decodable
@@ -121,6 +122,16 @@ struct VectorTests
         let now: MomentValue, limit: Int, reminders: [Expected]
     }
 
+    private struct LeftOpenCase: Decodable
+    {
+        struct Done: Decodable, Hashable
+        {
+            let id: String, day: String
+        }
+
+        let name: String, habits: [HabitCase], done: Set<Done>, dayStart: Int, today: String, left: [String]
+    }
+
     private static let data = try! Data(contentsOf: URL(filePath: #filePath)
         .appending(path: "../../../../spec/vectors.json").standardized)
     private let all = try! JSONDecoder().decode(Vectors.self, from: data)
@@ -130,7 +141,7 @@ struct VectorTests
         let groups = try #require(JSONSerialization.jsonObject(with: Self.data) as? [String: Any]).keys
         #expect(Set(groups) == [
             "moments", "weekdays", "lines", "edits", "applies", "order", "ticks", "takeover", "next", "settings",
-            "reminders",
+            "reminders", "leftOpen",
         ])
     }
 
@@ -237,6 +248,18 @@ struct VectorTests
             )
             let found = next.map { ReminderCase.Expected(day: $0.day, date: $0.date, minute: $0.minute, id: $0.habit.id) }
             #expect(found == item.reminders, "\(item.name)")
+        }
+    }
+
+    @Test func leftOpen()
+    {
+        #expect(!all.leftOpen.isEmpty)
+        for item in all.leftOpen {
+            let found = Habit.leftOpen(
+                item.habits.map { $0.habit() }, today: item.today, dayStart: item.dayStart,
+                isDone: { id, day in item.done.contains(.init(id: id, day: day)) }
+            ).map(\.id)
+            #expect(found == item.left, "\(item.name)")
         }
     }
 

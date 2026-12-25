@@ -7,7 +7,10 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Path
 import android.os.Build
+import android.text.SpannableStringBuilder
+import android.text.Spanned
 import android.text.format.DateFormat
+import android.text.style.ForegroundColorSpan
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.HapticFeedbackConstants
@@ -40,6 +43,8 @@ class ListScreen(
     private val notNow: (() -> Unit)? = null,
     private val edit: () -> Unit = {},
     private val settings: () -> Unit = {},
+    private val isAllowed: () -> Boolean = { true },
+    allow: () -> Unit = {},
 ) : Page(context) {
     private var today = ""
     private var day = ""
@@ -52,6 +57,16 @@ class ListScreen(
     private val next = context.quietButton(context.getText(R.string.next_day_symbol)) { move(1) }
     private val rows = LinearLayout(context).apply { orientation = VERTICAL }
     private val message = messageLine()
+
+    /** Names what was left open the last time it was on the list (D32). Takes no room until then. */
+    private val left = context.label("", color = Ash.INK2).apply {
+        visibility = GONE
+        setLineSpacing(dp(3).toFloat(), 1f)
+        setPadding(0, 0, 0, dp(12))
+    }
+
+    /** Says that the takeover can't come, and opens the way to fix it. Only the app has it. */
+    private val blocked = if (notNow == null) blockedRow(allow) else null
     private val week = context.quietButton("") {
         showsWeek = !showsWeek
         show()
@@ -72,7 +87,12 @@ class ListScreen(
             dateLine.minimumHeight = dp(48)
         }
         add(dateLine)
-        val list = ScrollView(context).apply { addView(rows, MATCH_PARENT, WRAP_CONTENT) }
+        // The two lines scroll with the rows, so at a large text size they can't push the list off the screen.
+        val column = LinearLayout(context).apply { orientation = VERTICAL }
+        column.addView(left, MATCH_PARENT, WRAP_CONTENT)
+        blocked?.let { column.addView(it, MATCH_PARENT, WRAP_CONTENT) }
+        column.addView(rows, MATCH_PARENT, WRAP_CONTENT)
+        val list = ScrollView(context).apply { addView(column, MATCH_PARENT, WRAP_CONTENT) }
         add(list, top = if (notNow == null) 0 else 16, weight = 1f)
         add(message, top = 12)
         if (notNow != null) {
@@ -87,6 +107,45 @@ class ListScreen(
         refresh()
     }
 
+    /** One target for both parts, which wraps when they don't fit on one line. */
+    private fun blockedRow(allow: () -> Unit) = context.quietButton("", allow).apply {
+        text = SpannableStringBuilder(context.getText(R.string.blocked_words)).append(" ").append(
+            context.getText(R.string.blocked_allow),
+            ForegroundColorSpan(Ash.INK2),
+            Spanned.SPAN_EXCLUSIVE_EXCLUSIVE,
+        )
+        setTextColor(Ash.INK)
+        background = context.pressable(null)
+    }
+
+    /** Shown while Android has Accessibility off for Force and a takeover is switched on. */
+    private fun showBlocked() {
+        val row = blocked ?: return
+        val on = app.store?.settings
+        val wanted = on != null && (on.first || on.every || on.times.isNotEmpty())
+        row.visibility = if (wanted && !isAllowed()) VISIBLE else GONE
+    }
+
+    /**
+     * Only for today, and only from the ticks. If they can't be read the line stays as it was: no line would
+     * say nothing was left open.
+     */
+    private fun showLeft() {
+        val names = try {
+            if (day == today) app.store?.leftOpen(today)?.map { it.name } else emptyList()
+        } catch (_: IOException) {
+            null
+        } ?: return
+        left.text = when (names.size) {
+            0 -> ""
+            1 -> context.getString(R.string.left_open_one, names[0])
+            2 -> context.getString(R.string.left_open_two, names[0], names[1])
+            3 -> context.getString(R.string.left_open_three, names[0], names[1], names[2])
+            else -> context.getString(R.string.left_open_more, names[0], names[1], names.size - 2)
+        }
+        left.visibility = if (names.isEmpty()) GONE else VISIBLE
+    }
+
     /** [first] takes the room and the rest sits at the right edge, all on one baseline. */
     private fun line(first: View, vararg rest: View) = LinearLayout(context).apply {
         addView(first, LayoutParams(0, WRAP_CONTENT, 1f))
@@ -97,15 +156,25 @@ class ListScreen(
 
     /**
      * Reads the clock and the list again, and draws only what is new. Someone looking at today moves on
-     * with it; someone looking back stays put.
+     * with it; someone looking back stays put. With [cameUp] the list is on screen again after being away:
+     * only then does the line about last time catch up with the ticks, so it never moves the rows under a
+     * finger or while they are being read.
      */
-    fun refresh() {
+    fun refresh(cameUp: Boolean = false) {
+        // Before the early return: the permission can change while the list stays the same.
+        showBlocked()
         val current = app.now().day
         if (current == today && read() == habitRows().map { Item(it.habit, it.done) }) {
+            if (cameUp) {
+                showLeft()
+            }
             return
         }
         if (day.isEmpty() || day == today) {
             day = current
+        }
+        if (current != today) {
+            left.visibility = GONE
         }
         today = current
         show()
@@ -148,6 +217,11 @@ class ListScreen(
         }
         week.visibility = if (items.isNullOrEmpty()) GONE else VISIBLE
         showCount()
+        if (items == null) {
+            left.visibility = GONE
+        } else {
+            showLeft()
+        }
     }
 
     private fun fill(items: List<Item>) {
@@ -176,6 +250,7 @@ class ListScreen(
             row.week = marks(row.habit)
         }
         showCount()
+        // The line about last time stays as it is, or it would change length and move the rows.
         app.changed()
     }
 

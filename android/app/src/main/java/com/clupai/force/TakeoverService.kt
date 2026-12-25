@@ -1,5 +1,6 @@
 package com.clupai.force
 
+import android.Manifest
 import android.accessibilityservice.AccessibilityService
 import android.annotation.SuppressLint
 import android.app.KeyguardManager
@@ -7,6 +8,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.graphics.PixelFormat
 import android.hardware.display.DisplayManager
@@ -15,6 +17,8 @@ import android.os.Handler
 import android.os.Looper
 import android.os.PowerManager
 import android.os.SystemClock
+import android.telephony.TelephonyCallback
+import android.telephony.TelephonyManager
 import android.view.ContextThemeWrapper
 import android.view.Gravity
 import android.view.WindowInsets
@@ -25,6 +29,10 @@ import com.clupai.force.core.Takeover
 import java.io.IOException
 import java.time.Instant
 import java.time.ZoneId
+
+/** Whether Android will tell Force that the phone is ringing, even on silent. */
+fun Context.seesCalls(): Boolean =
+    checkSelfPermission(Manifest.permission.READ_PHONE_STATE) == PackageManager.PERMISSION_GRANTED
 
 /**
  * Puts the list over whatever is on screen. Android starts this at boot and keeps it running, so the
@@ -47,6 +55,9 @@ class TakeoverService : AccessibilityService() {
     private val power by lazy { getSystemService(PowerManager::class.java) }
     private val audio by lazy { getSystemService(AudioManager::class.java) }
     private val calls = AudioManager.OnModeChangedListener { look() }
+    private val telephony by lazy { getSystemService(TelephonyManager::class.java) }
+    private var callState: CallState? = null
+    private var isOnPhone = false
 
     private val displays by lazy { getSystemService(DisplayManager::class.java) }
 
@@ -118,6 +129,9 @@ class TakeoverService : AccessibilityService() {
         app.onChange = {}
         unregisterReceiver(events)
         audio.removeOnModeChangedListener(calls)
+        callState?.let { telephony.unregisterTelephonyCallback(it) }
+        callState = null
+        isOnPhone = false
         displays.unregisterDisplayListener(turned)
         handler.removeCallbacksAndMessages(null)
         hide()
@@ -164,6 +178,7 @@ class TakeoverService : AccessibilityService() {
      */
     private fun look() {
         handler.removeCallbacks(lookAgain)
+        listenForCalls()
         val isOn = power.isInteractive
         val isFree = isOn && !keyguard.isKeyguardLocked && !isInCall()
         if (isFree && isDue()) {
@@ -197,10 +212,35 @@ class TakeoverService : AccessibilityService() {
         null
     }
 
-    private fun isInCall(): Boolean = when (audio.mode) {
+    private fun isInCall(): Boolean = isOnPhone || when (audio.mode) {
         AudioManager.MODE_RINGTONE, AudioManager.MODE_CALL_SCREENING,
         AudioManager.MODE_IN_CALL, AudioManager.MODE_IN_COMMUNICATION -> true
         else -> false
+    }
+
+    /**
+     * The audio mode stays put when the phone rings on silent. With the Phone permission Android says so
+     * itself. Tried at every look, because the permission can arrive while this is already running.
+     */
+    private fun listenForCalls() {
+        if (!isRunning || callState != null || !seesCalls()) {
+            return
+        }
+        val listener = CallState { state ->
+            val busy = state != TelephonyManager.CALL_STATE_IDLE
+            if (isRunning && busy != isOnPhone) {
+                isOnPhone = busy
+                look()
+            }
+        }
+        try {
+            telephony.registerTelephonyCallback(mainExecutor, listener)
+            callState = listener
+        } catch (_: SecurityException) {
+            // Taken back just now. The audio mode still counts.
+        } catch (_: UnsupportedOperationException) {
+            // No phone in this device.
+        }
     }
 
     private fun show() {
@@ -268,4 +308,9 @@ class TakeoverService : AccessibilityService() {
             // It still closes, and comes back at the next look (D7).
         }
     }
+}
+
+private class CallState(private val changed: (Int) -> Unit) :
+    TelephonyCallback(), TelephonyCallback.CallStateListener {
+    override fun onCallStateChanged(state: Int) = changed(state)
 }

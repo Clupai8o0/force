@@ -19,7 +19,7 @@ class VectorTest {
     fun everyVectorGroupHasCoverage() {
         val expected = setOf(
             "moments", "weekdays", "lines", "edits", "applies", "order", "ticks",
-            "takeover", "next", "settings", "reminders",
+            "takeover", "next", "settings", "reminders", "leftOpen",
         )
         assertEquals(expected, vectors.keys().asSequence().toSet())
     }
@@ -202,6 +202,21 @@ class VectorTest {
                 },
                 actual.map { listOf(it.day, it.date, it.minute, it.habit.id) },
             )
+        }
+    }
+
+    @Test
+    fun leftOpen() {
+        val cases = group("leftOpen")
+        assertTrue("leftOpen has no cases", cases.length() > 0)
+        for (case in cases.objects()) {
+            val done = case.getJSONArray("done").objects()
+                .map { it.getString("id") to it.getString("day") }.toSet()
+            val actual = Habit.leftOpen(
+                case.getJSONArray("habits").objects().map(::habit), case.getString("today"),
+                case.getInt("dayStart"),
+            ) { id, day -> (id to day) in done }.map { it.id }
+            assertEquals(case.getString("name"), case.getJSONArray("left").strings().toList(), actual)
         }
     }
 

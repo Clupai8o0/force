@@ -6,7 +6,7 @@ unlock, for as long as something is still open. Native apps for the Mac, iPhone 
 
 ## What wins
 
-1. [`FORCE-V2.md`](FORCE-V2.md): the decision record. Section 0b (D25 to D30) is what Force is now. New
+1. [`FORCE-V2.md`](FORCE-V2.md): the decision record. Section 0b (D25 to D34) is what Force is now. New
    decisions go there, numbered, with the reasoning.
 2. [`spec/CORE.md`](spec/CORE.md) and [`spec/SCREENS.md`](spec/SCREENS.md): the rules, files, screens and every
    word on them. [`spec/vectors.json`](spec/vectors.json) is the shared test cases.
@@ -53,7 +53,8 @@ Not decided? Ask, or write it under "Open" below. Don't build it quietly.
   "already shown" flag, ever. One function decides, and running it a hundred times equals once.
 - **D7:** "Not now", Esc and Back always close it: one tap, no question, no comment. If the close can't be
   saved it closes anyway and comes back at the next look. Never lock the device.
-- **D12:** a missed day is an empty ring. No red, no streak lost, no words.
+- **D12:** a missed day is an empty ring. No red, no streak lost, no words, but for the one line of D32 the
+  day after, which names what was left open and goes when it is ticked.
 - **D17:** text people read is 15 px or more, 4.5:1 contrast, and follows the system text size.
 - **D19:** Ash colours only (`Ash.swift`, `Ash.kt`). `accent` is unused for now.
 - **No libraries, no network, no analytics.** Android says "it has no internet access". Keep that true.
@@ -81,10 +82,13 @@ Not decided? Ask, or write it under "Open" below. Don't build it quietly.
 - **Sync.** Each device keeps its own list and ticks. Section 1b of the record says state lives on a server.
 - **App stores.** Apple has to approve Screen Time for a release build; Google reviews Accessibility use, and
   allows `USE_EXACT_ALARM` only for alarm and calendar apps. The other way asks the person for exact alarms.
-- **Android, a call on silent or vibrate:** Android doesn't tell Force it is ringing, so the takeover stays over the
-  call until "Not now". Fixing it needs the phone permission (`READ_PHONE_STATE`). The owner decides.
+- **Android, a call on silent or vibrate:** only noticed with the Phone permission (D34), which is asked for in
+  Settings. Try it once on a real phone with a real call.
 - **Android, installed from a browser:** Android 13+ blocks Accessibility for such an app until "Allow restricted
   settings" is chosen in App info. Force doesn't say so yet. Installing with `./force android` should avoid it.
 - **Android, calls inside other apps** (WhatsApp and the like): Force steps aside once the phone says it is
   ringing or in a call. Whether those apps always say so needs a try on a real phone.
+- **A habit whose days were changed:** past days are judged by the new days. `Gym @ fri` changed to every day
+  can read as left open yesterday in the line of D32, and shows as empty rings. Nothing records when the days
+  changed.
 - Which parked parts come back, if any.

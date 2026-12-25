@@ -11,7 +11,8 @@ no libraries.
 | `ink2` | `#A8AEB3` | times, quiet buttons |
 | `ink3` | `#7E858B` | a ticked habit's name, an open mark's ring |
 
-`accent` is not used. Nothing turns red. A missed day looks like an empty ring and nothing else (D12).
+`accent` is not used. Nothing turns red. A missed day looks like an empty ring and nothing else (D12),
+but for one line the day after (D32).
 No dividers: space separates things. Text is 17 or larger, times and counts 15 or larger, and all of
 it follows the system text size (D17). Every target is at least 44 (iPhone), 48 (Android) or 36 (Mac)
 high, and the whole row is the target.
@@ -23,6 +24,16 @@ high, and the whole row is the target.
 - **Other days:** `‹` and `›` at the right end of the date line, so a long weekday and `16 of 16`
   still fit on a small phone. `›` is hidden on today. Past days can be ticked.
   They go back no further than the first habit's first day.
+- **The day after a miss (D32):** today only, one line under the date, 17 in `ink2`, in the app and the
+  takeover. It names the habits `leftOpen` gives: `Gym was left open last time.`, `Gym and Floss were left
+  open last time.`, `Gym, Floss and Read were left open last time.` With four or more, the first two and a
+  count: `Gym, Floss and 2 more were left open last time.` It wraps, never cut. No line when there are none.
+  It sits at the top of what scrolls. A tick does not change it there and then, so no row moves under a
+  finger: a ticked habit is gone from it the next time the list comes up.
+- **When Force can't cover the screen (D33):** phones, app only, under that line and scrolling with it. While a takeover switch is on
+  (`first`, `every` or a set time) and the permission is off, one row, the whole of it the target: `Force can't
+  cover the screen yet.` in `ink`, then `Turn it on` in `ink2`. It opens what the permission row in Settings
+  opens. On the iPhone the words are `Force can't cover other apps yet.`
 - **Row:** mark, name, time. The mark is a 22 circle: a 1.5 ring in `ink3` when open, filled `ink`
   with a `bg` tick when done. The name wraps, never cut. A done name goes `ink3`. Rows do not move
   when ticked. Time at the right edge, `ink2`, fixed-width digits, `07:00`.
@@ -45,7 +56,8 @@ high, and the whole row is the target.
 - One button under the list, always visible, the full width of the column: `Not now`. One tap closes
   it. No question, no second tap (D7). Esc on the Mac and Back on Android do the same.
 - Ticking the last habit closes it after half a second, so the last mark is seen.
-- It never blocks a phone call, and it never stops you quitting Force.
+- It never blocks a phone call, and it never stops you quitting Force. On Android a call on silent or
+  vibrate is only noticed with the Phone permission (D34).
 - It can come up right after the first list is saved, if something is due by then.
 - Android: the phone's own Back, Home and Recents buttons stay uncovered and work.
 - Mac: it covers every display. The list is on one, and keys go there wherever you click. Keys and
@@ -108,5 +120,11 @@ Two switches, both on at first (D30). Phones ask for permission right after the 
     Before it opens, one screen, `Let Force cover the screen`, says what it is for: `Force uses
     Accessibility to open over other apps when you start your phone or at your set times. It can't read
     your screen, and it has no internet access.` Buttons `Continue`, `Not now`.
+  - Android, under it (D34): `Step aside for calls on silent`, `On` or `Off`. Off, it opens one screen with
+    that title: `On silent or vibrate, Android only tells Force that the phone is ringing if Force has the
+    Phone permission. Force uses it to get out of the way of the call. It can't make calls or see who is
+    calling.` Buttons `Continue`, which brings Android's own question, and `Not now`. When Android
+    will not ask again, `Continue` opens Force's page in the phone's settings instead. On, the row opens that
+    page.
   - iPhone: `Let Force cover other apps`, asks for Screen Time access.
 - If a change can't be written: `Couldn't save that setting.` and the old value shows again.

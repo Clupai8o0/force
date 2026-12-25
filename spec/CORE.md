@@ -62,15 +62,19 @@ Water, 3 litres
 
 Reading a line:
 
-1. Trim. Drop one leading `- `, `* ` or `• `, then one leading `[ ] ` or `[x] ` (either case).
+1. Turn every whitespace and control character into a space, and runs of them into one. Trim. Drop
+   one leading `- `, `* ` or `• `, then one leading `[ ] ` or `[x] ` (either case).
 2. Split at the **last** `@`. The right side is the schedule only if there is a name on the left and
    every part on the right is understood. Otherwise the whole line is the name.
 3. Schedule parts are split by spaces and commas. At most one time. Any number of day parts, added
    together. No day part means every day. At least one part is needed.
    - Time: `7:00`, `07:00`, `7am`, `7:30pm` (`12am` is 0, `12pm` is 720). Hours 0-23, or 1-12 with
-     am/pm. A bare number is not a time.
-   - Day: `mon tue wed thu fri sat sun`, the full names, a range such as `mon-fri` (`fri-mon` wraps),
-     `weekdays`, `weekends`, `daily`. Any case.
+     am/pm. A bare number is not a time. `noon` is 720 and `midnight` is 0. Only the digits `0` to `9`
+     count: `٧:٣٠` is not a time.
+   - An `am` or `pm` standing alone joins the part before it, so `7 pm` is `7pm` (D31). With no part
+     before it, or one that does not make a time with it, the schedule is not understood.
+   - Day: `mon tue wed thu fri sat sun`, the full names, `tues`, `weds`, `thur` and `thurs`, a range
+     such as `mon-fri` (`fri-mon` wraps), `weekdays`, `weekends`, `daily`. Any case.
 4. Collapse runs of whitespace in the name to one space. Skip a line with no name.
 
 Writing a line: the name, then ` @ `, then days (left out when every day), then the time as `HH:MM`.
@@ -132,3 +136,17 @@ can be planned again after any change.
    before `dayStart`, otherwise `day`.
 
 A reminder never closes, opens or delays the takeover.
+
+## Left open
+
+`leftOpen(habits, ticks, dayStart, today)`: the habits the line of D32 names, in list **order**. Like the
+takeover, it comes from the files and the clock only.
+
+A habit is in it when both hold:
+
+1. It applies today and is not ticked today.
+2. Go back from yesterday, seven days at most, to the first day it applied. There is such a day, and the habit
+   is not ticked on it.
+
+So a habit made today is never in it, a habit for Fridays is asked about last Friday, and ticking the habit
+today, or the missed day afterwards, takes it out.

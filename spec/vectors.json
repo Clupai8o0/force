@@ -398,6 +398,146 @@
   {
    "text": "- ",
    "name": null
+  },
+  {
+   "text": "Gym @ 7 pm",
+   "name": "Gym",
+   "days": "1111111",
+   "minute": 1140,
+   "written": "Gym @ 19:00"
+  },
+  {
+   "text": "Gym @ 7:30 PM",
+   "name": "Gym",
+   "days": "1111111",
+   "minute": 1170,
+   "written": "Gym @ 19:30"
+  },
+  {
+   "text": "Wake @ 7:00 AM",
+   "name": "Wake",
+   "days": "1111111",
+   "minute": 420,
+   "written": "Wake @ 07:00"
+  },
+  {
+   "text": "Gym @ mon-fri 6 am",
+   "name": "Gym",
+   "days": "1111100",
+   "minute": 360,
+   "written": "Gym @ mon-fri 06:00"
+  },
+  {
+   "text": "Gym @ 12 am sat",
+   "name": "Gym",
+   "days": "0000010",
+   "minute": 0,
+   "written": "Gym @ sat 00:00"
+  },
+  {
+   "text": "Lunch @ noon",
+   "name": "Lunch",
+   "days": "1111111",
+   "minute": 720,
+   "written": "Lunch @ 12:00"
+  },
+  {
+   "text": "Lights out @ Midnight",
+   "name": "Lights out",
+   "days": "1111111",
+   "minute": 0,
+   "written": "Lights out @ 00:00"
+  },
+  {
+   "text": "Gym @ tues,thurs",
+   "name": "Gym",
+   "days": "0101000",
+   "minute": null,
+   "written": "Gym @ tue,thu"
+  },
+  {
+   "text": "Run @ Weds 6 am",
+   "name": "Run",
+   "days": "0010000",
+   "minute": 360,
+   "written": "Run @ wed 06:00"
+  },
+  {
+   "text": "Study @ tues-thur 18:30",
+   "name": "Study",
+   "days": "0111000",
+   "minute": 1110,
+   "written": "Study @ tue-thu 18:30"
+  },
+  {
+   "text": "Rest @ thurs-tues",
+   "name": "Rest",
+   "days": "1101111",
+   "minute": null,
+   "written": "Rest @ mon,tue,thu,fri,sat,sun"
+  },
+  {
+   "text": "Gym @ pm",
+   "name": "Gym @ pm",
+   "days": "1111111",
+   "minute": null,
+   "written": "Gym @ pm"
+  },
+  {
+   "text": "Gym @ mon pm",
+   "name": "Gym @ mon pm",
+   "days": "1111111",
+   "minute": null,
+   "written": "Gym @ mon pm"
+  },
+  {
+   "text": "Gym @ 7pm pm",
+   "name": "Gym @ 7pm pm",
+   "days": "1111111",
+   "minute": null,
+   "written": "Gym @ 7pm pm"
+  },
+  {
+   "text": "Gym @ 13 pm",
+   "name": "Gym @ 13 pm",
+   "days": "1111111",
+   "minute": null,
+   "written": "Gym @ 13 pm"
+  },
+  {
+   "text": "Lunch @ noon 12:30",
+   "name": "Lunch @ noon 12:30",
+   "days": "1111111",
+   "minute": null,
+   "written": "Lunch @ noon 12:30"
+  },
+  {
+   "text": "Lunch @ noon @ daily",
+   "name": "Lunch @ noon",
+   "days": "1111111",
+   "minute": null,
+   "written": "Lunch @ noon @ daily"
+  },
+  {
+   "text": "Call @ 7 pm @ daily",
+   "name": "Call @ 7 pm",
+   "days": "1111111",
+   "minute": null,
+   "written": "Call @ 7 pm @ daily"
+  },
+  {
+   "text": "Gym @ ٧ pm",
+   "name": "Gym @ ٧ pm",
+   "days": "1111111",
+   "minute": null,
+   "written": "Gym @ ٧ pm"
+  },
+  {
+   "text": "Gym @ ٧:٣٠",
+   "name": "Gym @ ٧:٣٠",
+   "days": "1111111",
+   "minute": null,
+   "written": "Gym @ ٧:٣٠"
   }
  ],
  "edits": [
@@ -2313,6 +2453,390 @@
    },
    "limit": 5,
    "reminders": []
+  }
+ ],
+ "leftOpen": [
+  {
+   "name": "not ticked yesterday, open today",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Gym",
+     "days": "1111111",
+     "minute": null,
+     "created": "2026-12-01",
+     "ended": null
+    }
+   ],
+   "done": [],
+   "dayStart": 240,
+   "today": "2026-12-25",
+   "left": [
+    "a"
+   ]
+  },
+  {
+   "name": "ticked yesterday",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Gym",
+     "days": "1111111",
+     "minute": null,
+     "created": "2026-12-01",
+     "ended": null
+    }
+   ],
+   "done": [
+    {
+     "id": "a",
+     "day": "2026-12-24"
+    }
+   ],
+   "dayStart": 240,
+   "today": "2026-12-25",
+   "left": []
+  },
+  {
+   "name": "back on it today",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Gym",
+     "days": "1111111",
+     "minute": null,
+     "created": "2026-12-01",
+     "ended": null
+    }
+   ],
+   "done": [
+    {
+     "id": "a",
+     "day": "2026-12-25"
+    }
+   ],
+   "dayStart": 240,
+   "today": "2026-12-25",
+   "left": []
+  },
+  {
+   "name": "only the last time counts, not the days before it",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Gym",
+     "days": "1111111",
+     "minute": null,
+     "created": "2026-12-01",
+     "ended": null
+    }
+   ],
+   "done": [
+    {
+     "id": "a",
+     "day": "2026-12-24"
+    }
+   ],
+   "dayStart": 240,
+   "today": "2026-12-25",
+   "left": []
+  },
+  {
+   "name": "the missed day ticked afterwards",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Gym",
+     "days": "1111111",
+     "minute": null,
+     "created": "2026-12-01",
+     "ended": null
+    },
+    {
+     "id": "b",
+     "name": "Floss",
+     "days": "1111111",
+     "minute": null,
+     "created": "2026-12-01",
+     "ended": null
+    }
+   ],
+   "done": [
+    {
+     "id": "a",
+     "day": "2026-12-24"
+    }
+   ],
+   "dayStart": 240,
+   "today": "2026-12-25",
+   "left": [
+    "b"
+   ]
+  },
+  {
+   "name": "made today",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Gym",
+     "days": "1111111",
+     "minute": null,
+     "created": "2026-12-25",
+     "ended": null
+    }
+   ],
+   "done": [],
+   "dayStart": 240,
+   "today": "2026-12-25",
+   "left": []
+  },
+  {
+   "name": "made yesterday and left open then",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Gym",
+     "days": "1111111",
+     "minute": null,
+     "created": "2026-12-24",
+     "ended": null
+    }
+   ],
+   "done": [],
+   "dayStart": 240,
+   "today": "2026-12-25",
+   "left": [
+    "a"
+   ]
+  },
+  {
+   "name": "mon, wed and fri: asked about Wednesday",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Gym",
+     "days": "1010100",
+     "minute": null,
+     "created": "2026-12-01",
+     "ended": null
+    }
+   ],
+   "done": [
+    {
+     "id": "a",
+     "day": "2026-12-21"
+    }
+   ],
+   "dayStart": 240,
+   "today": "2026-12-25",
+   "left": [
+    "a"
+   ]
+  },
+  {
+   "name": "mon, wed and fri: Wednesday was ticked",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Gym",
+     "days": "1010100",
+     "minute": null,
+     "created": "2026-12-01",
+     "ended": null
+    }
+   ],
+   "done": [
+    {
+     "id": "a",
+     "day": "2026-12-23"
+    }
+   ],
+   "dayStart": 240,
+   "today": "2026-12-25",
+   "left": []
+  },
+  {
+   "name": "Fridays only: last Friday is seven days back",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Review",
+     "days": "0000100",
+     "minute": null,
+     "created": "2026-12-01",
+     "ended": null
+    }
+   ],
+   "done": [],
+   "dayStart": 240,
+   "today": "2026-12-25",
+   "left": [
+    "a"
+   ]
+  },
+  {
+   "name": "Fridays only: last Friday was ticked",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Review",
+     "days": "0000100",
+     "minute": null,
+     "created": "2026-12-01",
+     "ended": null
+    }
+   ],
+   "done": [
+    {
+     "id": "a",
+     "day": "2026-12-18"
+    }
+   ],
+   "dayStart": 240,
+   "today": "2026-12-25",
+   "left": []
+  },
+  {
+   "name": "Fridays only, made since last Friday",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Review",
+     "days": "0000100",
+     "minute": null,
+     "created": "2026-12-22",
+     "ended": null
+    }
+   ],
+   "done": [],
+   "dayStart": 240,
+   "today": "2026-12-25",
+   "left": []
+  },
+  {
+   "name": "not on today's list",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Long run",
+     "days": "0000010",
+     "minute": null,
+     "created": "2026-12-01",
+     "ended": null
+    }
+   ],
+   "done": [],
+   "dayStart": 240,
+   "today": "2026-12-25",
+   "left": []
+  },
+  {
+   "name": "ended today",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Gym",
+     "days": "1111111",
+     "minute": null,
+     "created": "2026-12-01",
+     "ended": "2026-12-25"
+    }
+   ],
+   "done": [],
+   "dayStart": 240,
+   "today": "2026-12-25",
+   "left": []
+  },
+  {
+   "name": "list order: timed first by day minute, then the rest",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Any time",
+     "days": "1111111",
+     "minute": null,
+     "created": "2026-12-01",
+     "ended": null
+    },
+    {
+     "id": "b",
+     "name": "Late",
+     "days": "1111111",
+     "minute": 60,
+     "created": "2026-12-01",
+     "ended": null
+    },
+    {
+     "id": "c",
+     "name": "Morning",
+     "days": "1111111",
+     "minute": 420,
+     "created": "2026-12-01",
+     "ended": null
+    },
+    {
+     "id": "d",
+     "name": "Done yesterday",
+     "days": "1111111",
+     "minute": null,
+     "created": "2026-12-01",
+     "ended": null
+    },
+    {
+     "id": "e",
+     "name": "Evening",
+     "days": "1111111",
+     "minute": 1260,
+     "created": "2026-12-01",
+     "ended": null
+    }
+   ],
+   "done": [
+    {
+     "id": "d",
+     "day": "2026-12-24"
+    }
+   ],
+   "dayStart": 240,
+   "today": "2026-12-25",
+   "left": [
+    "c",
+    "e",
+    "b",
+    "a"
+   ]
+  },
+  {
+   "name": "a new month: yesterday is in the month before",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Gym",
+     "days": "1111111",
+     "minute": null,
+     "created": "2026-12-01",
+     "ended": null
+    },
+    {
+     "id": "b",
+     "name": "Floss",
+     "days": "1111111",
+     "minute": null,
+     "created": "2026-12-01",
+     "ended": null
+    }
+   ],
+   "done": [
+    {
+     "id": "b",
+     "day": "2026-12-31"
+    }
+   ],
+   "dayStart": 240,
+   "today": "2027-01-01",
+   "left": [
+    "a"
+   ]
   }
  ]
 }

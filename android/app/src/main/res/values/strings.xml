@@ -11,6 +11,14 @@
     <string name="count_done_of_total">%1$d of %2$d</string>
     <string name="empty_day">Nothing on the list for %1$s.</string>
 
+    <string name="left_open_one">%1$s was left open last time.</string>
+    <string name="left_open_two">%1$s and %2$s were left open last time.</string>
+    <string name="left_open_three">%1$s, %2$s and %3$s were left open last time.</string>
+    <string name="left_open_more" tools:ignore="PluralsCandidate">%1$s, %2$s and %3$d more were left open last time.</string>
+
+    <string name="blocked_words">Force can\'t cover the screen yet.</string>
+    <string name="blocked_allow">Turn it on</string>
+
     <string name="action_last_7_days">Last 7 days</string>
     <string name="action_show_times">Show times</string>
     <string name="action_edit_list">Edit list</string>
@@ -48,6 +56,7 @@
     <string name="settings_day_start">New day starts at</string>
     <string name="settings_value">%1$s, %2$s</string>
     <string name="settings_permission">Let Force cover the screen</string>
+    <string name="settings_calls">Step aside for calls on silent</string>
     <string name="channel_remind">Reminders</string>
     <string name="channel_list">Today\'s list</string>
     <string name="notice_left" tools:ignore="PluralsCandidate">%1$d left today</string>
@@ -56,4 +65,5 @@
     <string name="state_on">On</string>
     <string name="state_off">Off</string>
     <string name="explain_permission">@string/service_description</string>
+    <string name="explain_calls">On silent or vibrate, Android only tells Force that the phone is ringing if Force has the Phone permission. Force uses it to get out of the way of the call. It can\'t make calls or see who is calling.</string>
 </resources>

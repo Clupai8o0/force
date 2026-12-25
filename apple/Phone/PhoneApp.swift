@@ -10,7 +10,7 @@ struct PhoneApp: App
 
     var body: some Scene {
         WindowGroup {
-            RootView(model: phone.model) {
+            RootView(model: phone.model, allow: phone.cantCover ? { phone.setCover(true) } : nil) {
                 Toggle("Let Force cover other apps", isOn: Binding {
                     phone.mayCover
                 } set: { on in
@@ -54,6 +54,14 @@ final class Phone
     private(set) var isCovered = false
     private(set) var mayCover = AuthorizationCenter.shared.authorizationStatus == .approved
 
+    /// iOS can say "not allowed" for a moment after launch. The row of D33 waits for that to pass.
+    private var isSettled = false
+
+    /// A takeover is asked for and iOS has not been told to allow it. The list says so (D33).
+    var cantCover: Bool {
+        isSettled && !mayCover && (model.settings.first || !model.settings.times.isEmpty)
+    }
+
     init()
     {
         model.onChange = { [weak self] in self?.changed() }
@@ -61,6 +69,10 @@ final class Phone
         reminders.onDone = { [weak self] id, day in await self?.tick(id, day) }
         TickIntent.tick = { [weak self] id, day in await self?.tick(id, day) }
         look()
+        Task { [weak self] in
+            try? await Task.sleep(for: .seconds(1))
+            self?.isSettled = true
+        }
     }
 
     /// Force came to the front. The cover may have written "Not now" since the files were last read.

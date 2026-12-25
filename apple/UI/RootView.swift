@@ -4,13 +4,15 @@ import SwiftUI
 struct RootView<Permission: View>: View
 {
     let model: ForceModel
+    /// Set on a phone while Force may not cover other apps (D33).
+    var allow: (() -> Void)?
     @ViewBuilder let permission: Permission
 
     var body: some View {
         Group {
             switch model.screen {
             case .list:
-                ListView(model: model)
+                ListView(model: model, allow: allow)
             case .edit:
                 EditView(model: model)
             case .settings:

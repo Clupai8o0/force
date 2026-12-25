@@ -24,6 +24,7 @@ class SettingsScreen(
     private val app: ForceApp,
     private val isAllowed: () -> Boolean,
     private val permission: () -> Unit,
+    stepAside: () -> Unit,
     done: () -> Unit,
 ) : Page(context) {
     private val rows = LinearLayout(context).apply { orientation = VERTICAL }
@@ -32,6 +33,7 @@ class SettingsScreen(
     private val times = LinearLayout(context).apply { orientation = VERTICAL }
     private val dayStart = ValueRow(context, R.string.settings_day_start, ::pickDayStart)
     private val covers = ValueRow(context, R.string.settings_permission, permission)
+    private val calls = ValueRow(context, R.string.settings_calls, stepAside)
     private val remind = switch(R.string.settings_remind, { it.remind }) { on -> copy(remind = on) }
     private val pin = switch(R.string.settings_pin, { it.pin }) { on -> copy(pin = on) }
     private val notify = context.quietButton(context.getText(R.string.settings_allow_notices), ::openNotices)
@@ -54,6 +56,7 @@ class SettingsScreen(
         put(notify)
         put(dayStart, top = 20)
         put(covers, top = 20)
+        put(calls)
         add(ScrollView(context).apply { addView(rows, MATCH_PARENT, WRAP_CONTENT) }, weight = 1f)
         add(message, top = 12)
         add(context.wideButton(context.getText(R.string.action_done), press = done), top = 12)
@@ -78,10 +81,11 @@ class SettingsScreen(
         notify.visibility = if (isBlocked && (settings.remind || settings.pin)) VISIBLE else GONE
         dayStart.say(ListText.clock(settings.dayStart))
         covers.say(context.getString(if (isAllowed()) R.string.state_on else R.string.state_off))
+        calls.say(context.getString(if (context.seesCalls()) R.string.state_on else R.string.state_off))
     }
 
     private fun openNotices() {
-        context.startActivity(
+        context.openPage(
             Intent(Android.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Android.EXTRA_APP_PACKAGE, context.packageName),
         )
     }
@@ -186,14 +190,15 @@ private class ValueRow(context: Context, words: Int, press: () -> Unit) : Linear
 }
 
 /** Says what the permission is for before Android's own page opens. */
-class ExplainScreen(context: Context, carryOn: () -> Unit, notNow: () -> Unit) : Page(context) {
+class ExplainScreen(context: Context, title: Int, words: Int, carryOn: () -> Unit, notNow: () -> Unit) :
+    Page(context) {
     init {
-        add(context.label(context.getText(R.string.settings_permission), TITLE, bold = true).apply {
+        add(context.label(context.getText(title), TITLE, bold = true).apply {
             isAccessibilityHeading = true
         })
-        val words = context.label(context.getText(R.string.explain_permission), color = Ash.INK2)
-        words.setLineSpacing(dp(4).toFloat(), 1f)
-        add(ScrollView(context).apply { addView(words) }, top = 12, weight = 1f)
+        val body = context.label(context.getText(words), color = Ash.INK2)
+        body.setLineSpacing(dp(4).toFloat(), 1f)
+        add(ScrollView(context).apply { addView(body) }, top = 12, weight = 1f)
         add(context.wideButton(context.getText(R.string.action_continue), filled = true, press = carryOn), top = 12)
         add(context.wideButton(context.getText(R.string.action_not_now), press = notNow), top = 12)
     }

@@ -8,6 +8,8 @@ struct ListView: View
     let model: ForceModel
     /// Set in the takeover. Closes it in one tap (D7).
     var notNow: (() -> Void)?
+    /// Set on a phone while Force may not cover other apps. Asks for the permission (D33).
+    var allow: (() -> Void)?
     @Environment(\.dynamicTypeSize) private var textSize
     #if os(macOS)
     @State private var cursor: String?
@@ -25,9 +27,10 @@ struct ListView: View
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             heading
-                .padding(.bottom, 20)
+                .padding(.bottom, hasNotes ? 10 : 20)
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
+                    notes
                     ForEach(timed, content: row)
                     if !timed.isEmpty, !untimed.isEmpty {
                         Color.clear.frame(height: 20)
@@ -90,6 +93,39 @@ struct ListView: View
                     }
                 }
             }
+        }
+    }
+
+    private var mayAsk: Bool {
+        notNow == nil && allow != nil
+    }
+
+    private var hasNotes: Bool {
+        model.leftOpenLine != nil || mayAsk
+    }
+
+    /// What was left open last time (D32), and the way to let Force cover other apps (D33). They scroll
+    /// with the list, so at a large text size they can't push it off the screen.
+    @ViewBuilder private var notes: some View {
+        if let line = model.leftOpenLine {
+            Text(line)
+                .font(Face.body)
+                .foregroundStyle(Ash.ink2)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.bottom, mayAsk ? 6 : 20)
+        }
+        if mayAsk, let allow {
+            Button(action: allow) {
+                Text("Force can't cover other apps yet. \(Text("Turn it on").foregroundStyle(Ash.ink2))")
+                    .font(Face.body)
+                    .foregroundStyle(Ash.ink)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, minHeight: Face.target, alignment: .leading)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .padding(.bottom, 12)
         }
     }
 
