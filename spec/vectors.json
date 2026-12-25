@@ -1,0 +1,1660 @@
+{
+ "moments": [
+  {
+   "name": "afternoon",
+   "epoch": 1798173000,
+   "zone": "Australia/Melbourne",
+   "dayStart": 240,
+   "day": "2026-12-25",
+   "dayMinute": 690
+  },
+  {
+   "name": "half past midnight belongs to the day before",
+   "epoch": 1798205400,
+   "zone": "Australia/Melbourne",
+   "dayStart": 240,
+   "day": "2026-12-25",
+   "dayMinute": 1230
+  },
+  {
+   "name": "one second before four",
+   "epoch": 1798217999,
+   "zone": "Australia/Melbourne",
+   "dayStart": 240,
+   "day": "2026-12-25",
+   "dayMinute": 1439
+  },
+  {
+   "name": "four exactly starts the day",
+   "epoch": 1798218000,
+   "zone": "Australia/Melbourne",
+   "dayStart": 240,
+   "day": "2026-12-26",
+   "dayMinute": 0
+  },
+  {
+   "name": "new year night",
+   "epoch": 1798725600,
+   "zone": "Australia/Melbourne",
+   "dayStart": 240,
+   "day": "2026-12-31",
+   "dayMinute": 1260
+  },
+  {
+   "name": "leap day",
+   "epoch": 1835488800,
+   "zone": "UTC",
+   "dayStart": 240,
+   "day": "2028-02-29",
+   "dayMinute": 1320
+  },
+  {
+   "name": "midnight day start",
+   "epoch": 1798156800,
+   "zone": "UTC",
+   "dayStart": 0,
+   "day": "2026-12-25",
+   "dayMinute": 0
+  },
+  {
+   "name": "clocks went forward that night, 04:10",
+   "epoch": 1772957400,
+   "zone": "America/New_York",
+   "dayStart": 240,
+   "day": "2026-03-08",
+   "dayMinute": 10
+  },
+  {
+   "name": "clocks went back that night, 03:30",
+   "epoch": 1793521800,
+   "zone": "America/New_York",
+   "dayStart": 240,
+   "day": "2026-10-31",
+   "dayMinute": 1410
+  },
+  {
+   "name": "clocks went back that night, 04:00",
+   "epoch": 1793523600,
+   "zone": "America/New_York",
+   "dayStart": 240,
+   "day": "2026-11-01",
+   "dayMinute": 0
+  }
+ ],
+ "weekdays": [
+  {
+   "day": "2026-12-25",
+   "monday0": 4
+  },
+  {
+   "day": "2026-12-28",
+   "monday0": 0
+  },
+  {
+   "day": "2028-02-29",
+   "monday0": 1
+  },
+  {
+   "day": "2027-01-03",
+   "monday0": 6
+  }
+ ],
+ "lines": [
+  {
+   "text": "Water, 3 litres",
+   "name": "Water, 3 litres",
+   "days": "1111111",
+   "minute": null,
+   "written": "Water, 3 litres"
+  },
+  {
+   "text": "Weigh-in @ 07:00",
+   "name": "Weigh-in",
+   "days": "1111111",
+   "minute": 420,
+   "written": "Weigh-in @ 07:00"
+  },
+  {
+   "text": "Weigh-in @ 7:00",
+   "name": "Weigh-in",
+   "days": "1111111",
+   "minute": 420,
+   "written": "Weigh-in @ 07:00"
+  },
+  {
+   "text": "Weigh-in @7am",
+   "name": "Weigh-in",
+   "days": "1111111",
+   "minute": 420,
+   "written": "Weigh-in @ 07:00"
+  },
+  {
+   "text": "Floss @ 9:30PM",
+   "name": "Floss",
+   "days": "1111111",
+   "minute": 1290,
+   "written": "Floss @ 21:30"
+  },
+  {
+   "text": "Pill @ 12am",
+   "name": "Pill",
+   "days": "1111111",
+   "minute": 0,
+   "written": "Pill @ 00:00"
+  },
+  {
+   "text": "Lunch @ 12pm",
+   "name": "Lunch",
+   "days": "1111111",
+   "minute": 720,
+   "written": "Lunch @ 12:00"
+  },
+  {
+   "text": "Gym @ mon-fri",
+   "name": "Gym",
+   "days": "1111100",
+   "minute": null,
+   "written": "Gym @ mon-fri"
+  },
+  {
+   "text": "Gym @ Weekdays",
+   "name": "Gym",
+   "days": "1111100",
+   "minute": null,
+   "written": "Gym @ mon-fri"
+  },
+  {
+   "text": "Long run @ weekends 8am",
+   "name": "Long run",
+   "days": "0000011",
+   "minute": 480,
+   "written": "Long run @ sat,sun 08:00"
+  },
+  {
+   "text": "Study @ mon,wed,fri 18:30",
+   "name": "Study",
+   "days": "1010100",
+   "minute": 1110,
+   "written": "Study @ mon,wed,fri 18:30"
+  },
+  {
+   "text": "Study @ 18:30 Friday Monday",
+   "name": "Study",
+   "days": "1000100",
+   "minute": 1110,
+   "written": "Study @ mon,fri 18:30"
+  },
+  {
+   "text": "Call home @ fri-mon",
+   "name": "Call home",
+   "days": "1000111",
+   "minute": null,
+   "written": "Call home @ mon,fri,sat,sun"
+  },
+  {
+   "text": "Swim @ fri-sun",
+   "name": "Swim",
+   "days": "0000111",
+   "minute": null,
+   "written": "Swim @ fri-sun"
+  },
+  {
+   "text": "Swim @ mon-tue",
+   "name": "Swim",
+   "days": "1100000",
+   "minute": null,
+   "written": "Swim @ mon,tue"
+  },
+  {
+   "text": "Swim @ mon-mon",
+   "name": "Swim",
+   "days": "1000000",
+   "minute": null,
+   "written": "Swim @ mon"
+  },
+  {
+   "text": "Read @ daily",
+   "name": "Read",
+   "days": "1111111",
+   "minute": null,
+   "written": "Read"
+  },
+  {
+   "text": "Read @ mon-sun 22:00",
+   "name": "Read",
+   "days": "1111111",
+   "minute": 1320,
+   "written": "Read @ 22:00"
+  },
+  {
+   "text": "- [ ] Brush teeth @ 7:05",
+   "name": "Brush teeth",
+   "days": "1111111",
+   "minute": 425,
+   "written": "Brush teeth @ 07:05"
+  },
+  {
+   "text": "* [X] Brush teeth",
+   "name": "Brush teeth",
+   "days": "1111111",
+   "minute": null,
+   "written": "Brush teeth"
+  },
+  {
+   "text": "• Creatine 5 g",
+   "name": "Creatine 5 g",
+   "days": "1111111",
+   "minute": null,
+   "written": "Creatine 5 g"
+  },
+  {
+   "text": "  10-minute   walk\tafter meals ",
+   "name": "10-minute walk after meals",
+   "days": "1111111",
+   "minute": null,
+   "written": "10-minute walk after meals"
+  },
+  {
+   "text": "Email sam@example.com",
+   "name": "Email sam@example.com",
+   "days": "1111111",
+   "minute": null,
+   "written": "Email sam@example.com"
+  },
+  {
+   "text": "Gym @ mon-fir",
+   "name": "Gym @ mon-fir",
+   "days": "1111111",
+   "minute": null,
+   "written": "Gym @ mon-fir"
+  },
+  {
+   "text": "Gym @ 7",
+   "name": "Gym @ 7",
+   "days": "1111111",
+   "minute": null,
+   "written": "Gym @ 7"
+  },
+  {
+   "text": "Gym @ 25:00",
+   "name": "Gym @ 25:00",
+   "days": "1111111",
+   "minute": null,
+   "written": "Gym @ 25:00"
+  },
+  {
+   "text": "Gym @ 7:60",
+   "name": "Gym @ 7:60",
+   "days": "1111111",
+   "minute": null,
+   "written": "Gym @ 7:60"
+  },
+  {
+   "text": "Gym @ 13pm",
+   "name": "Gym @ 13pm",
+   "days": "1111111",
+   "minute": null,
+   "written": "Gym @ 13pm"
+  },
+  {
+   "text": "Gym @ 0am",
+   "name": "Gym @ 0am",
+   "days": "1111111",
+   "minute": null,
+   "written": "Gym @ 0am"
+  },
+  {
+   "text": "Gym @ 7:00 8:00",
+   "name": "Gym @ 7:00 8:00",
+   "days": "1111111",
+   "minute": null,
+   "written": "Gym @ 7:00 8:00"
+  },
+  {
+   "text": "Gym @",
+   "name": "Gym @",
+   "days": "1111111",
+   "minute": null,
+   "written": "Gym @"
+  },
+  {
+   "text": "@ 7:00",
+   "name": "@ 7:00",
+   "days": "1111111",
+   "minute": null,
+   "written": "@ 7:00"
+  },
+  {
+   "text": "Post @ X @ 10:00",
+   "name": "Post @ X",
+   "days": "1111111",
+   "minute": 600,
+   "written": "Post @ X @ 10:00"
+  },
+  {
+   "text": "Posten üben @ 10:00",
+   "name": "Posten üben",
+   "days": "1111111",
+   "minute": 600,
+   "written": "Posten üben @ 10:00"
+  },
+  {
+   "text": "   ",
+   "name": null
+  },
+  {
+   "text": "- [ ] ",
+   "name": null
+  },
+  {
+   "text": "- ",
+   "name": null
+  }
+ ],
+ "edits": [
+  {
+   "name": "nothing changed",
+   "today": "2026-12-25",
+   "before": [
+    {
+     "id": "a",
+     "name": "Gym",
+     "days": "1111100",
+     "minute": null,
+     "created": "2026-12-01",
+     "ended": null
+    },
+    {
+     "id": "b",
+     "name": "Floss",
+     "days": "1111111",
+     "minute": 1290,
+     "created": "2026-12-01",
+     "ended": null
+    }
+   ],
+   "text": "Gym @ mon-fri\nFloss @ 21:30",
+   "after": [
+    {
+     "id": "a",
+     "name": "Gym",
+     "days": "1111100",
+     "minute": null,
+     "created": "2026-12-01",
+     "ended": null
+    },
+    {
+     "id": "b",
+     "name": "Floss",
+     "days": "1111111",
+     "minute": 1290,
+     "created": "2026-12-01",
+     "ended": null
+    }
+   ]
+  },
+  {
+   "name": "reordered",
+   "today": "2026-12-25",
+   "before": [
+    {
+     "id": "a",
+     "name": "Gym",
+     "days": "1111111",
+     "minute": null,
+     "created": "2026-12-01",
+     "ended": null
+    },
+    {
+     "id": "b",
+     "name": "Floss",
+     "days": "1111111",
+     "minute": null,
+     "created": "2026-12-01",
+     "ended": null
+    }
+   ],
+   "text": "Floss\nGym",
+   "after": [
+    {
+     "id": "b",
+     "name": "Floss",
+     "days": "1111111",
+     "minute": null,
+     "created": "2026-12-01",
+     "ended": null
+    },
+    {
+     "id": "a",
+     "name": "Gym",
+     "days": "1111111",
+     "minute": null,
+     "created": "2026-12-01",
+     "ended": null
+    }
+   ]
+  },
+  {
+   "name": "time moved, same habit",
+   "today": "2026-12-25",
+   "before": [
+    {
+     "id": "a",
+     "name": "Weigh-in",
+     "days": "1111111",
+     "minute": 420,
+     "created": "2026-12-01",
+     "ended": null
+    }
+   ],
+   "text": "Weigh-in @ 7:30",
+   "after": [
+    {
+     "id": "a",
+     "name": "Weigh-in",
+     "days": "1111111",
+     "minute": 450,
+     "created": "2026-12-01",
+     "ended": null
+    }
+   ]
+  },
+  {
+   "name": "renamed, shares a word",
+   "today": "2026-12-25",
+   "before": [
+    {
+     "id": "a",
+     "name": "Creatine 5 g",
+     "days": "1111111",
+     "minute": null,
+     "created": "2026-12-01",
+     "ended": null
+    }
+   ],
+   "text": "creatine 3 g",
+   "after": [
+    {
+     "id": "a",
+     "name": "creatine 3 g",
+     "days": "1111111",
+     "minute": null,
+     "created": "2026-12-01",
+     "ended": null
+    }
+   ]
+  },
+  {
+   "name": "replaced, shares nothing",
+   "today": "2026-12-25",
+   "before": [
+    {
+     "id": "a",
+     "name": "Cholesterol",
+     "days": "1111111",
+     "minute": null,
+     "created": "2026-12-01",
+     "ended": null
+    }
+   ],
+   "text": "Vitamin D",
+   "after": [
+    {
+     "id": null,
+     "name": "Vitamin D",
+     "days": "1111111",
+     "minute": null,
+     "created": "2026-12-25",
+     "ended": null
+    },
+    {
+     "id": "a",
+     "name": "Cholesterol",
+     "days": "1111111",
+     "minute": null,
+     "created": "2026-12-01",
+     "ended": "2026-12-25"
+    }
+   ]
+  },
+  {
+   "name": "short words do not count as shared",
+   "today": "2026-12-25",
+   "before": [
+    {
+     "id": "a",
+     "name": "Go to bed",
+     "days": "1111111",
+     "minute": null,
+     "created": "2026-12-01",
+     "ended": null
+    }
+   ],
+   "text": "Go to gym",
+   "after": [
+    {
+     "id": null,
+     "name": "Go to gym",
+     "days": "1111111",
+     "minute": null,
+     "created": "2026-12-25",
+     "ended": null
+    },
+    {
+     "id": "a",
+     "name": "Go to bed",
+     "days": "1111111",
+     "minute": null,
+     "created": "2026-12-01",
+     "ended": "2026-12-25"
+    }
+   ]
+  },
+  {
+   "name": "same name twice, told apart by time",
+   "today": "2026-12-25",
+   "before": [
+    {
+     "id": "a",
+     "name": "Brush teeth",
+     "days": "1111111",
+     "minute": 425,
+     "created": "2026-12-01",
+     "ended": null
+    },
+    {
+     "id": "b",
+     "name": "Brush teeth",
+     "days": "1111111",
+     "minute": 1305,
+     "created": "2026-12-01",
+     "ended": null
+    }
+   ],
+   "text": "Brush teeth @ 21:45\nBrush teeth @ 7:05",
+   "after": [
+    {
+     "id": "b",
+     "name": "Brush teeth",
+     "days": "1111111",
+     "minute": 1305,
+     "created": "2026-12-01",
+     "ended": null
+    },
+    {
+     "id": "a",
+     "name": "Brush teeth",
+     "days": "1111111",
+     "minute": 425,
+     "created": "2026-12-01",
+     "ended": null
+    }
+   ]
+  },
+  {
+   "name": "exact match wins over an earlier near match",
+   "today": "2026-12-25",
+   "before": [
+    {
+     "id": "a",
+     "name": "Brush teeth",
+     "days": "1111111",
+     "minute": 425,
+     "created": "2026-12-01",
+     "ended": null
+    },
+    {
+     "id": "b",
+     "name": "Brush teeth",
+     "days": "1111111",
+     "minute": 1305,
+     "created": "2026-12-01",
+     "ended": null
+    }
+   ],
+   "text": "Brush teeth @ 8:00\nBrush teeth @ 7:05",
+   "after": [
+    {
+     "id": "b",
+     "name": "Brush teeth",
+     "days": "1111111",
+     "minute": 480,
+     "created": "2026-12-01",
+     "ended": null
+    },
+    {
+     "id": "a",
+     "name": "Brush teeth",
+     "days": "1111111",
+     "minute": 425,
+     "created": "2026-12-01",
+     "ended": null
+    }
+   ]
+  },
+  {
+   "name": "same name and minute wins over same name",
+   "today": "2026-12-25",
+   "before": [
+    {
+     "id": "a",
+     "name": "Gym",
+     "days": "1111111",
+     "minute": 420,
+     "created": "2026-12-01",
+     "ended": null
+    },
+    {
+     "id": "b",
+     "name": "Gym",
+     "days": "1111111",
+     "minute": 1080,
+     "created": "2026-12-01",
+     "ended": null
+    }
+   ],
+   "text": "Gym @ mon-fri 18:00",
+   "after": [
+    {
+     "id": "b",
+     "name": "Gym",
+     "days": "1111100",
+     "minute": 1080,
+     "created": "2026-12-01",
+     "ended": null
+    },
+    {
+     "id": "a",
+     "name": "Gym",
+     "days": "1111111",
+     "minute": 420,
+     "created": "2026-12-01",
+     "ended": "2026-12-25"
+    }
+   ]
+  },
+  {
+   "name": "deleted today, made today",
+   "today": "2026-12-25",
+   "before": [
+    {
+     "id": "a",
+     "name": "Oops",
+     "days": "1111111",
+     "minute": null,
+     "created": "2026-12-25",
+     "ended": null
+    },
+    {
+     "id": "b",
+     "name": "Gym",
+     "days": "1111111",
+     "minute": null,
+     "created": "2026-12-01",
+     "ended": null
+    }
+   ],
+   "text": "Gym",
+   "after": [
+    {
+     "id": "b",
+     "name": "Gym",
+     "days": "1111111",
+     "minute": null,
+     "created": "2026-12-01",
+     "ended": null
+    }
+   ]
+  },
+  {
+   "name": "all deleted",
+   "today": "2026-12-25",
+   "before": [
+    {
+     "id": "a",
+     "name": "Gym",
+     "days": "1111111",
+     "minute": null,
+     "created": "2026-12-01",
+     "ended": null
+    }
+   ],
+   "text": "\n  \n",
+   "after": [
+    {
+     "id": "a",
+     "name": "Gym",
+     "days": "1111111",
+     "minute": null,
+     "created": "2026-12-01",
+     "ended": "2026-12-25"
+    }
+   ]
+  },
+  {
+   "name": "already ended stays ended and is not revived",
+   "today": "2026-12-25",
+   "before": [
+    {
+     "id": "a",
+     "name": "Gym",
+     "days": "1111111",
+     "minute": null,
+     "created": "2026-12-01",
+     "ended": "2026-12-10"
+    }
+   ],
+   "text": "Gym",
+   "after": [
+    {
+     "id": null,
+     "name": "Gym",
+     "days": "1111111",
+     "minute": null,
+     "created": "2026-12-25",
+     "ended": null
+    },
+    {
+     "id": "a",
+     "name": "Gym",
+     "days": "1111111",
+     "minute": null,
+     "created": "2026-12-01",
+     "ended": "2026-12-10"
+    }
+   ]
+  },
+  {
+   "name": "exact repeat ignored",
+   "today": "2026-12-25",
+   "before": [],
+   "text": "Gym\nGym\nGym @ 7:00",
+   "after": [
+    {
+     "id": null,
+     "name": "Gym",
+     "days": "1111111",
+     "minute": null,
+     "created": "2026-12-25",
+     "ended": null
+    },
+    {
+     "id": null,
+     "name": "Gym",
+     "days": "1111111",
+     "minute": 420,
+     "created": "2026-12-25",
+     "ended": null
+    }
+   ]
+  }
+ ],
+ "applies": [
+  {
+   "habit": {
+    "id": "a",
+    "name": "Gym",
+    "days": "1111100",
+    "minute": null,
+    "created": "2026-12-01",
+    "ended": null
+   },
+   "day": "2026-12-25",
+   "applies": true
+  },
+  {
+   "habit": {
+    "id": "a",
+    "name": "Gym",
+    "days": "1111100",
+    "minute": null,
+    "created": "2026-12-01",
+    "ended": null
+   },
+   "day": "2026-12-26",
+   "applies": false
+  },
+  {
+   "habit": {
+    "id": "a",
+    "name": "Gym",
+    "days": "1111111",
+    "minute": null,
+    "created": "2026-12-01",
+    "ended": null
+   },
+   "day": "2026-11-30",
+   "applies": false
+  },
+  {
+   "habit": {
+    "id": "a",
+    "name": "Gym",
+    "days": "1111111",
+    "minute": null,
+    "created": "2026-12-01",
+    "ended": null
+   },
+   "day": "2026-12-01",
+   "applies": true
+  },
+  {
+   "habit": {
+    "id": "a",
+    "name": "Gym",
+    "days": "1111111",
+    "minute": null,
+    "created": "2026-12-01",
+    "ended": "2026-12-25"
+   },
+   "day": "2026-12-24",
+   "applies": true
+  },
+  {
+   "habit": {
+    "id": "a",
+    "name": "Gym",
+    "days": "1111111",
+    "minute": null,
+    "created": "2026-12-01",
+    "ended": "2026-12-25"
+   },
+   "day": "2026-12-25",
+   "applies": false
+  }
+ ],
+ "order": [
+  {
+   "dayStart": 240,
+   "habits": [
+    {
+     "id": "a",
+     "name": "Any time",
+     "days": "1111111",
+     "minute": null,
+     "created": "2026-12-01",
+     "ended": null
+    },
+    {
+     "id": "b",
+     "name": "Late",
+     "days": "1111111",
+     "minute": 60,
+     "created": "2026-12-01",
+     "ended": null
+    },
+    {
+     "id": "c",
+     "name": "Morning",
+     "days": "1111111",
+     "minute": 420,
+     "created": "2026-12-01",
+     "ended": null
+    },
+    {
+     "id": "d",
+     "name": "Also morning",
+     "days": "1111111",
+     "minute": 420,
+     "created": "2026-12-01",
+     "ended": null
+    },
+    {
+     "id": "e",
+     "name": "Any time too",
+     "days": "1111111",
+     "minute": null,
+     "created": "2026-12-01",
+     "ended": null
+    },
+    {
+     "id": "f",
+     "name": "Night",
+     "days": "1111111",
+     "minute": 1290,
+     "created": "2026-12-01",
+     "ended": null
+    }
+   ],
+   "ids": [
+    "c",
+    "d",
+    "f",
+    "b",
+    "a",
+    "e"
+   ]
+  }
+ ],
+ "ticks": [
+  {
+   "name": "last one wins",
+   "text": "2026-12-25\ta\t1\t100\n2026-12-25\ta\t0\t200\n2026-12-25\tb\t1\t150\n",
+   "day": "2026-12-25",
+   "done": [
+    "b"
+   ]
+  },
+  {
+   "name": "highest epoch wins after a merge",
+   "text": "2026-12-25\ta\t0\t200\n2026-12-25\ta\t1\t100\n",
+   "day": "2026-12-25",
+   "done": []
+  },
+  {
+   "name": "tie goes to the later line",
+   "text": "2026-12-25\ta\t0\t100\n2026-12-25\ta\t1\t100\n",
+   "day": "2026-12-25",
+   "done": [
+    "a"
+   ]
+  },
+  {
+   "name": "torn and bad lines are skipped",
+   "text": "2026-12-25\ta\t1\t100\nrubbish\n2026-12-25\tb\t7\t100\n2026-12-25\tc\t1\tx\n\n2026-12-24\td\t1\t100\n2026-12-25\te\t1",
+   "day": "2026-12-25",
+   "done": [
+    "a"
+   ]
+  }
+ ],
+ "takeover": [
+  {
+   "name": "first use of the day",
+   "settings": {
+    "first": true,
+    "every": false,
+    "times": [
+     1260
+    ],
+    "dayStart": 240
+   },
+   "now": {
+    "day": "2026-12-25",
+    "dayMinute": 180,
+    "epoch": 1766610800
+   },
+   "closed": null,
+   "woke": null,
+   "open": 3,
+   "due": true
+  },
+  {
+   "name": "first use, closed yesterday",
+   "settings": {
+    "first": true,
+    "every": false,
+    "times": [
+     1260
+    ],
+    "dayStart": 240
+   },
+   "now": {
+    "day": "2026-12-25",
+    "dayMinute": 180,
+    "epoch": 1766610800
+   },
+   "closed": {
+    "day": "2026-12-24",
+    "dayMinute": 1200,
+    "epoch": 1766585600
+   },
+   "woke": null,
+   "open": 3,
+   "due": true
+  },
+  {
+   "name": "closed this morning",
+   "settings": {
+    "first": true,
+    "every": false,
+    "times": [
+     1260
+    ],
+    "dayStart": 240
+   },
+   "now": {
+    "day": "2026-12-25",
+    "dayMinute": 300,
+    "epoch": 1766618000
+   },
+   "closed": {
+    "day": "2026-12-25",
+    "dayMinute": 180,
+    "epoch": 1766610800
+   },
+   "woke": null,
+   "open": 3,
+   "due": false
+  },
+  {
+   "name": "evening time reached",
+   "settings": {
+    "first": true,
+    "every": false,
+    "times": [
+     1260
+    ],
+    "dayStart": 240
+   },
+   "now": {
+    "day": "2026-12-25",
+    "dayMinute": 1020,
+    "epoch": 1766661200
+   },
+   "closed": {
+    "day": "2026-12-25",
+    "dayMinute": 180,
+    "epoch": 1766610800
+   },
+   "woke": null,
+   "open": 3,
+   "due": true
+  },
+  {
+   "name": "a minute before the evening time",
+   "settings": {
+    "first": true,
+    "every": false,
+    "times": [
+     1260
+    ],
+    "dayStart": 240
+   },
+   "now": {
+    "day": "2026-12-25",
+    "dayMinute": 1019,
+    "epoch": 1766661140
+   },
+   "closed": {
+    "day": "2026-12-25",
+    "dayMinute": 180,
+    "epoch": 1766610800
+   },
+   "woke": null,
+   "open": 3,
+   "due": false
+  },
+  {
+   "name": "evening closed",
+   "settings": {
+    "first": true,
+    "every": false,
+    "times": [
+     1260
+    ],
+    "dayStart": 240
+   },
+   "now": {
+    "day": "2026-12-25",
+    "dayMinute": 1100,
+    "epoch": 1766666000
+   },
+   "closed": {
+    "day": "2026-12-25",
+    "dayMinute": 1021,
+    "epoch": 1766661260
+   },
+   "woke": null,
+   "open": 3,
+   "due": false
+  },
+  {
+   "name": "closed in the same minute it came up",
+   "settings": {
+    "first": true,
+    "every": false,
+    "times": [
+     1260
+    ],
+    "dayStart": 240
+   },
+   "now": {
+    "day": "2026-12-25",
+    "dayMinute": 1020,
+    "epoch": 1766661200
+   },
+   "closed": {
+    "day": "2026-12-25",
+    "dayMinute": 1020,
+    "epoch": 1766661200
+   },
+   "woke": null,
+   "open": 3,
+   "due": false
+  },
+  {
+   "name": "first use is after the evening time: one close settles both",
+   "settings": {
+    "first": true,
+    "every": false,
+    "times": [
+     1260
+    ],
+    "dayStart": 240
+   },
+   "now": {
+    "day": "2026-12-25",
+    "dayMinute": 1100,
+    "epoch": 1766666000
+   },
+   "closed": {
+    "day": "2026-12-25",
+    "dayMinute": 1090,
+    "epoch": 1766665400
+   },
+   "woke": null,
+   "open": 3,
+   "due": false
+  },
+  {
+   "name": "nothing left to do",
+   "settings": {
+    "first": true,
+    "every": false,
+    "times": [
+     1260
+    ],
+    "dayStart": 240
+   },
+   "now": {
+    "day": "2026-12-25",
+    "dayMinute": 1020,
+    "epoch": 1766661200
+   },
+   "closed": {
+    "day": "2026-12-25",
+    "dayMinute": 180,
+    "epoch": 1766610800
+   },
+   "woke": null,
+   "open": 0,
+   "due": false
+  },
+  {
+   "name": "nothing left to do, first use",
+   "settings": {
+    "first": true,
+    "every": false,
+    "times": [
+     1260
+    ],
+    "dayStart": 240
+   },
+   "now": {
+    "day": "2026-12-25",
+    "dayMinute": 180,
+    "epoch": 1766610800
+   },
+   "closed": null,
+   "woke": null,
+   "open": 0,
+   "due": false
+  },
+  {
+   "name": "first off, morning",
+   "settings": {
+    "first": false,
+    "every": false,
+    "times": [
+     1260
+    ],
+    "dayStart": 240
+   },
+   "now": {
+    "day": "2026-12-25",
+    "dayMinute": 180,
+    "epoch": 1766610800
+   },
+   "closed": null,
+   "woke": null,
+   "open": 3,
+   "due": false
+  },
+  {
+   "name": "first off, evening",
+   "settings": {
+    "first": false,
+    "every": false,
+    "times": [
+     1260
+    ],
+    "dayStart": 240
+   },
+   "now": {
+    "day": "2026-12-25",
+    "dayMinute": 1025,
+    "epoch": 1766661500
+   },
+   "closed": null,
+   "woke": null,
+   "open": 3,
+   "due": true
+  },
+  {
+   "name": "no moments at all",
+   "settings": {
+    "first": false,
+    "every": false,
+    "times": [],
+    "dayStart": 240
+   },
+   "now": {
+    "day": "2026-12-25",
+    "dayMinute": 1100,
+    "epoch": 1766666000
+   },
+   "closed": null,
+   "woke": null,
+   "open": 3,
+   "due": false
+  },
+  {
+   "name": "two times passed, one close settles both",
+   "settings": {
+    "first": true,
+    "every": false,
+    "times": [
+     720,
+     1260
+    ],
+    "dayStart": 240
+   },
+   "now": {
+    "day": "2026-12-25",
+    "dayMinute": 1100,
+    "epoch": 1766666000
+   },
+   "closed": {
+    "day": "2026-12-25",
+    "dayMinute": 1050,
+    "epoch": 1766663000
+   },
+   "woke": null,
+   "open": 3,
+   "due": false
+  },
+  {
+   "name": "second time after closing the first",
+   "settings": {
+    "first": true,
+    "every": false,
+    "times": [
+     720,
+     1260
+    ],
+    "dayStart": 240
+   },
+   "now": {
+    "day": "2026-12-25",
+    "dayMinute": 1020,
+    "epoch": 1766661200
+   },
+   "closed": {
+    "day": "2026-12-25",
+    "dayMinute": 500,
+    "epoch": 1766630000
+   },
+   "woke": null,
+   "open": 3,
+   "due": true
+  },
+  {
+   "name": "time after midnight belongs to tonight",
+   "settings": {
+    "first": true,
+    "every": false,
+    "times": [
+     90
+    ],
+    "dayStart": 240
+   },
+   "now": {
+    "day": "2026-12-25",
+    "dayMinute": 1290,
+    "epoch": 1766677400
+   },
+   "closed": {
+    "day": "2026-12-25",
+    "dayMinute": 180,
+    "epoch": 1766610800
+   },
+   "woke": null,
+   "open": 3,
+   "due": true
+  },
+  {
+   "name": "time after midnight, not yet",
+   "settings": {
+    "first": true,
+    "every": false,
+    "times": [
+     90
+    ],
+    "dayStart": 240
+   },
+   "now": {
+    "day": "2026-12-25",
+    "dayMinute": 1200,
+    "epoch": 1766672000
+   },
+   "closed": {
+    "day": "2026-12-25",
+    "dayMinute": 180,
+    "epoch": 1766610800
+   },
+   "woke": null,
+   "open": 3,
+   "due": false
+  },
+  {
+   "name": "every: woke after closing",
+   "settings": {
+    "first": true,
+    "every": true,
+    "times": [
+     1260
+    ],
+    "dayStart": 240
+   },
+   "now": {
+    "day": "2026-12-25",
+    "dayMinute": 300,
+    "epoch": 1766618000
+   },
+   "closed": {
+    "day": "2026-12-25",
+    "dayMinute": 180,
+    "epoch": 1766610800
+   },
+   "woke": 1766618000,
+   "open": 3,
+   "due": true
+  },
+  {
+   "name": "every: closed after waking",
+   "settings": {
+    "first": true,
+    "every": true,
+    "times": [
+     1260
+    ],
+    "dayStart": 240
+   },
+   "now": {
+    "day": "2026-12-25",
+    "dayMinute": 300,
+    "epoch": 1766618000
+   },
+   "closed": {
+    "day": "2026-12-25",
+    "dayMinute": 299,
+    "epoch": 1766617940
+   },
+   "woke": 1766617880,
+   "open": 3,
+   "due": false
+  },
+  {
+   "name": "every is off: waking does nothing",
+   "settings": {
+    "first": true,
+    "every": false,
+    "times": [
+     1260
+    ],
+    "dayStart": 240
+   },
+   "now": {
+    "day": "2026-12-25",
+    "dayMinute": 300,
+    "epoch": 1766618000
+   },
+   "closed": {
+    "day": "2026-12-25",
+    "dayMinute": 180,
+    "epoch": 1766610800
+   },
+   "woke": 1766618000,
+   "open": 3,
+   "due": false
+  },
+  {
+   "name": "every only, never closed",
+   "settings": {
+    "first": false,
+    "every": true,
+    "times": [],
+    "dayStart": 240
+   },
+   "now": {
+    "day": "2026-12-25",
+    "dayMinute": 300,
+    "epoch": 1766618000
+   },
+   "closed": null,
+   "woke": 1766617940,
+   "open": 3,
+   "due": true
+  },
+  {
+   "name": "every only, no wake on record",
+   "settings": {
+    "first": false,
+    "every": true,
+    "times": [],
+    "dayStart": 240
+   },
+   "now": {
+    "day": "2026-12-25",
+    "dayMinute": 300,
+    "epoch": 1766618000
+   },
+   "closed": null,
+   "woke": null,
+   "open": 3,
+   "due": false
+  },
+  {
+   "name": "closed next year by a wrong clock",
+   "settings": {
+    "first": true,
+    "every": false,
+    "times": [
+     1260
+    ],
+    "dayStart": 240
+   },
+   "now": {
+    "day": "2026-12-25",
+    "dayMinute": 180,
+    "epoch": 1766610800
+   },
+   "closed": {
+    "day": "2027-12-25",
+    "dayMinute": 180,
+    "epoch": 1798136000
+   },
+   "woke": null,
+   "open": 3,
+   "due": true
+  },
+  {
+   "name": "flew west: closed on a later date but in the past",
+   "settings": {
+    "first": true,
+    "every": false,
+    "times": [
+     1260
+    ],
+    "dayStart": 240
+   },
+   "now": {
+    "day": "2026-12-25",
+    "dayMinute": 900,
+    "epoch": 1766654000
+   },
+   "closed": {
+    "day": "2026-12-26",
+    "dayMinute": 100,
+    "epoch": 1766650400
+   },
+   "woke": null,
+   "open": 3,
+   "due": false
+  },
+  {
+   "name": "woke in the future is ignored",
+   "settings": {
+    "first": false,
+    "every": true,
+    "times": [],
+    "dayStart": 240
+   },
+   "now": {
+    "day": "2026-12-25",
+    "dayMinute": 300,
+    "epoch": 1766618000
+   },
+   "closed": null,
+   "woke": 1766625200,
+   "open": 3,
+   "due": false
+  }
+ ],
+ "next": [
+  {
+   "settings": {
+    "first": true,
+    "every": false,
+    "times": [
+     1260
+    ],
+    "dayStart": 240
+   },
+   "now": 180,
+   "minutes": 840
+  },
+  {
+   "settings": {
+    "first": true,
+    "every": false,
+    "times": [
+     1260
+    ],
+    "dayStart": 240
+   },
+   "now": 1020,
+   "minutes": 420
+  },
+  {
+   "settings": {
+    "first": true,
+    "every": false,
+    "times": [],
+    "dayStart": 240
+   },
+   "now": 0,
+   "minutes": 1440
+  },
+  {
+   "settings": {
+    "first": true,
+    "every": false,
+    "times": [
+     720,
+     1260
+    ],
+    "dayStart": 240
+   },
+   "now": 100,
+   "minutes": 380
+  },
+  {
+   "settings": {
+    "first": true,
+    "every": false,
+    "times": [
+     90
+    ],
+    "dayStart": 240
+   },
+   "now": 1289,
+   "minutes": 1
+  },
+  {
+   "settings": {
+    "first": true,
+    "every": false,
+    "times": [
+     240
+    ],
+    "dayStart": 240
+   },
+   "now": 0,
+   "minutes": 1440
+  }
+ ],
+ "settings": [
+  {
+   "name": "empty",
+   "text": "",
+   "settings": {
+    "first": true,
+    "every": false,
+    "times": [
+     1260
+    ],
+    "dayStart": 240
+   }
+  },
+  {
+   "name": "all set",
+   "text": "first\t0\nevery\t1\ntimes\t720,1260\ndayStart\t300\n",
+   "settings": {
+    "first": false,
+    "every": true,
+    "times": [
+     720,
+     1260
+    ],
+    "dayStart": 300
+   }
+  },
+  {
+   "name": "no times",
+   "text": "times\t\n",
+   "settings": {
+    "first": true,
+    "every": false,
+    "times": [],
+    "dayStart": 240
+   }
+  },
+  {
+   "name": "unsorted and repeated",
+   "text": "times\t1260,720,1260\n",
+   "settings": {
+    "first": true,
+    "every": false,
+    "times": [
+     720,
+     1260
+    ],
+    "dayStart": 240
+   }
+  },
+  {
+   "name": "bad values read as defaults",
+   "text": "first\tyes\ntimes\t99999\ndayStart\t-5\nnonsense\n",
+   "settings": {
+    "first": true,
+    "every": false,
+    "times": [
+     1260
+    ],
+    "dayStart": 240
+   }
+  }
+ ]
+}
