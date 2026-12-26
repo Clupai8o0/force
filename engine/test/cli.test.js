@@ -226,6 +226,30 @@ test("model and effort options reach both request bodies", async () => {
     assert.equal(gpt.calls[0].body.reasoning.effort, "low");
 });
 
+test("a model named in the settings file is the one asked, and the environment wins", async () => {
+    const keys = `${keyText}\nFORCE_ENGINE_CLAUDE=claude-from-file\nFORCE_ENGINE_GPT=gpt-from-file`;
+    const claude = await invoke(["line", "--models", "claude"], { keys });
+    assert.equal(claude.calls[0].body.model, "claude-from-file");
+    const gpt = await invoke(["line", "--models", "gpt"], { keys });
+    assert.equal(gpt.calls[0].body.model, "gpt-from-file");
+    const both = await invoke(["line", "--models", "claude"], { keys, env: { FORCE_ENGINE_CLAUDE: "claude-from-env" } });
+    assert.equal(both.calls[0].body.model, "claude-from-env");
+    const neither = await invoke(["line", "--models", "claude"], { keys: keyText });
+    assert.equal(neither.calls[0].body.model, "claude-opus-5-6");
+});
+
+test("a model name the account can't use says so and the next model is asked", async () => {
+    const keys = `${keyText}\nFORCE_ENGINE_CLAUDE=claude-not-a-model`;
+    const result = await invoke(["line", "--json"], { keys, responses: { statuses: { "https://api.anthropic.com/v1/messages": 404 } } });
+    const answer = JSON.parse(result.out.join("\n"));
+    assert.equal(result.calls[0].body.model, "claude-not-a-model");
+    assert.equal(answer.by, "gpt");
+    const alone = await invoke(["line", "--json", "--models", "claude"], { keys, responses: { statuses: { "https://api.anthropic.com/v1/messages": 400 } } });
+    const own = JSON.parse(alone.out.join("\n"));
+    assert.equal(own.from, "record");
+    assert.equal(own.why, "claude: bad");
+});
+
 test("Claude limit falls through to GPT", async () => {
     const result = await invoke(["line"], { keys: keyText, responses: { statuses: { "https://api.anthropic.com/v1/messages": 429 } } });
     assert.deepEqual(result.out, ["Floss was left open on Wednesday and Thursday."]);

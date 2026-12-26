@@ -44,7 +44,7 @@ became a reflex — scroll, tick, close.
 
 ## 0b. What Force is now (25 Dec 2026)
 
-Sixteen decisions that change the ones below. Where they disagree with an older decision, these win.
+Seventeen decisions that change the ones below. Where they disagree with an older decision, these win.
 
 ### D25 — Force is a habit tracker: one daily checklist
 The owner's call, in their words: *"Make force the habit tracker. Focusing on just the core feature
@@ -308,6 +308,23 @@ ticked 3, left open 2: Sunday 20 December and Tuesday 22 December.`
   in its facts, so an old habit called `Monday` can't let a Monday into a review.
 - **The apps don't change.** The list file already kept these habits. One made and taken off on the same day
   is not kept, so it is in no review.
+
+### D41 — The engine's model is a setting, changed by hand
+The owner's call (26 Dec 2026), told that Claude's default model needs the account to keep data for 30 days:
+*"it's honestly okay but we can let users change it manually in settings."*
+
+The engine asks `claude-opus-5-6` first, then `gpt-6.3-astra`. Each name is one line in the engine's settings
+file, `~/.config/force/engine.env`: `FORCE_ENGINE_CLAUDE=claude-opus-5-5` asks Opus 5.5 from the next run.
+
+- **Opus 5.6 stays the default.** It needs the Anthropic account to keep what it is sent for 30 days. The
+  owner is fine with that.
+- **Someone who isn't changes one line.** Opus 5.5 runs on an account that keeps nothing.
+- **The line is in the engine's file, not in an app's Settings.** No app runs the engine (D37) or shows its
+  words (D39), so a row there would change nothing that app does. Where the choice goes once the engine
+  reaches the apps is open with the rest of D39.
+- **The name is sent as typed.** There is no list of allowed names to fall out of date. One the account can't
+  use is not guessed around: the answer's `why` says `claude: bad`, GPT is asked next, and with no model the
+  record's own sentence is used.
 
 ---
 

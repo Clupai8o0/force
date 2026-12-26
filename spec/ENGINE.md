@@ -322,9 +322,15 @@ Tried in this order, each only when it has a key. `FORCE_ENGINE_MODELS` changes 
 | Model | `claude-opus-5-6` (`FORCE_ENGINE_CLAUDE`) | `gpt-6.3-astra` (`FORCE_ENGINE_GPT`) |
 | Address | `https://api.anthropic.com/v1/messages` | `https://api.openai.com/v1/responses` |
 
-Keys come from the environment, or from `~/.config/force/engine.env` (`NAME=value` a line). Never
-from the repo, and never printed. `FORCE_ENGINE_EFFORT` (`medium`) and `FORCE_ENGINE_SECONDS` (`60`,
-at most `600`; one that is not a number above zero is `60`) apply to both.
+Keys, and every setting named here, come from the environment, or from `~/.config/force/engine.env`
+(`NAME=value` a line), the engine's settings file. The environment wins. Keys are never read from the
+repo, and never printed. `FORCE_ENGINE_EFFORT` (`medium`) and `FORCE_ENGINE_SECONDS` (`60`, at most
+`600`; one that is not a number above zero is `60`) apply to both.
+
+The model is a setting, changed by hand (D41): `FORCE_ENGINE_CLAUDE=claude-opus-5-5` in that file asks
+Opus 5.5 from the next run. `claude-opus-5-6` needs the Anthropic account to keep what it is sent for
+30 days; Opus 5.5 does not. The name is sent as typed, with no list to check it against. One the
+account can't use gives `claude: bad`, and the next model is asked.
 
 The file is opened only when a model may be asked: something is earned, and the models are not
 `none`. So a file that can't be read never stops a day with nothing to say, or a run that asks
