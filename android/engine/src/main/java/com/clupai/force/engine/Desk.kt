@@ -79,21 +79,23 @@ class Desk(
     }
 
     // Every ask reads first. The list in hand may have changed since, and asking about it would be paid for twice.
-    private fun fresh(then: (Record?) -> Unit) {
+    // An ask starts here, so this is where leaving is counted from: the app can leave while the list is read.
+    private fun fresh(then: (Record?, Long) -> Unit) {
+        val left = aways.get()
         reads.execute {
             val now = read()
             main.execute {
                 listed = now
-                then((now as? Listed.Has)?.record)
+                then((now as? Listed.Has)?.record, left)
                 onChange()
             }
         }
     }
 
     fun front() {
-        fresh { now ->
+        fresh { now, left ->
             if (now != null) {
-                want(now, null)
+                want(now, null, left)
             }
         }
     }
@@ -108,9 +110,9 @@ class Desk(
             look(span, again = true)
             return
         }
-        fresh { now ->
+        fresh { now, left ->
             if (now != null) {
-                want(now, null, again = true)
+                want(now, null, left, again = true)
             }
         }
     }
@@ -118,18 +120,18 @@ class Desk(
     private fun look(span: Int, again: Boolean) {
         opening.add(span)
         onChange()
-        fresh { now ->
+        fresh { now, left ->
             opening.remove(span)
             if (now == null) {
                 reviews.remove(span)
             } else {
                 reviews[span] = now
-                want(now, span, again)
+                want(now, span, left, again)
             }
         }
     }
 
-    private fun want(about: Record, span: Int?, again: Boolean = false) {
+    private fun want(about: Record, span: Int?, left: Long, again: Boolean = false) {
         val sent = about.message(span) ?: return
         if (again) {
             answers.remove(sent)
@@ -138,7 +140,6 @@ class Desk(
             return
         }
         val started = generation
-        val left = aways.get()
         asks.execute {
             val answer = calledOffAfter(left) { available ->
                 if (span == null) {
@@ -166,8 +167,7 @@ class Desk(
         }
         talking = true
         onChange()
-        val left = aways.get()
-        fresh { now ->
+        fresh { now, left ->
             if (now == null) {
                 // The list went while they wrote. Today says why, and nothing was sent.
                 talking = false
@@ -185,7 +185,7 @@ class Desk(
                 }
             }
             // Today is showing, so a list that changed gets its line as it would on coming to the front.
-            want(now, null)
+            want(now, null, left)
         }
         return true
     }

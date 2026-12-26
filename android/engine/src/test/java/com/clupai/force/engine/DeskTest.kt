@@ -428,6 +428,30 @@ class DeskTest {
     }
 
     @Test
+    fun leavingWhileTheListIsStillBeingReadCountsTheSame() {
+        twoModels { throw ModelException("down") }
+        val reads = Held()
+        val desk = desk(reads = reads)
+        desk.front()
+        desk.away()
+        reads.next()
+        assertEquals("claude: down", desk.line.answer().why)
+        desk.open(7)
+        desk.away()
+        reads.next()
+        assertEquals("claude: down", desk.review(7)!!.answer().why)
+        desk.again(null)
+        desk.away()
+        reads.next()
+        assertTrue(desk.ask("why"))
+        desk.away()
+        reads.next()
+        assertEquals("claude: down", (desk.talk.last() as Entry.Back).answer.why)
+        assertEquals(List(4) { "claude" }, asked)
+        assertFalse(Thread.currentThread().isInterrupted)
+    }
+
+    @Test
     fun aModelThatFailsWithTheAppInFrontHandsOverToTheNext() {
         twoModels { throw ModelException("down") }
         val asks = Held()

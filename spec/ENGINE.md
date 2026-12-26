@@ -501,7 +501,7 @@ An ask under way when the app leaves the front goes on, and on the iPhone it is 
 But a model that fails once the app has left the front is the last one asked. A call the phone cut
 short looks like a model that is down, and the next model would be paid for an answer nobody is
 looking at. The answer is then the record's own, and its `why` names the models that were asked
-and no other.
+and no other. An ask starts at the tap: leaving while its list is still being read counts the same.
 
 **The `why`, in words.** Under words that are not a model's the app says why, in the words of
 [SCREENS.md](SCREENS.md), The note. The cases are the group `notes` in `engine/cases.json`: an

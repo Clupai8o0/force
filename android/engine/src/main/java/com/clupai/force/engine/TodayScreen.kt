@@ -46,7 +46,13 @@ internal class TodayScreen(
     }
     private val ask = context.wideButton(context.getText(R.string.action_ask), filled = true) {
         // The box keeps the words until they are sent. With no list to read then, nothing is.
-        app.desk.ask(question.text.toString()) { question.text.clear() }
+        val words = question.text.toString()
+        app.desk.ask(words) {
+            // Words written since the tap were not sent, so they stay.
+            if (question.text.toString() == words) {
+                question.text.clear()
+            }
+        }
     }
     private val links = pair(
         context.quietButton(context.getText(R.string.what_is_sent), sent).apply { background = context.pressable(null) },
