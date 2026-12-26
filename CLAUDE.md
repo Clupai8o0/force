@@ -7,11 +7,12 @@ on the phones, **Force Engine** (D43), and a command on the Mac. Force itself ne
 
 ## What wins
 
-1. [`FORCE-V2.md`](FORCE-V2.md): the decision record. Section 0b (D25 to D48) is what Force is now. New
+1. [`FORCE-V2.md`](FORCE-V2.md): the decision record. Section 0b (D25 to D51) is what Force is now. New
    decisions go there, numbered, with the reasoning.
 2. [`spec/CORE.md`](spec/CORE.md) and [`spec/SCREENS.md`](spec/SCREENS.md): the rules, files, screens and every
    word on them. [`spec/vectors.json`](spec/vectors.json) is the shared test cases.
    [`spec/ENGINE.md`](spec/ENGINE.md) is the engine's rules, with its cases in `engine/cases.json`.
+   [`spec/SERVER.md`](spec/SERVER.md) is the rules of Force Engine's server.
 3. The code.
 
 Not decided? Ask, or write it under "Open" below. Don't build it quietly.
@@ -31,6 +32,7 @@ Not decided? Ask, or write it under "Open" below. Don't build it quietly.
 | `android/app` | the Android app: plain Views, no libraries |
 | `android/shared` | the colours, the theme and the plain views, built into both Android apps |
 | `engine/` | the AI engine (D37): plain JavaScript on Node, no packages. Never part of Force |
+| `server/` | Force Engine's server (D49): plain JavaScript for Cloudflare Workers, no packages. Not deployed |
 | `apple/Sources/force-record` | prints the record the engine reads. Never shipped |
 | `apple/Sources/ForceEngine` | the engine again in Swift (D43), with what Force Engine asks and when |
 | `apple/Engine` | Force Engine for the iPhone |
@@ -48,6 +50,7 @@ Not decided? Ask, or write it under "Open" below. Don't build it quietly.
 ./force iphone engine    # the same for Force Engine (also: android engine). Force goes on first
 ./force shots DIR  # Mac screens as pictures, without touching the display
 ./force engine line   # what the engine would say (also: review 7, talk "…", facts line, record)
+./force server        # Force Engine's server on this Mac, with made-up models. It costs nothing
 ```
 
 - Needs Xcode 27, `xcodegen`, Java 21, the Android SDK and Node 22. Warnings are errors on both sides.
@@ -77,6 +80,9 @@ Not decided? Ask, or write it under "Open" below. Don't build it quietly.
   `~/.config/force/engine.env`, never in the repo and never printed; on a phone the person types their own,
   kept in the Keychain or locked by the Android Keystore, and never shown again. A model is sent habit
   names, their days and what was said in a talk, and nothing else (D38).
+- **The server keeps nothing that was asked** (D49, `spec/SERVER.md`): no message, answer, habit name, address,
+  code, token or key in its tables or its log. It asks one model once, counts before it asks, and is shut when a
+  setting is wrong. Everything else is decided on the phone.
 - **Force Engine asks a model only when the rules say so** (`spec/ENGINE.md`, On the phones): never without
   a key, never when nothing is earned, never twice for the same message while its answer is in hand. Each
   ask spends the person's money. `Desk` decides, and it is tested on both phones. The Android service that
@@ -131,10 +137,12 @@ Not decided? Ask, or write it under "Open" below. Don't build it quietly.
   screens ever show the line is not decided.
 - **Force Engine, taken as the plain choice and not asked (D43):** its name, and that opening it asks for the
   line.
-- **Force Engine, a server for the key (D47).** Planned, and nothing of it is built: the person's own key
-  stays. Before any of it is built: what the account is, where the key is kept, and who pays for each ask.
-- **The engine for anyone but the owner.** Habit names go to Anthropic and OpenAI (D38). What another person
-  is told and asked before theirs do is not decided.
+- **Force Engine's server (D49 to D51) is built and not deployed.** No build has its address, so no phone shows
+  Sign in. What it needs first is in `plans/engine-server.md`. Taken as the plain choice and not asked: a code by
+  email, Cloudflare, a list of who can sign in, the size of the two limits, and the words of the first screen.
+- **Paying for yourself (D51).** The price and the way. Both stores would want it done through them.
+- **The engine for anyone but the owner, on their own key.** The server asks for a yes first (D49). A saved key
+  is taken as one, and a store may not agree.
 - **The engine with a real model.** Tested with made-up answers only, on the Mac and on the phones. The
   first run on real keys should be read by a person: `./force engine line --json`, and the first line on
   each phone.
