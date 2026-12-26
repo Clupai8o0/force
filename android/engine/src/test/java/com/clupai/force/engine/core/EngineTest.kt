@@ -94,6 +94,23 @@ class EngineTest {
     }
 
     @Test
+    fun anAskThatWasCalledOffAsksNobodyElse() {
+        val first = Model("claude") { _, _ ->
+            Thread.currentThread().interrupt()
+            throw ModelException("timeout")
+        }
+        val next = Fake(valid, name = "gpt")
+        try {
+            val answer = Engine.line(record, listOf(first, next.model))
+            assertEquals("record", answer.from)
+            assertEquals("claude: timeout", answer.why)
+            assertTrue(next.calls.isEmpty())
+        } finally {
+            Thread.interrupted()
+        }
+    }
+
+    @Test
     fun lineReportsProviderFailuresWithoutLeakingErrorText() {
         val first = Fake(ModelException("auth"))
         val next = Fake(ModelException("limit"), name = "gpt")

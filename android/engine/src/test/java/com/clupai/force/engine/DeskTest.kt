@@ -28,6 +28,10 @@ class DeskTest {
         fun next() {
             work.removeFirst().run()
         }
+
+        fun last() {
+            work.removeLast().run()
+        }
     }
 
     private fun list(marks: String): Listed.Has {
@@ -68,7 +72,10 @@ class DeskTest {
             assertEquals(missing, desk.listed)
             assertEquals(Place.Empty, desk.line)
             desk.open(7)
+            assertNull(desk.review(7))
             desk.again(null)
+            desk.again(28)
+            assertNull(desk.review(28))
             assertFalse(desk.ask("why"))
         }
         assertEquals(0, loads)
@@ -224,34 +231,242 @@ class DeskTest {
         desk.open(7)
         desk.open(7)
         desk.open(28)
-        assertEquals("model", desk.review(7).answer().from)
-        assertEquals("model", desk.review(28).answer().from)
+        assertEquals("model", desk.review(7)!!.answer().from)
+        assertEquals("model", desk.review(28)!!.answer().from)
         val week = Engine.sent(quiet.record, "review", 7)
         val month = Engine.sent(quiet.record, "review", 28)
         assertEquals(listOf(week, month), calls)
         desk.again(7)
         desk.open(28)
         assertEquals(listOf(week, month, week), calls)
+        // Changed settings close a review. It takes a tap to pay for it again.
         desk.forget()
+        assertNull(desk.review(7))
+        assertNull(desk.review(28))
         desk.open(28)
         assertEquals(listOf(week, month, week, month), calls)
+        assertNull(desk.review(7))
     }
 
     @Test
-    fun theReviewTheyOpenedCanFinishAfterAFreshReadWithoutAnotherAsk() {
+    fun aReviewStaysTheOneThatWasTapped() {
         source = quiet
         reply = "Floss was ticked."
         val asks = Held()
         val desk = desk(asks = asks)
+        assertNull(desk.review(7))
         desk.front()
         desk.open(7)
+        assertEquals(Place.Asking, desk.review(7))
         source = list("o")
         desk.front()
         asks.next()
-        assertEquals(Place.Empty, desk.review(7))
-        assertEquals(reply, desk.review(7, quiet.record).answer().text)
+        assertEquals(reply, desk.review(7)!!.answer().text)
         assertEquals(0, asks.size)
         assertEquals(1, calls.size)
+        // The next tap is about the list as it is then.
+        desk.open(7)
+        assertEquals(Place.Empty, desk.review(7))
+        assertEquals(1, calls.size)
+    }
+
+    @Test
+    fun aReviewTapReadsTheListBeforeItAsks() {
+        source = quiet
+        reply = "Floss was ticked."
+        val reads = Held()
+        val desk = desk(reads = reads)
+        desk.front()
+        reads.next()
+        // The list changed behind the app, and nobody has looked since.
+        source = earned
+        desk.open(7)
+        assertEquals(Place.Asking, desk.review(7))
+        assertEquals(quiet, desk.listed)
+        assertTrue(calls.isEmpty())
+        reads.next()
+        assertEquals(earned, desk.listed)
+        // The review is asked for. The line is not: Today is not the screen in front.
+        assertEquals(listOf(Engine.sent(earned.record, "review", 7)), calls)
+        source = quiet
+        desk.again(7)
+        assertEquals(Place.Asking, desk.review(7))
+        assertEquals(1, calls.size)
+        reads.next()
+        assertEquals(Engine.sent(quiet.record, "review", 7), calls.last())
+        assertEquals(2, calls.size)
+    }
+
+    @Test
+    fun aTapThatFindsNoListOpensNoReview() {
+        source = quiet
+        reply = "Floss was ticked."
+        val desk = desk()
+        desk.front()
+        desk.open(7)
+        assertEquals(reply, desk.review(7)!!.answer().text)
+        for (missing in listOf(Listed.NoList, Listed.NotFound, Listed.Unreadable)) {
+            source = missing
+            desk.again(7)
+            assertNull(desk.review(7))
+            desk.open(28)
+            assertNull(desk.review(28))
+            assertEquals(missing, desk.listed)
+        }
+        assertEquals(1, calls.size)
+    }
+
+    @Test
+    fun askAgainReadsTheListFirst() {
+        val reads = Held()
+        val desk = desk(reads = reads)
+        desk.front()
+        reads.next()
+        assertEquals(1, calls.size)
+        source = quiet
+        desk.again(null)
+        assertEquals(1, calls.size)
+        reads.next()
+        // Nothing is earned on the list as it is now, so nobody is asked.
+        assertEquals(1, calls.size)
+        assertEquals(Place.Empty, desk.line)
+    }
+
+    @Test
+    fun aTalkIsAboutTheListReadWhenItWasSent() {
+        source = quiet
+        val reads = Held()
+        val desk = desk(reads = reads)
+        desk.front()
+        reads.next()
+        source = earned
+        var sent = 0
+        assertTrue(desk.ask("why?") { sent++ })
+        assertTrue(desk.talking)
+        assertFalse(desk.ask("wait"))
+        assertTrue(desk.talk.isEmpty())
+        assertTrue(calls.isEmpty())
+        assertEquals(0, sent)
+        reads.next()
+        assertEquals(1, sent)
+        assertFalse(desk.talking)
+        assertEquals(Entry.Yours("why?"), desk.talk.first())
+        assertEquals(Engine.sent(earned.record, "talk", message = "why?"), calls.first())
+        // Today is in front, so the list that was found gets its line too.
+        assertEquals(reply, desk.line.answer().text)
+        assertTrue(Engine.sent(earned.record, "line") in calls)
+    }
+
+    @Test
+    fun wordsWrittenForAListThatIsGoneAreNotSent() {
+        source = quiet
+        val reads = Held()
+        val desk = desk(reads = reads)
+        desk.front()
+        reads.next()
+        source = Listed.Unreadable
+        var sent = 0
+        assertTrue(desk.ask("why?") { sent++ })
+        assertTrue(desk.talking)
+        reads.next()
+        assertFalse(desk.talking)
+        assertTrue(desk.talk.isEmpty())
+        assertEquals(0, sent)
+        assertEquals(0, loads)
+        assertEquals(Listed.Unreadable, desk.listed)
+    }
+
+    @Test
+    fun aForgottenAnswerThatLandsLastDoesNotReplaceTheNewOne() {
+        val asks = Held()
+        val desk = desk(asks = asks)
+        desk.front()
+        desk.forget()
+        desk.front()
+        assertEquals(2, asks.size)
+        asks.last()
+        assertEquals(reply, desk.line.answer().text)
+        reply = "Floss was left open."
+        asks.next()
+        assertEquals("Floss was left open on Wednesday and Thursday.", desk.line.answer().text)
+        assertEquals(2, calls.size)
+    }
+
+    private val asked = mutableListOf<String>()
+
+    private fun twoModels(first: () -> String) {
+        available = listOf(
+            Model("claude") { _, _ ->
+                asked.add("claude")
+                first()
+            },
+            Model("gpt") { _, _ ->
+                asked.add("gpt")
+                reply
+            },
+        )
+    }
+
+    @Test
+    fun aModelThatFailsAfterTheAppLeftIsTheLastOneAsked() {
+        twoModels { throw ModelException("down") }
+        val asks = Held()
+        val desk = desk(asks = asks)
+        desk.front()
+        desk.away()
+        asks.next()
+        assertEquals(listOf("claude"), asked)
+        assertEquals("record", desk.line.answer().from)
+        assertEquals("claude: down", desk.line.answer().why)
+        // The mark was that ask's alone: the thread and the next ask are not called off.
+        assertFalse(Thread.currentThread().isInterrupted)
+        desk.again(null)
+        asks.next()
+        assertEquals(listOf("claude", "claude", "gpt"), asked)
+        assertEquals("model", desk.line.answer().from)
+        assertEquals("gpt", desk.line.answer().by)
+    }
+
+    @Test
+    fun aModelThatFailsWithTheAppInFrontHandsOverToTheNext() {
+        twoModels { throw ModelException("down") }
+        val asks = Held()
+        val desk = desk(asks = asks)
+        desk.away()
+        desk.front()
+        asks.next()
+        assertEquals(listOf("claude", "gpt"), asked)
+        assertEquals("gpt", desk.line.answer().by)
+    }
+
+    @Test
+    fun anAnswerThatLandsAfterTheAppLeftIsKept() {
+        twoModels { reply }
+        val asks = Held()
+        val desk = desk(asks = asks)
+        desk.front()
+        desk.away()
+        asks.next()
+        assertEquals(listOf("claude"), asked)
+        assertEquals("claude", desk.line.answer().by)
+        assertEquals(reply, desk.line.answer().text)
+    }
+
+    @Test
+    fun aTalkLeftBehindAsksNobodyElseEither() {
+        source = quiet
+        twoModels { throw ModelException("timeout") }
+        val asks = Held()
+        val desk = desk(asks = asks)
+        desk.front()
+        assertTrue(desk.ask("why?"))
+        desk.away()
+        asks.next()
+        assertEquals(listOf("claude"), asked)
+        val back = (desk.talk.last() as Entry.Back).answer
+        assertNull(back.text)
+        assertEquals("claude: timeout", back.why)
+        assertFalse(desk.talking)
     }
 
     @Test

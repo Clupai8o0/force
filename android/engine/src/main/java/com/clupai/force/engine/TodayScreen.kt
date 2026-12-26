@@ -45,9 +45,8 @@ internal class TodayScreen(
         setHint(R.string.ask_hint)
     }
     private val ask = context.wideButton(context.getText(R.string.action_ask), filled = true) {
-        if (app.desk.ask(question.text.toString())) {
-            question.text.clear()
-        }
+        // The box keeps the words until they are sent. With no list to read then, nothing is.
+        app.desk.ask(question.text.toString()) { question.text.clear() }
     }
     private val links = pair(
         context.quietButton(context.getText(R.string.what_is_sent), sent).apply { background = context.pressable(null) },

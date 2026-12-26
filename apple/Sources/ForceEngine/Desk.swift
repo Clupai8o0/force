@@ -26,7 +26,11 @@ public final class Desk
 
     private var answers: [String: Answer] = [:]
     private var asking: Set<String> = []
+    // The list each open review is about, by its span.
+    private var reviews: [Int: EngineRecord] = [:]
     @ObservationIgnored private var generation = 0
+    // How many times the app has left the front.
+    @ObservationIgnored private var aways = 0
     @ObservationIgnored private let read: @MainActor () -> Listed
     @ObservationIgnored private let models: @MainActor () -> [EngineModel]
 
@@ -37,24 +41,29 @@ public final class Desk
     }
 
     public var line: Place {
-        place(nil)
-    }
-
-    public func review(_ span: Int) -> Place
-    {
-        place(span)
-    }
-
-    /// The review that was opened. A read can land while it is open, and must not leave it asking for good.
-    public func review(_ span: Int, at record: EngineRecord) -> Place
-    {
-        guard let sent = Engine.sent(record, ask: .review, span: span) else {
+        guard case .record(let record) = listed else {
             return .empty
         }
-        if let answer = answers[sent] {
-            return .words(answer)
+        return place(message(record, nil))
+    }
+
+    /// The review that was tapped, about the list read at that tap. A list read later does not change it.
+    /// Nil when there is none: nothing was tapped, or there was no list to review.
+    public func review(_ span: Int) -> Place?
+    {
+        reviews[span].map { place(message($0, span)) }
+    }
+
+    /// The talk so far, as a model is given it again with the next words.
+    public var said: [Turn] {
+        talk.compactMap { entry -> Turn? in
+            switch entry {
+            case .yours(let text):
+                return Turn(who: .you, text: text)
+            case .back(let answer):
+                return answer.text.map { Turn(who: .force, text: $0) }
+            }
         }
-        return .asking
     }
 
     /// Whether a model is being asked right now.
@@ -62,17 +71,14 @@ public final class Desk
         talking || !asking.isEmpty
     }
 
-    private func message(_ span: Int?) -> String?
+    private func message(_ record: EngineRecord, _ span: Int?) -> String?
     {
-        guard case .record(let record) = listed else {
-            return nil
-        }
-        return Engine.sent(record, ask: span == nil ? .line : .review, span: span ?? 7)
+        Engine.sent(record, ask: span == nil ? .line : .review, span: span ?? 7)
     }
 
-    private func place(_ span: Int?) -> Place
+    private func place(_ sent: String?) -> Place
     {
-        guard let sent = message(span) else {
+        guard let sent else {
             return .empty
         }
         if let answer = answers[sent] {
@@ -81,15 +87,33 @@ public final class Desk
         return .asking
     }
 
-    private func want(_ span: Int?) -> Task<Void, Never>?
+    // Every ask reads first. The list in hand may have changed since, and asking about it would be paid for twice.
+    private func fresh() -> EngineRecord?
     {
-        guard case .record(let record) = listed, let sent = message(span),
-              answers[sent] == nil, !asking.contains(sent) else {
+        let now = read()
+        if listed != now {
+            listed = now
+        }
+        guard case .record(let record) = now else {
+            return nil
+        }
+        return record
+    }
+
+    private func want(_ record: EngineRecord, _ span: Int?, again: Bool = false) -> Task<Void, Never>?
+    {
+        guard let sent = message(record, span) else {
+            return nil
+        }
+        if again {
+            answers.removeValue(forKey: sent)
+        }
+        guard answers[sent] == nil, !asking.contains(sent) else {
             return nil
         }
         asking.insert(sent)
         let call = generation
-        let models = models()
+        let models = calledOff(models())
         return Task {
             let answer: Answer
             if let span {
@@ -108,44 +132,82 @@ public final class Desk
 
     @discardableResult public func front() -> Task<Void, Never>?
     {
-        listed = read()
-        return want(nil)
+        guard let record = fresh() else {
+            return nil
+        }
+        return want(record, nil)
     }
 
+    /// A review was tapped. With no list to read there is no review, and nobody is asked.
     @discardableResult public func open(_ span: Int) -> Task<Void, Never>?
     {
-        want(span)
+        look(span, again: false)
     }
 
     @discardableResult public func again(_ span: Int?) -> Task<Void, Never>?
     {
-        if let sent = message(span) {
-            answers.removeValue(forKey: sent)
+        if let span {
+            return look(span, again: true)
         }
-        return want(span)
+        guard let record = fresh() else {
+            return nil
+        }
+        return want(record, nil, again: true)
     }
 
+    private func look(_ span: Int, again: Bool) -> Task<Void, Never>?
+    {
+        guard let record = fresh() else {
+            reviews[span] = nil
+            return nil
+        }
+        reviews[span] = record
+        return want(record, span, again: again)
+    }
+
+    /// Nil when nothing was sent: no words, a talk under way, or no list to read. The box keeps the words then.
     @discardableResult public func ask(_ words: String) -> Task<Void, Never>?
     {
         let words = EngineText.trim(words)
-        guard !words.isEmpty, !talking, case .record(let record) = listed else {
+        guard !words.isEmpty, !talking, case .record = listed, let record = fresh() else {
             return nil
         }
-        let said = talk.compactMap { entry -> Turn? in
-            switch entry {
-            case .yours(let text):
-                return Turn(who: .you, text: text)
-            case .back(let answer):
-                return answer.text.map { Turn(who: .force, text: $0) }
-            }
-        }
+        let earlier = said
         talk.append(.yours(words))
         talking = true
-        let models = models()
-        return Task {
-            let answer = await Engine.talk(record, message: words, said: said, models: models)
+        let models = calledOff(models())
+        let task = Task {
+            let answer = await Engine.talk(record, message: words, said: earlier, models: models)
             talk.append(.back(answer))
             talking = false
+        }
+        // Today is showing, so a list that changed gets its line as it would on coming to the front.
+        _ = want(record, nil)
+        return task
+    }
+
+    /// The app left the front. An ask under way goes on, but a model that fails from now is the last one asked.
+    public func away()
+    {
+        aways += 1
+    }
+
+    // A call the phone cut short looks like a model that is down. The next model would be paid for an
+    // answer nobody is looking at, so the ask is called off, and the engine asks nobody else.
+    private func calledOff(_ models: [EngineModel]) -> [EngineModel]
+    {
+        let left = aways
+        return models.map { model in
+            EngineModel(name: model.name) { [weak self] system, user in
+                do {
+                    return try await model.ask(system, user)
+                } catch {
+                    if await self?.aways != left {
+                        withUnsafeCurrentTask { $0?.cancel() }
+                    }
+                    throw error
+                }
+            }
         }
     }
 
@@ -154,5 +216,6 @@ public final class Desk
         generation += 1
         answers.removeAll()
         asking.removeAll()
+        reviews.removeAll()
     }
 }

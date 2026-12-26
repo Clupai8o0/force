@@ -7,6 +7,7 @@ import com.clupai.force.engine.core.Record
 import com.clupai.force.engine.core.Turn
 import com.clupai.force.engine.core.jsTrim
 import java.util.concurrent.Executor
+import java.util.concurrent.atomic.AtomicLong
 
 sealed interface Place {
     data object Empty : Place
@@ -19,7 +20,7 @@ sealed interface Entry {
     data class Back(val answer: Answer) : Entry
 }
 
-/** Only the main thread touches the answers, the pending messages and the talk. */
+/** Only the main thread touches the answers, the pending messages, the reviews and the talk. */
 class Desk(
     private val read: () -> Listed,
     private val models: () -> List<Model>,
@@ -30,21 +31,42 @@ class Desk(
     var onChange: () -> Unit = {}
     var listed: Listed? = null
         private set
-    private val record get() = (listed as? Listed.Has)?.record
     private val answers = mutableMapOf<String, Answer>()
     private val pending = mutableSetOf<String>()
     private var generation = 0L
+
+    // The list each open review is about, by its span, and the reviews whose list is being read.
+    private val reviews = mutableMapOf<Int, Record>()
+    private val opening = mutableSetOf<Int>()
+
+    // How many times the app has left the front. The asking threads read it.
+    private val aways = AtomicLong()
     private val entries = mutableListOf<Entry>()
     val talk: List<Entry> get() = entries
     var talking = false
         private set
 
-    val line: Place get() = place(record?.message(null))
+    val line: Place get() = place((listed as? Listed.Has)?.record?.message(null))
 
-    fun review(span: Int): Place = review(span, record)
+    /**
+     * The review that was tapped, about the list read at that tap. A list read later does not change it.
+     * Null when there is none: nothing was tapped, or there was no list to review.
+     */
+    fun review(span: Int): Place? {
+        if (span in opening) {
+            return Place.Asking
+        }
+        return reviews[span]?.let { place(it.message(span)) }
+    }
 
-    // A read can land while a review is open. Finish the request they tapped, without buying a second one.
-    internal fun review(span: Int, at: Record?): Place = place(at?.message(span))
+    /** The talk so far, as a model is given it again with the next words. */
+    val said: List<Turn>
+        get() = entries.mapNotNull { entry ->
+            when (entry) {
+                is Entry.Yours -> Turn("you", entry.text)
+                is Entry.Back -> entry.answer.text?.let { Turn("force", it) }
+            }
+        }
 
     private fun Record.message(span: Int?): String? =
         if (span == null) Engine.sent(this, "line") else Engine.sent(this, "review", span)
@@ -56,49 +78,75 @@ class Desk(
         return answers[sent]?.let { Place.Words(it) } ?: Place.Asking
     }
 
-    // Read first. The list in hand may have changed since, and asking about it would be paid for twice.
-    fun front() {
+    // Every ask reads first. The list in hand may have changed since, and asking about it would be paid for twice.
+    private fun fresh(then: (Record?) -> Unit) {
         reads.execute {
-            val fresh = read()
+            val now = read()
             main.execute {
-                listed = fresh
+                listed = now
+                then((now as? Listed.Has)?.record)
                 onChange()
-                look(null)
             }
         }
     }
 
+    fun front() {
+        fresh { now ->
+            if (now != null) {
+                want(now, null)
+            }
+        }
+    }
+
+    /** A review was tapped. With no list to read there is no review, and nobody is asked. */
     fun open(span: Int) {
-        look(span)
+        look(span, again = false)
     }
 
     fun again(span: Int?) {
-        look(span, again = true)
-    }
-
-    private fun look(span: Int?, again: Boolean = false) {
-        val current = record ?: return
-        val sent = current.message(span) ?: return
-        if (again) {
-            answers.remove(sent)
+        if (span != null) {
+            look(span, again = true)
+            return
         }
-        want(sent) { available ->
-            if (span == null) {
-                Engine.line(current, available)
-            } else {
-                Engine.review(current, span, available)
+        fresh { now ->
+            if (now != null) {
+                want(now, null, again = true)
             }
         }
     }
 
-    private fun want(sent: String, ask: (List<Model>) -> Answer) {
+    private fun look(span: Int, again: Boolean) {
+        opening.add(span)
+        onChange()
+        fresh { now ->
+            opening.remove(span)
+            if (now == null) {
+                reviews.remove(span)
+            } else {
+                reviews[span] = now
+                want(now, span, again)
+            }
+        }
+    }
+
+    private fun want(about: Record, span: Int?, again: Boolean = false) {
+        val sent = about.message(span) ?: return
+        if (again) {
+            answers.remove(sent)
+        }
         if (sent in answers || !pending.add(sent)) {
             return
         }
         val started = generation
-        onChange()
+        val left = aways.get()
         asks.execute {
-            val answer = ask(models())
+            val answer = calledOffAfter(left) { available ->
+                if (span == null) {
+                    Engine.line(about, available)
+                } else {
+                    Engine.review(about, span, available)
+                }
+            }
             main.execute {
                 // After a settings change the same message may already be in flight again.
                 if (started == generation) {
@@ -110,36 +158,71 @@ class Desk(
         }
     }
 
-    fun ask(words: String): Boolean {
-        val current = record ?: return false
+    /** True when the words were taken. `sent` runs once they are on their way: until then the box keeps them. */
+    fun ask(words: String, sent: () -> Unit = {}): Boolean {
         val message = words.jsTrim()
-        if (talking || message.isEmpty()) {
+        if (talking || message.isEmpty() || listed !is Listed.Has) {
             return false
         }
-        val said = entries.mapNotNull { entry ->
-            when (entry) {
-                is Entry.Yours -> Turn("you", entry.text)
-                is Entry.Back -> entry.answer.text?.let { Turn("force", it) }
-            }
-        }
-        entries.add(Entry.Yours(message))
         talking = true
         onChange()
-        asks.execute {
-            val answer = Engine.talk(current, message, said, models())
-            main.execute {
-                entries.add(Entry.Back(answer))
+        val left = aways.get()
+        fresh { now ->
+            if (now == null) {
+                // The list went while they wrote. Today says why, and nothing was sent.
                 talking = false
-                onChange()
+                return@fresh
             }
+            val earlier = said
+            entries.add(Entry.Yours(message))
+            sent()
+            asks.execute {
+                val answer = calledOffAfter(left) { available -> Engine.talk(now, message, earlier, available) }
+                main.execute {
+                    entries.add(Entry.Back(answer))
+                    talking = false
+                    onChange()
+                }
+            }
+            // Today is showing, so a list that changed gets its line as it would on coming to the front.
+            want(now, null)
         }
         return true
+    }
+
+    /** The app left the front. An ask under way goes on, but a model that fails from now is the last one asked. */
+    fun away() {
+        aways.incrementAndGet()
+    }
+
+    // A call the phone cut short looks like a model that is down. The next model would be paid for an
+    // answer nobody is looking at, so the ask is called off, and the engine asks nobody else.
+    private fun calledOffAfter(left: Long, ask: (List<Model>) -> Answer): Answer {
+        val available = models().map { model ->
+            Model(model.name) { system, user ->
+                try {
+                    model.ask(system, user)
+                } catch (error: Exception) {
+                    if (aways.get() != left) {
+                        Thread.currentThread().interrupt()
+                    }
+                    throw error
+                }
+            }
+        }
+        return try {
+            ask(available)
+        } finally {
+            // The mark is this ask's alone. The thread goes on to other asks.
+            Thread.interrupted()
+        }
     }
 
     fun forget() {
         generation++
         answers.clear()
         pending.clear()
+        reviews.clear()
         onChange()
     }
 }

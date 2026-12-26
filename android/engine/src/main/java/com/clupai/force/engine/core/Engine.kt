@@ -34,6 +34,10 @@ object Engine {
             } catch (error: Exception) {
                 val why = (error as? ModelException)?.why?.takeIf { it in wrongs } ?: "bad"
                 notes.add("${model.name}: $why")
+                // Called off: nobody else is asked, and the why names only the models that were.
+                if (Thread.currentThread().isInterrupted) {
+                    break
+                }
             }
         }
         val why = if (notes.isEmpty()) "no key" else notes.joinToString(", ")

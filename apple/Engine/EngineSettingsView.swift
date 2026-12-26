@@ -7,6 +7,7 @@ struct EngineSettingsView: View
     let desk: Desk
     let showSent: () -> Void
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.scenePhase) private var scenePhase
     @FocusState private var focused: Settings.ModelKey?
     @State private var names: [Settings.ModelKey: String] = [:]
 
@@ -28,7 +29,7 @@ struct EngineSettingsView: View
                         .accessibilityAddTraits(.isHeader)
                     name("Claude", .claude)
                     name("GPT", .gpt)
-                    Text("claude-opus-5-6 needs your Anthropic account to keep what it is sent for 30 days.\nclaude-opus-5-5 does not.")
+                    Text("claude-opus-5-6 needs your Anthropic account to keep what it is sent for 30 days. claude-opus-5-5 does not.")
                         .foregroundStyle(Ash.ink2)
                 }
                 VStack(alignment: .leading, spacing: 4) {
@@ -67,7 +68,18 @@ struct EngineSettingsView: View
                 saveName(old)
             }
         }
-        .onDisappear { saveNames() }
+        // Leaving the app saves what was typed, as closing this screen does.
+        .onChange(of: scenePhase) { _, phase in
+            if phase != .active {
+                saveNames()
+            }
+        }
+        .onDisappear {
+            // Today may have asked already, with the names as they were. That answer is gone now.
+            if saveNames() {
+                desk.front()
+            }
+        }
     }
 
     private func name(_ label: String, _ key: Settings.ModelKey) -> some View
@@ -88,16 +100,22 @@ struct EngineSettingsView: View
         }
     }
 
-    private func saveName(_ key: Settings.ModelKey)
+    /// Whether the name changed.
+    @discardableResult private func saveName(_ key: Settings.ModelKey) -> Bool
     {
-        names[key] = ModelNames.save(names[key] ?? "", for: key, desk: desk)
+        let old = ModelNames.read(key) ?? ""
+        let saved = ModelNames.save(names[key] ?? "", for: key, desk: desk)
+        names[key] = saved
+        return saved != old
     }
 
-    private func saveNames()
+    @discardableResult private func saveNames() -> Bool
     {
-        for key in Settings.ModelKey.allCases {
-            saveName(key)
+        var changed = false
+        for key in Settings.ModelKey.allCases where saveName(key) {
+            changed = true
         }
+        return changed
     }
 }
 
@@ -138,6 +156,10 @@ private struct KeyBox: View
                     .frame(minHeight: Face.target)
                     .background(Ash.bg2, in: RoundedRectangle(cornerRadius: 8))
                 Button("Save") {
+                    // An empty box is not a key that failed to save.
+                    guard !typed.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+                        return
+                    }
                     if Keys.save(typed, for: key) {
                         typed = ""
                         failed = false

@@ -101,6 +101,10 @@ Not decided? Ask, or write it under "Open" below. Don't build it quietly.
 - **Android:** Force hands its list only to an app signed with the same key, and both apps name one
   permission, so a Force Engine signed with another key does not even install. Build both the same way.
 - **Android builds:** a folder of Kotlin outside the module goes in `kotlin.srcDir`. `java.srcDir` is not compiled.
+- **iPhone:** Force keeps its list in the folder `Force` inside the app group, not at the group's top. Whatever
+  reads it goes through `Store.shared()`. Tests with a made-up folder pass either way; only a phone shows it.
+- **Force Engine:** a review's screen never asks by being shown. Only the tap does, and `Desk` keeps the list
+  that tap read. A screen that asks on appear pays again each time the phone brings it back.
 
 ## Open
 
@@ -122,6 +126,9 @@ Not decided? Ask, or write it under "Open" below. Don't build it quietly.
   keep the key.
 - **The engine for anyone but the owner.** Habit names go to Anthropic and OpenAI (D38). What another person
   is told and asked before theirs do is not decided.
+- **Force Engine on Android, an ask the phone cuts short.** Android gives an app no time to finish once it
+  leaves the front. A call cut then ends as the record's own words, and `Ask again` has to be tapped. The
+  iPhone is given time to land it. Whether Android should hold on to it (a foreground service) is not decided.
 - **The engine with a real model.** Tested with made-up answers only, on the Mac and on the phones. The
   first run on real keys should be read by a person: `./force engine line --json`, and the first line on
   each phone.

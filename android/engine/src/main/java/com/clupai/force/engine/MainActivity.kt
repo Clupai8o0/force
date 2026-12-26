@@ -35,7 +35,11 @@ class MainActivity : Activity() {
     private val today by lazy {
         TodayScreen(
             this, app,
-            review = { go(if (it == 7) Screen.REVIEW_7 else Screen.REVIEW_28) },
+            review = {
+                // Only this tap opens a review. Showing its screen again asks nobody.
+                app.desk.open(it)
+                go(if (it == 7) Screen.REVIEW_7 else Screen.REVIEW_28)
+            },
             sent = { go(Screen.SENT) },
             settings = { go(Screen.SETTINGS) },
         )
@@ -45,12 +49,35 @@ class MainActivity : Activity() {
     private val settings by lazy { SettingsScreen(this, app) { go(Screen.SENT) } }
     private val sent by lazy { SentScreen(this, app.desk) }
     private lateinit var page: EnginePage
+    private val changed: () -> Unit = { settle() }
+
+    private val Screen.span
+        get() = when (this) {
+            Screen.REVIEW_7 -> 7
+            Screen.REVIEW_28 -> 28
+            else -> null
+        }
+
+    // A review's screen is there only while it has a review to show. Today says why there is none.
+    private fun reviewGone() = screen.span?.let { app.desk.review(it) == null } ?: false
+
+    private fun settle() {
+        if (reviewGone()) {
+            go(Screen.TODAY)
+        } else {
+            page.refresh()
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         window.setDecorFitsSystemWindows(false)
         screen = savedInstanceState?.getString("screen")?.let { Screen.valueOf(it) } ?: Screen.TODAY
         sentFrom = savedInstanceState?.getString("sentFrom")?.let { Screen.valueOf(it) } ?: Screen.TODAY
+        // The phone closed the app with a review open. Nobody tapped it this time, so nobody is asked.
+        if (reviewGone()) {
+            screen = Screen.TODAY
+        }
         show()
     }
 
@@ -62,8 +89,8 @@ class MainActivity : Activity() {
 
     override fun onStart() {
         super.onStart()
-        app.desk.onChange = { page.refresh() }
-        page.refresh()
+        app.desk.onChange = changed
+        settle()
     }
 
     override fun onResume() {
@@ -72,8 +99,14 @@ class MainActivity : Activity() {
     }
 
     override fun onStop() {
-        app.desk.onChange = {}
+        // A new screen that took this one's place listens for itself. Leave that alone.
+        if (app.desk.onChange === changed) {
+            app.desk.onChange = {}
+        }
         (page as? SettingsScreen)?.saveNames()
+        if (!isChangingConfigurations) {
+            app.desk.away()
+        }
         super.onStop()
     }
 
@@ -102,7 +135,6 @@ class MainActivity : Activity() {
         }
         setContentView(page)
         catchBack(screen != Screen.TODAY)
-        (page as? ReviewScreen)?.open()
         page.refresh()
     }
 

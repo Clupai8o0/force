@@ -5,41 +5,32 @@ struct ReviewView: View
 {
     let desk: Desk
     let span: Int
-    // The list as it was when this was opened. One that changes meanwhile asks nobody.
-    @State private var opened: EngineRecord?
-
-    private var current: EngineRecord? {
-        guard case .record(let record) = desk.listed else {
-            return nil
-        }
-        return record
-    }
+    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         EnginePage {
             Text(span == 7 ? "Last 7 days" : "Last 28 days")
                 .font(Face.heading)
                 .accessibilityAddTraits(.isHeader)
-            if let opened {
-                switch desk.review(span, at: opened) {
-                case .empty:
-                    Text("No days to read yet.")
-                        .foregroundStyle(Ash.ink2)
-                case .asking:
-                    Text("Asking…")
-                        .foregroundStyle(Ash.ink2)
-                case .words(let answer):
-                    EngineAnswer(answer: answer, ask: .review) {
-                        self.opened = current
-                        desk.again(span)
-                    }
-                }
+            switch desk.review(span) {
+            case .empty:
+                Text("No days to read yet.")
+                    .foregroundStyle(Ash.ink2)
+            case .asking:
+                Text("Asking…")
+                    .foregroundStyle(Ash.ink2)
+            case .words(let answer):
+                EngineAnswer(answer: answer, ask: .review) { desk.again(span) }
+            case nil:
+                EmptyView()
             }
         }
         .toolbar(.visible, for: .navigationBar)
-        .onAppear {
-            opened = current
-            desk.open(span)
+        // This screen is there only while it has a review to show. Today says why there is none.
+        .onChange(of: desk.review(span) == nil, initial: true) { _, gone in
+            if gone {
+                dismiss()
+            }
         }
     }
 }

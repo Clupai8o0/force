@@ -487,10 +487,21 @@ requests are the ones above: the same address, headers and JSON.
 | `review` | `Last 7 days` or `Last 28 days` is tapped |
 | `talk` | `Ask` is tapped with something written |
 
-The list is read before anything is asked, so a list that changed while the app was away is never
-paid for. A review stays the one that was tapped: a list that changes while it is open asks nobody.
-An ask under way when the app leaves the front is let finish where the phone allows it. Cut short,
-it would end as `down` and the next model would be asked as well.
+The list is read again before every ask: when the app comes to the front, and at each tap on a
+review, on `Ask again` and on `Ask`. So a list that changed since is never paid for, and with no
+list to read nobody is asked. When the read at `Ask` finds a changed list, its line is asked for too,
+as on coming to the front: Today is the screen showing it.
+
+A review stays the one that was tapped. It is about the list read at that tap, and a list that
+changes while it is open asks nobody. Its screen is there only while it has a review to show: a tap
+that finds no list stays on Today, which says why, and a review screen the phone brings back after
+closing the app is Today.
+
+An ask under way when the app leaves the front goes on, and on the iPhone it is given time to land.
+But a model that fails once the app has left the front is the last one asked. A call the phone cut
+short looks like a model that is down, and the next model would be paid for an answer nobody is
+looking at. The answer is then the record's own, and its `why` names the models that were asked
+and no other.
 
 **The `why`, in words.** Under words that are not a model's the app says why, in the words of
 [SCREENS.md](SCREENS.md), The note. The cases are the group `notes` in `engine/cases.json`: an

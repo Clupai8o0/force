@@ -116,6 +116,21 @@ struct EngineTests
         #expect(answer.why == nil)
     }
 
+    @Test func anAskThatWasCalledOffAsksNobodyElse() async
+    {
+        let first = EngineModel(name: "claude") { _, _ in
+            withUnsafeCurrentTask { $0?.cancel() }
+            throw ModelError("timeout")
+        }
+        let next = FakeModel("gpt", [.success(words)])
+        let record = record
+        // Its own task, so that calling it off stops this ask and not the test.
+        let answer = await Task { await Engine.line(record, models: [first, next.model]) }.value
+        #expect(answer.from == "record")
+        #expect(answer.why == "claude: timeout")
+        #expect(await next.calls.isEmpty)
+    }
+
     @Test func providerFailuresArePrivate() async
     {
         let f = FakeModel([.failure(ModelError("auth"))])

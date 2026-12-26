@@ -13,7 +13,6 @@ internal class SentScreen(context: Context, private val desk: Desk) : EnginePage
     private val week: TextView
     private val month: TextView
     private val talk: TextView
-    private val rules: TextView
 
     init {
         title(R.string.what_is_sent)
@@ -22,7 +21,7 @@ internal class SentScreen(context: Context, private val desk: Desk) : EnginePage
         week = part(R.string.last_7_days)
         month = part(R.string.last_28_days)
         talk = part(R.string.sent_talk)
-        rules = part(R.string.with_every_message)
+        part(R.string.with_every_message).text = Prompt.rules
     }
 
     private fun part(name: Int): TextView {
@@ -37,7 +36,7 @@ internal class SentScreen(context: Context, private val desk: Desk) : EnginePage
         week.text = record?.let { Engine.sent(it, "review", 7) } ?: nothing
         month.text = record?.let { Engine.sent(it, "review", 28) } ?: nothing
         val message = context.getString(R.string.what_you_write)
-        talk.text = record?.let { Engine.sent(it, "talk", message = message) } ?: nothing
-        rules.text = if (record == null) nothing else Prompt.rules
+        // What was said so far is sent again with the next words, so it is shown too.
+        talk.text = record?.let { Engine.sent(it, "talk", message = message, said = desk.said) } ?: nothing
     }
 }

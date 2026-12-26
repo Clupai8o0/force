@@ -17,18 +17,19 @@ struct SentView: View
             part("The line", sent(.line))
             part("Last 7 days", sent(.review, span: 7))
             part("Last 28 days", sent(.review, span: 28))
-            part("A talk", sent(.talk, message: "(what you write)"))
+            // What was said so far is sent again with the next words, so it is shown too.
+            part("A talk", sent(.talk, message: "(what you write)", said: desk.said))
             part("With every message", Prompt.rules)
         }
         .toolbar(.visible, for: .navigationBar)
     }
 
-    private func sent(_ ask: Ask, span: Int = 7, message: String = "") -> String?
+    private func sent(_ ask: Ask, span: Int = 7, message: String = "", said: [Turn] = []) -> String?
     {
         guard case .record(let record) = desk.listed else {
             return nil
         }
-        return Engine.sent(record, ask: ask, span: span, message: message)
+        return Engine.sent(record, ask: ask, span: span, message: message, said: said)
     }
 
     private func part(_ title: String, _ words: String?) -> some View

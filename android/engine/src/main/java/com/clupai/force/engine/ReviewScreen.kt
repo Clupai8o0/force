@@ -13,30 +13,16 @@ import com.clupai.force.label
 import com.clupai.force.quietButton
 
 internal class ReviewScreen(context: Context, private val app: EngineApp, private val span: Int) : EnginePage(context) {
-    private var opened: Listed? = null
-    private val answer = AnswerView(context, app, "review") {
-        opened = app.desk.listed
-        app.desk.again(span)
-        refresh()
-    }
+    private val answer = AnswerView(context, app, "review") { app.desk.again(span) }
 
     init {
         title(if (span == 7) R.string.last_7_days else R.string.last_28_days)
         put(answer, top = 16)
     }
 
-    fun open() {
-        opened = app.desk.listed
-        app.desk.open(span)
-    }
-
+    // With no review to show, the activity goes back to Today.
     override fun refresh() {
-        // A restored screen may have opened before the first read.
-        if (opened == null && app.desk.listed != null) {
-            open()
-        }
-        answer.visibility = if (opened == null) GONE else VISIBLE
-        answer.show(app.desk.review(span, (opened as? Listed.Has)?.record))
+        app.desk.review(span)?.let(answer::show)
     }
 }
 

@@ -44,6 +44,10 @@ public enum Engine: Sendable
             } catch {
                 let why = (error as? ModelError)?.why ?? "bad"
                 notes.append("\(model.name): \(wrongs.contains(why) ? why : "bad")")
+                // Called off: nobody else is asked, and the why names only the models that were.
+                if Task.isCancelled {
+                    break
+                }
             }
         }
         return Said(text: nil, by: nil, why: notes.isEmpty ? "no key" : notes.joined(separator: ", "))

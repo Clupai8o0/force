@@ -199,6 +199,8 @@ two buttons and the talk are not shown:
 - The words, 17 in `ink`, as long as they are, with every line break kept. `Asking…` in `ink2` while a model
   is asked. Who said them, or the note and `Ask again`, under the words as on Today.
 - No day to read in those days: `No days to read yet.` in `ink2`.
+- It is about the list as it was when the button was tapped. With no list to read then, the review does
+  not open, and Today says why.
 
 ### Settings
 
@@ -215,11 +217,15 @@ two buttons and the talk are not shown:
 - `What leaves this phone`. Under it, in `ink2`: `With a key saved, your habit names, the days each was
   ticked or left open, and what you write here go to Anthropic or OpenAI. Nothing else does.` Then a quiet
   button, `What is sent`.
+- iPhone: one wide button at the bottom, `Done`, closes it, as Force's own Settings does. On Android the
+  phone's own Back closes it.
 
 ### What is sent
 
 - Title `What is sent`. Under it, in `ink2`: `These words, and no others. Looking here sends nothing.`
 - Four parts, each a name in `ink` and under it the exact message in `ink2`, 15, every line break kept:
   `The line`, `Last 7 days`, `Last 28 days`, `A talk`. A part with nothing to send says `Nothing.` The talk
-  is shown with `(what you write)` where your words go.
-- Last, `With every message`, and under it the fixed rules a model is given.
+  is shown with what was said so far, since that is sent again, and `(what you write)` where your next
+  words go.
+- Last, `With every message`, and under it the fixed rules a model is given. They are shown with or
+  without a list.

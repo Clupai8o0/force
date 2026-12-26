@@ -16,6 +16,7 @@ struct EngineApp: App
                     if phase == .active {
                         desk.front()
                     } else if phase == .background {
+                        desk.away()
                         Hold.keep(desk)
                     }
                 }
@@ -24,7 +25,7 @@ struct EngineApp: App
 }
 
 /// Time for an ask to land after the app leaves the front. Cut short, it fails as a model that is down,
-/// and the next model is asked and paid for as well.
+/// and the desk then asks nobody else.
 enum Hold
 {
     private static var task = UIBackgroundTaskIdentifier.invalid
@@ -65,7 +66,16 @@ private struct EngineRoot: View
 
     var body: some View {
         NavigationStack(path: $path) {
-            TodayView(desk: desk) { path.append($0) }
+            TodayView(desk: desk) { screen in
+                // Only this tap opens a review. With no list to read then, Today says why.
+                if case .review(let span) = screen {
+                    desk.open(span)
+                    guard desk.review(span) != nil else {
+                        return
+                    }
+                }
+                path.append(screen)
+            }
                 .navigationDestination(for: EngineScreen.self) { screen in
                     switch screen {
                     case .review(let span):

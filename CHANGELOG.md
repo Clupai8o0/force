@@ -35,18 +35,24 @@ Force 2: a daily checklist that takes over the screen. Built on 25 December 2026
   ticks through Claude or GPT, on your own keys. Every reply is checked against the record before it is shown,
   and without a model it falls back to a sentence built from the record, or to nothing (D37). The check
   proves each number and day is in the record, not that the sentence is true, so read the first real runs.
-  Habit names and their days are what a model is sent (D38), and no app shows the engine's words yet (D39).
+  Habit names and their days are what a model is sent (D38), and Force itself shows none of the engine's
+  words (D39).
   The model each one asks is yours to change: in Settings on the Mac, under `AI models` (D42), or as a line in
   `~/.config/force/engine.env` (D41).
 - A review keeps a habit that was taken off the list, for the days it was on it, and says when it went:
   `Floss, taken off the list on Wednesday 23 December: on the list 5 days, ticked 3, left open 2: …`. Such a
   habit earns no line of its own (D40). A reply may use only the habit names its facts hold.
+- Force Engine, a second app for the iPhone and Android (D43): the line for today, a review of the last 7 or
+  28 days, and a talk about your days, on your own Claude or GPT key, typed once and kept locked on the phone.
+  It reads Force's list and never writes to it, and Force itself still has no network. A model is asked only
+  when the app comes to the front or a button is tapped, about the list as it is then, and never for an answer
+  already in hand. `What is sent` shows the exact words before they go.
 - One set of rules in `spec/`, with test cases both the Swift and the Kotlin tests read.
 - `./force`: checks, builds and installs.
 
 ### Changed
 
-- D25 to D42 in [FORCE-V2.md](FORCE-V2.md): Force tracks habits, runs native apps instead of Flutter, and you
+- D25 to D43 in [FORCE-V2.md](FORCE-V2.md): Force tracks habits, runs native apps instead of Flutter, and you
   choose when it takes over.
 - The earlier design (claims, voice, the Counsel) is parked in `docs/`, `design/`, `plans/` and `spikes/`.
 
