@@ -1,4 +1,28 @@
-# Handoff: Force 2, with goals and whys (D48), and Force Engine on the phones (D43 to D47), 26 Dec 2026
+# Handoff, 27 Dec 2026: both phones looked at, the 04:00 fix, a plan for the key server
+
+Branch `mc/ec1cd744`, ahead of `main`, **not merged and not pushed** (the repo is public: the owner's word is needed each time).
+
+**Done**
+- Real phones, opened and looked at: Force and Force Engine on both. Both lists are empty, so neither app has more
+  than its first screen to show. Android: no crash, no key saved. iPhone Settings was not opened.
+- Fixed: with no record in hand Force Engine's Today used the calendar date, so from midnight to 04:00 it was a day
+  ahead of Force. Spec (`spec/SCREENS.md`, Today), both phones, one Android test. The iPhone has no test for it; it was
+  installed on the owner's iPhone and read `Saturday 26 December` at 01:13 on the 27th.
+- D48 on Android seen in pictures for the first time (the full Android 15 emulator): edit, list, takeover at normal and
+  1.8 text size, a tick on the why, Back. All as the spec. The emulator's own list and settings were put back.
+- `plans/engine-server.md`: what D47 leaves to decide, with a pick for each. **Nothing of a server is built.**
+- `./force check` exit 0, both engine builds. Codex at high effort: "No defects found." Astra: five points on the plan,
+  four taken, one turned down (that "no account, a code per phone" leaves the account undefined: it is the pick to decide).
+
+**Left, in order**
+1. Android phone: install Force Engine with the fix (queue `phone:owner-android`): `./force android engine`.
+2. iPhone simulator (queue `sim:ios`): D48 on screen, a talk with no key, a made-up key. The Maestro flows are in
+   `/tmp/force-phones/ios` (`d48`, `talk`, `badkey`, `removekey`), the builds in `/tmp/force-dd-ForcePhone` and `/tmp/force-dd-ForceEngineApp`.
+3. Owner: the four decisions in `plans/engine-server.md`; merge and push; a real list on each phone.
+
+---
+
+# Earlier handoff: Force 2, with goals and whys (D48), and Force Engine on the phones (D43 to D47), 26 Dec 2026
 
 Branch `mc/force-habit-tracker-core`, the same as `main`. **D48 (`ee52de8` the rules, `7500b06` and `adf8399` the code) is on
 `main`, pushed, and installed on the owner's Mac, iPhone and Android phone** (26 Dec 2026). The repo is public: see
