@@ -475,9 +475,10 @@ backup or a message on screen, and never shown again once saved.
 | Android | the app's own files, locked with a key that stays inside the Android Keystore; the app is left out of backups |
 
 On Android a saved key is only removed when the Keystore can never open it again, never for a fault
-that may pass. A Keystore key that will not lock a new key is made again, but only when no other
-saved key was locked with it: making it again shuts out whatever it locked. Saved keys that cannot
-be looked for count as one being there.
+that may pass. A Keystore key that will not lock a new key is made again, but only when no saved
+key was locked with it, the one being replaced included: making it again shuts out whatever it
+locked, and the new key may still fail to save. Saved keys that cannot be looked for count as one
+being there.
 
 **The models.** Claude, then GPT, each only when its key is saved. The names are the two boxes in
 Settings, by the rule of the record's `models`; an empty box is the model in the table above.

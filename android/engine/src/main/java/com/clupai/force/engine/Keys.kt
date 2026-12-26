@@ -72,7 +72,7 @@ class Keys(private val folder: File, private val locker: Locker) {
         }
         return try {
             val plain = trimmed.toByteArray(Charsets.UTF_8)
-            val locked = locker.lock(plain) ?: relock(name, plain) ?: return false
+            val locked = locker.lock(plain) ?: relock(plain) ?: return false
             val directory = Files.createDirectories(folder.toPath())
             val temporary = Files.createTempFile(directory, name, ".tmp")
             try {
@@ -88,17 +88,16 @@ class Keys(private val folder: File, private val locker: Locker) {
         }
     }
 
-    // A lock that fails may be broken for good, and then no key could ever be saved. With no other key
-    // locked by it there is nothing to lose, so it is made again. With one, the fault may pass, and a
-    // new lock would shut that key out.
-    private fun relock(name: String, plain: ByteArray): ByteArray? {
+    // A lock that fails may be broken for good, and then no key could ever be saved. With no key locked
+    // by it there is nothing to lose, so it is made again. With one, the fault may pass, and a new lock
+    // would shut that key out. That holds for the key being replaced too: the new one may not save.
+    private fun relock(plain: ByteArray): ByteArray? {
         val saved = folder.listFiles()
         // A folder that cannot be listed may hold a key. Only a folder that is not there holds none.
         if (saved == null && !Files.notExists(folder.toPath())) {
             return null
         }
-        val others = saved.orEmpty().any { it.name != name && !it.name.endsWith(".tmp") }
-        if (others) {
+        if (saved.orEmpty().any { !it.name.endsWith(".tmp") }) {
             return null
         }
         locker.renew()

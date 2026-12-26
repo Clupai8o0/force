@@ -49,15 +49,27 @@ class KeysTest {
     }
 
     @Test
-    fun aLockThatFailsIsMadeAgainWhenNoOtherKeyWasLockedWithIt() {
+    fun aLockThatFailsIsMadeAgainWhenNoKeyWasLockedWithIt() {
         val fresh = Stuck()
-        assertTrue(Keys(folder, fresh).save("claude", "new"))
+        val keys = Keys(folder, fresh)
+        assertTrue(keys.save("claude", "new"))
         assertEquals(1, fresh.renewals)
-        // The key it replaces is not another key: it goes either way.
-        val replacing = Stuck()
-        val keys = Keys(folder, replacing)
+        assertEquals("new", keys.read("claude"))
+    }
+
+    @Test
+    fun aLockThatFailsIsKeptWhileTheKeyBeingReplacedWasLockedWithIt() {
+        assertTrue(Keys(folder, Reverse()).save("claude", "first"))
+        // The fault may pass, and the new key may not save: the one in hand must still open.
+        val stuck = Stuck()
+        val keys = Keys(folder, stuck)
+        assertFalse(keys.save("claude", "newer"))
+        assertEquals(0, stuck.renewals)
+        assertEquals("first", keys.read("claude"))
+        // Once it is removed there is nothing to lose.
+        keys.remove("claude")
         assertTrue(keys.save("claude", "newer"))
-        assertEquals(1, replacing.renewals)
+        assertEquals(1, stuck.renewals)
         assertEquals("newer", keys.read("claude"))
     }
 
