@@ -44,7 +44,7 @@ became a reflex — scroll, tick, close.
 
 ## 0b. What Force is now (25 Dec 2026)
 
-Eighteen decisions that change the ones below. Where they disagree with an older decision, these win.
+Nineteen decisions that change the ones below. Where they disagree with an older decision, these win.
 
 ### D25 — Force is a habit tracker: one daily checklist
 The owner's call, in their words: *"Make force the habit tracker. Focusing on just the core feature
@@ -346,6 +346,50 @@ reads them with the list.
   the keys are in it (D37). So the empty box shows the engine's own model, not what the file may name.
 - **The phones' rules don't change.** To the list's rules these are unknown keys, which every device already
   keeps.
+
+### D43 — The engine gets its own app on the phones
+The owner's call (26 Dec 2026), told the engine had only ever run as a command on the Mac: *"Make it run on
+the phones too"*, then *"A dedicated android and iOS app."* **Changes D37 and D39.**
+
+A second app, **Force Engine**, on the iPhone and on Android. It reads the list Force keeps on that phone and
+can be asked what the command can: the line, a review of the last 7 or 28 days, and a talk. Its screens are in
+[`spec/SCREENS.md`](spec/SCREENS.md), its rules in [`spec/ENGINE.md`](spec/ENGINE.md), On the phones.
+
+- **Force does not change what it is.** No network, no key and no engine code in it, and none of the engine's
+  words on its screens or on the takeover. Android's "it has no internet access" stays true of Force. Where D37
+  says the engine is outside the apps, read: outside Force.
+- **D39 is set aside for this one app, by the owner.** The engine's words are now on a screen before anyone has
+  read a real answer. It is a screen the person opened to read them, which is where length and a first try
+  cost least (D23). D39 still holds for Force's own screens: nothing of the engine's goes on the list or the
+  takeover until real answers have been read.
+- **The rules are written out again in Swift and in Kotlin.** A phone has no Node. Running the JavaScript
+  there means a web view, which is slow to start and is a second way for things to go wrong. So the engine is
+  ported, and all three run the same cases, `engine/cases.json`. The JavaScript stays the one to follow where
+  the words of the spec run out, and stays the Mac's command. One rule, three places: `spec/ENGINE.md` first,
+  then a case, then each of them.
+- **No server, and no key in the app.** D37 kept the parked plan that every model call goes through a server.
+  A server needs accounts, somewhere to run and someone to pay for the calls, and none of that is decided.
+  Instead the person types their own Anthropic or OpenAI key into Force Engine. It is kept in the phone's own
+  key store (the Keychain, the Android Keystore), is never shown again, never backed up, and is in no build
+  and not in the repo. The phone asks the two companies directly.
+- **That fits the owner and nobody else.** Getting a key from a developer console is not something to ask of
+  a person who wants a habit list. So this app is not how the engine reaches other people. That is still the
+  server, and still open.
+- **How it gets the list.** On the iPhone the two apps share one folder (an app group), and Force Engine only
+  reads it. On Android, Force hands over the record, which is habit names and a mark a day, to an app signed
+  with the same key as Force and to no other app. That door is the one thing Force gains.
+- **Nothing is remembered** (D8). No answer is saved to the phone. Opening the app asks for the line when the
+  record earns one, and the same record on the same day earns the same line. A talk lasts while the app is
+  open.
+- **What leaves the phone is what D38 allowed:** habit names, their days, and what is written in a talk.
+  Only from this app, only with a key saved, and only when the app is opened on a day that earns a line or
+  the person asks. `What is sent` shows the exact words and sends nothing. With no key, nothing is sent and
+  the record's own sentence is shown.
+- **The models are two boxes in its Settings** (D41, D42): Claude first, then GPT, each name sent as typed.
+
+Taken as the plain choice, not asked: the name `Force Engine`; that opening the app asks for the line (a
+model is called at most once each time the app is started on a day that earns one); and the person's own key
+in place of a server. Each is under Open in `CLAUDE.md`.
 
 ---
 

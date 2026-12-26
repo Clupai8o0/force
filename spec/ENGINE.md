@@ -2,20 +2,27 @@
 
 The part of Force that may say something about your record (D37). It reads which days each habit was
 ticked, works out whether anything is worth saying, asks a model to say it, and checks the reply
-before anyone sees it. It lives in [`engine/`](../engine) and runs outside the apps.
+before anyone sees it. It lives in [`engine/`](../engine) and runs outside Force: as a command on the
+Mac, and as its own app on the phones, Force Engine (D43, [On the phones](#on-the-phones)).
 
 What holds, whatever else changes:
 
-- **The apps never call it.** They have no network and no key (D25). No screen shows its words yet (D39).
+- **Force never calls it.** Force has no network and no key (D25), and none of its screens shows the
+  engine's words (D39).
 - **Nothing is remembered.** What it says comes from the record and today's date, the way the
   takeover comes from the files and the clock (D8). Ask twice on one day and the same thing is earned.
 - **Silence is an answer.** When the record earns nothing, nothing is asked of any model.
 - **Words that fail the check are never shown.** The record's own sentence is shown instead, or nothing.
-- No libraries: Node 22 or later, its own `fetch` and test runner.
+- No libraries: Node 22 or later, its own `fetch` and test runner. On the phones, Swift and Kotlin
+  with what the system has.
+- **One rule, three places.** The JavaScript, the Swift and the Kotlin run the same cases,
+  `engine/cases.json`. Change this file first, add a case, then all three. Where these words run
+  out, the JavaScript is the one to follow.
 
 ## The record
 
-What the engine is given. `./force engine` makes it from a folder with the core's `marks`.
+What the engine is given. Force makes it with the core's `record` ([CORE.md](CORE.md), Looking
+back): `./force engine` from a folder on the Mac, Force Engine from the list on the phone.
 
 ```json
 { "today": "2026-12-25",
@@ -38,8 +45,8 @@ What the engine is given. `./force engine` makes it from a folder with the core'
   says otherwise is not counted. An `ended` after today changes nothing: the habit is on the list
   until that day, in the apps as well. A clock that went back, or a day set to start later, can
   leave one.
-- `models`: the model names typed into the Mac's Settings (D42), `claude`, `gpt` or both. Left out,
-  or `null`, when none was. Each is left out, `null`, or 1 to 64 of `A-Z a-z 0-9 . _ : / -`. It is
+- `models`: the model names typed into the Mac's Settings (D42), `claude`, `gpt` or both. Mac only:
+  on a phone the names are in Force Engine's own Settings. Left out, or `null`, when none was. Each is left out, `null`, or 1 to 64 of `A-Z a-z 0-9 . _ : / -`. It is
   read beside the record and is no part of what the facts are made from.
 - Other keys are dropped. `id` and `name` are strings that are not empty.
 - Anything else is refused with the first of these that is true: `bad record: today` (also when it
@@ -423,6 +430,72 @@ What went wrong is one word, never the provider's own text:
   folder with no list in it
   (`force-record: no list in PATH`). A folder with no list is not an empty list.
 
+## On the phones
+
+Force Engine (D43) is a second app, `com.clupai.force.engine`, on the iPhone and on Android. It is
+the engine above with screens ([SCREENS.md](SCREENS.md), Force Engine) in place of the commands.
+Force itself is not changed by it, but for the door below.
+
+**The same engine, written again.** `apple/Sources/ForceEngine` in Swift and
+`android/engine/src/main/java/com/clupai/force/engine/core` in Kotlin. What a port has to copy from
+JavaScript, because a phone's own tools do it differently:
+
+- Lengths and places in text are counted in UTF-16 units, as JavaScript counts them.
+- A digit in a rule is `0` to `9` and nothing else, except where the rule says any digit.
+- Trimming takes off what JavaScript's `trim` does: U+0009 to U+000D, U+0020, U+00A0, U+1680,
+  U+2000 to U+200A, U+2028, U+2029, U+202F, U+205F, U+3000 and U+FEFF.
+- A row of a reply starts after U+000A, U+000D, U+2028 or U+2029, and nowhere else.
+- Capitals matter wherever the rules spell both out, and lower case is made the same way in every
+  language the phone is set to.
+- Days are worked out as plain dates, never in a time zone.
+
+**Where the record comes from.**
+
+| | How | When it can't |
+|---|---|---|
+| iPhone | Both apps are in the group `group.com.clupai.force`. Force Engine reads Force's files there with the core, and never writes | no `habits.tsv`: no list. A file that can't be read: unreadable |
+| Android | It asks Force: `call("record")` on `content://com.clupai.force.record` gives `record`, the JSON above, or `error`, `no list` or `unreadable` | Force is not on the phone, or is signed with another key: not found |
+
+On Android the door opens only for an app signed with the same key as Force: the permission
+`com.clupai.force.permission.READ_RECORD` is `signature`, both apps name it, and Force checks the
+caller again itself. Force reads its files fresh for every call, hands over `today` and `habits`
+and nothing else, and writes nothing. It has no internet permission, before or after.
+
+Both read 35 days, with `today` by Force's own start of day. The record is read again every time
+the app comes to the front.
+
+**Keys.** The person's own, typed or pasted into Settings. Never in a build, the repo, a log, a
+backup or a message on screen, and never shown again once saved.
+
+| | Kept in |
+|---|---|
+| iPhone | the Keychain, readable only while the phone is unlocked, on this device only |
+| Android | the app's own files, locked with a key that stays inside the Android Keystore; the app is left out of backups |
+
+**The models.** Claude, then GPT, each only when its key is saved. The names are the two boxes in
+Settings, by the rule of the record's `models`; an empty box is the model in the table above.
+Effort `medium`, 60 seconds. There is no environment and no `engine.env` on a phone, and the
+requests are the ones above, byte for byte.
+
+**When a model is asked.** Never without a key, and never when nothing is earned.
+
+| Ask | When |
+|---|---|
+| `line` | the app comes to the front, the record earns one, and its answer is not already in hand |
+| `review` | `Last 7 days` or `Last 28 days` is tapped |
+| `talk` | `Ask` is tapped with something written |
+
+**The `why`, in words.** Under words that are not a model's the app says why, in the words of
+[SCREENS.md](SCREENS.md), The note. The cases are the group `notes` in `engine/cases.json`: an
+ask, a `why`, and the words, or none. Only the Swift and the Kotlin run them. The command prints
+the `why` as it is.
+
+**What is kept.** On the phone's storage: the keys and the two model names. Nothing else: no
+answer, no talk, no "already asked" (D8). While the app is running it holds each answer beside the
+exact message that earned it, so going to Settings and back does not ask twice. A changed record,
+a new day, a changed key or model name, or `Ask again` asks afresh. Closing the app forgets all of
+it, the talk as well.
+
 ## Files
 
 | File | What |
@@ -438,3 +511,6 @@ What went wrong is one word, never the provider's own text:
 | `cli.js` | the commands |
 | `cases.json` | the test cases |
 | `test/` | runs the cases, and tries the engine and the commands with made-up models: `./force check` |
+| `apple/Sources/ForceEngine/` | the same eight files in Swift, without the commands. Its tests run `cases.json` |
+| `android/engine/…/engine/core/` | the same in Kotlin. Its tests run `cases.json` |
+| `apple/Engine/`, `android/engine/…/engine/` | Force Engine's screens |

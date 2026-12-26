@@ -5225,5 +5225,151 @@
    "why": "day",
    "what": "New\r\nYear"
   }
+ ],
+ "notes": [
+  {
+   "name": "a model said it: no note",
+   "ask": "line",
+   "why": null,
+   "words": null
+  },
+  {
+   "name": "nothing earned: no note",
+   "ask": "line",
+   "why": "nothing",
+   "words": null
+  },
+  {
+   "name": "a talk with nothing written: no note",
+   "ask": "talk",
+   "why": "nothing",
+   "words": null
+  },
+  {
+   "name": "no key, under a line",
+   "ask": "line",
+   "why": "no key",
+   "words": "From your record. No key yet. Add one in Settings."
+  },
+  {
+   "name": "no key, under a review",
+   "ask": "review",
+   "why": "no key",
+   "words": "From your record. No key yet. Add one in Settings."
+  },
+  {
+   "name": "no key, in a talk",
+   "ask": "talk",
+   "why": "no key",
+   "words": "No answer. No key yet. Add one in Settings."
+  },
+  {
+   "name": "the key was refused",
+   "ask": "line",
+   "why": "claude: auth",
+   "words": "From your record. Claude: the key was refused."
+  },
+  {
+   "name": "no credit",
+   "ask": "review",
+   "why": "claude: pay",
+   "words": "From your record. Claude: the account has no credit."
+  },
+  {
+   "name": "too many requests",
+   "ask": "line",
+   "why": "claude: limit",
+   "words": "From your record. Claude: too many requests just now."
+  },
+  {
+   "name": "could not be reached",
+   "ask": "line",
+   "why": "claude: down",
+   "words": "From your record. Claude: couldn't be reached."
+  },
+  {
+   "name": "too slow",
+   "ask": "line",
+   "why": "claude: timeout",
+   "words": "From your record. Claude: took too long."
+  },
+  {
+   "name": "did not take the request",
+   "ask": "line",
+   "why": "claude: bad",
+   "words": "From your record. Claude: didn't take the request."
+  },
+  {
+   "name": "would not answer",
+   "ask": "line",
+   "why": "claude: refused",
+   "words": "From your record. Claude: wouldn't answer."
+  },
+  {
+   "name": "ran out of room",
+   "ask": "review",
+   "why": "claude: cut",
+   "words": "From your record. Claude: ran out of room."
+  },
+  {
+   "name": "sent back nothing",
+   "ask": "line",
+   "why": "claude: empty",
+   "words": "From your record. Claude: sent back nothing."
+  },
+  {
+   "name": "failed the check, whatever the reason",
+   "ask": "line",
+   "why": "claude: check number",
+   "words": "From your record. Claude: its words didn't pass the check."
+  },
+  {
+   "name": "failed the check on praise, in a review",
+   "ask": "review",
+   "why": "gpt: check praise",
+   "words": "From your record. GPT: its words didn't pass the check."
+  },
+  {
+   "name": "gpt reads GPT",
+   "ask": "line",
+   "why": "gpt: auth",
+   "words": "From your record. GPT: the key was refused."
+  },
+  {
+   "name": "two models, in the order asked",
+   "ask": "line",
+   "why": "claude: timeout, gpt: auth",
+   "words": "From your record. Claude: took too long. GPT: the key was refused."
+  },
+  {
+   "name": "the first could not answer, the second failed the check",
+   "ask": "talk",
+   "why": "claude: down, gpt: check advice",
+   "words": "No answer. Claude: couldn't be reached. GPT: its words didn't pass the check."
+  },
+  {
+   "name": "gpt asked first",
+   "ask": "review",
+   "why": "gpt: limit, claude: pay",
+   "words": "From your record. GPT: too many requests just now. Claude: the account has no credit."
+  },
+  {
+   "name": "a word it does not know reads as bad",
+   "ask": "line",
+   "why": "claude: odd",
+   "words": "From your record. Claude: didn't take the request."
+  },
+  {
+   "name": "a why it cannot read at all still says whose words these are",
+   "ask": "line",
+   "why": "odd",
+   "words": "From your record."
+  },
+  {
+   "name": "the same in a talk",
+   "ask": "talk",
+   "why": "odd",
+   "words": "No answer."
+  }
  ]
 }

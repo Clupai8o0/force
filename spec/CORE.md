@@ -86,6 +86,13 @@ habit does not count is not shown.
 
 **Order:** habits with a time first, by day minute, then the ones without. File order breaks ties.
 
+`record(habits, ticks, today, count)`: what Force hands the engine ([ENGINE.md](ENGINE.md), The record).
+One row for each habit in the file, in **file order**, not the order above: `id`, `name`, its `marks` for the
+`count` days ending today, `since` and `ended`, each left out when the file has `-`. A habit whose `ended` is
+today or earlier and whose marks are all `-` is left out: there is no day to say anything about. Force asks
+for 35 days, and `today` is the day by `daystart`. Nothing else goes in: no times, no days of the week, no
+settings. On the Mac the model names are put beside it (D42).
+
 ## The list as text
 
 The habit list is edited as plain text, one habit a line.

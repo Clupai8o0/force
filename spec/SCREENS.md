@@ -137,3 +137,89 @@ Two switches, both on at first (D30). Phones ask for permission right after the 
     page.
   - iPhone: `Let Force cover other apps`, asks for Screen Time access.
 - If a change can't be written: `Couldn't save that setting.` and the old value shows again.
+
+## Force Engine
+
+A second app on the phones (D43): what the engine says about your days ([ENGINE.md](ENGINE.md), On the
+phones). Force's own screens above do not change and show none of this. Same colours, no dividers, same
+sizes: its sentences are 17 or larger, notes 15 or larger, and all of it follows the system text size.
+Portrait. Its name under the icon is `Force Engine`.
+
+### Today
+
+The one screen it opens on. Everything scrolls together.
+
+- **Heading:** as on the list: the weekday, large and semibold, and under it the date in `ink2`. No count.
+- **The line**, under the heading, 20 in `ink`, wrapping, never cut:
+  - a line is earned and a model is being asked: `Asking…` in `ink2`.
+  - the model's words passed the check: the words. Under them, 15 in `ink3`, who said them: `Claude` or `GPT`.
+  - the words are the record's own sentence: the sentence, and under it a note (below).
+  - nothing is earned: `Nothing to say today.` in `ink2`, and no model is asked.
+- **Two buttons side by side**, each half the width: `Last 7 days`, `Last 28 days`. Each opens the review.
+- **The talk.** What was said so far, oldest first: what you wrote in `ink2`, what came back in `ink`, each
+  wrapping. Under it a text box, 17, `bg2`, growing to five rows, showing `Ask about your days` in `ink3`
+  while empty. Under the box one wide button, `Ask`. It does nothing while the box is empty. Tapped, your
+  words join the talk, the box empties, and `Asking…` shows in `ink2` until the answer takes its place. An
+  answer with no words is a note alone. The talk is gone when the app is closed.
+- At the bottom, quiet text buttons: `What is sent`, `Settings`.
+
+**The note**, 15 in `ink2`, under words that are not a model's. It starts `From your record.` under a line
+or a review, and `No answer.` in a talk. Then why:
+
+| The engine's `why` | Words |
+|---|---|
+| `no key` | `No key yet. Add one in Settings.` |
+| `claude: auth` | `Claude: the key was refused.` |
+| `pay` | `Claude: the account has no credit.` |
+| `limit` | `Claude: too many requests just now.` |
+| `down` | `Claude: couldn't be reached.` |
+| `timeout` | `Claude: took too long.` |
+| `bad` | `Claude: didn't take the request.` |
+| `refused` | `Claude: wouldn't answer.` |
+| `cut` | `Claude: ran out of room.` |
+| `empty` | `Claude: sent back nothing.` |
+| `check` and any word after it | `Claude: its words didn't pass the check.` |
+
+`gpt` reads `GPT`. Two models, two sentences, in the order they were asked: `From your record. Claude: took
+too long. GPT: the key was refused.` Under a line or a review, when a key is saved, the note is followed by a
+quiet button, `Ask again`.
+
+**When there is no list to read,** the heading stays, the line's place holds one of these in `ink`, and the
+two buttons and the talk are not shown:
+
+| | Words |
+|---|---|
+| Force has not saved a list | `Force has no list on this phone yet.` |
+| Android: Force is not there, or will not hand its list over | `Couldn't find Force on this phone.` |
+| the list can't be read | `Couldn't read your list.` |
+
+### A review
+
+- Title `Last 7 days` or `Last 28 days`, large and semibold. The phone's own way back closes it.
+- The words, 17 in `ink`, as long as they are, with every line break kept. `Asking…` in `ink2` while a model
+  is asked. Who said them, or the note and `Ask again`, under the words as on Today.
+- No day to read in those days: `No days to read yet.` in `ink2`.
+
+### Settings
+
+- Title `Keys`. Under it, in `ink2`: `Your own, from Anthropic or OpenAI. Kept on this phone, and never
+  shown again.`
+- `Claude key` and `GPT key`, a row each. No key saved: a box that hides what is typed, and `Save`. A key
+  saved: `Saved` in `ink2`, and a quiet button `Remove`, which takes it off the phone in one tap. If it
+  can't be kept: `Couldn't save that key.`, and the box keeps what was typed.
+- `AI models`, as on the Mac (D42): two boxes to type in, `Claude` showing `claude-opus-5-6` while empty and
+  `GPT` showing `gpt-6.3-astra`. Saved when the box is left or Settings closes. The box then shows what was
+  saved, which is what was typed without spaces and other characters a name can't have. Under them, in
+  `ink2`: `claude-opus-5-6 needs your Anthropic account to keep what it is sent for 30 days.
+  claude-opus-5-5 does not.`
+- `What leaves this phone`. Under it, in `ink2`: `With a key saved, your habit names, the days each was
+  ticked or left open, and what you write here go to Anthropic or OpenAI. Nothing else does.` Then a quiet
+  button, `What is sent`.
+
+### What is sent
+
+- Title `What is sent`. Under it, in `ink2`: `These words, and no others. Looking here sends nothing.`
+- Four parts, each a name in `ink` and under it the exact message in `ink2`, 15, every line break kept:
+  `The line`, `Last 7 days`, `Last 28 days`, `A talk`. A part with nothing to send says `Nothing.` The talk
+  is shown with `(what you write)` where your words go.
+- Last, `With every message`, and under it the fixed rules a model is given.

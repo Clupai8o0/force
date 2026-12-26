@@ -4189,5 +4189,378 @@
     "a"
    ]
   }
+ ],
+ "records": [
+  {
+   "name": "file order, not the order of the list",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Gym",
+     "days": "1111111",
+     "minute": null,
+     "created": "2026-12-01",
+     "ended": null
+    },
+    {
+     "id": "b",
+     "name": "Floss",
+     "days": "1111111",
+     "minute": 420,
+     "created": "2026-12-01",
+     "ended": null
+    }
+   ],
+   "done": [
+    {
+     "id": "a",
+     "day": "2026-12-24"
+    },
+    {
+     "id": "b",
+     "day": "2026-12-25"
+    }
+   ],
+   "today": "2026-12-25",
+   "count": 7,
+   "rows": [
+    {
+     "id": "a",
+     "name": "Gym",
+     "marks": "oooooxo"
+    },
+    {
+     "id": "b",
+     "name": "Floss",
+     "marks": "oooooox"
+    }
+   ]
+  },
+  {
+   "name": "no habits",
+   "habits": [],
+   "done": [],
+   "today": "2026-12-25",
+   "count": 7,
+   "rows": []
+  },
+  {
+   "name": "made on Wednesday: the days before it are not on the list",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Gym",
+     "days": "1111111",
+     "minute": null,
+     "created": "2026-12-23",
+     "ended": null
+    }
+   ],
+   "done": [
+    {
+     "id": "a",
+     "day": "2026-12-23"
+    }
+   ],
+   "today": "2026-12-25",
+   "count": 7,
+   "rows": [
+    {
+     "id": "a",
+     "name": "Gym",
+     "marks": "----xoo"
+    }
+   ]
+  },
+  {
+   "name": "days changed on Wednesday: since goes with it",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Gym",
+     "days": "1111111",
+     "minute": null,
+     "created": "2026-12-01",
+     "ended": null,
+     "since": "2026-12-23"
+    }
+   ],
+   "done": [
+    {
+     "id": "a",
+     "day": "2026-12-21"
+    },
+    {
+     "id": "a",
+     "day": "2026-12-23"
+    }
+   ],
+   "today": "2026-12-25",
+   "count": 7,
+   "rows": [
+    {
+     "id": "a",
+     "name": "Gym",
+     "marks": "--x-xoo",
+     "since": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "name": "taken off on Wednesday: kept, with the day it went",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Gym",
+     "days": "1111111",
+     "minute": null,
+     "created": "2026-12-01",
+     "ended": null
+    },
+    {
+     "id": "b",
+     "name": "Floss",
+     "days": "1111111",
+     "minute": null,
+     "created": "2026-12-01",
+     "ended": "2026-12-23"
+    }
+   ],
+   "done": [
+    {
+     "id": "b",
+     "day": "2026-12-20"
+    }
+   ],
+   "today": "2026-12-25",
+   "count": 7,
+   "rows": [
+    {
+     "id": "a",
+     "name": "Gym",
+     "marks": "ooooooo"
+    },
+    {
+     "id": "b",
+     "name": "Floss",
+     "marks": "oxoo---",
+     "ended": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "name": "taken off today: yesterday still counts",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Gym",
+     "days": "1111111",
+     "minute": null,
+     "created": "2026-12-01",
+     "ended": "2026-12-25"
+    }
+   ],
+   "done": [],
+   "today": "2026-12-25",
+   "count": 7,
+   "rows": [
+    {
+     "id": "a",
+     "name": "Gym",
+     "marks": "oooooo-",
+     "ended": "2026-12-25"
+    }
+   ]
+  },
+  {
+   "name": "taken off before these days began: left out",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Gym",
+     "days": "1111111",
+     "minute": null,
+     "created": "2026-12-01",
+     "ended": "2026-12-10"
+    },
+    {
+     "id": "b",
+     "name": "Floss",
+     "days": "1111111",
+     "minute": null,
+     "created": "2026-12-01",
+     "ended": null
+    }
+   ],
+   "done": [
+    {
+     "id": "a",
+     "day": "2026-12-05"
+    }
+   ],
+   "today": "2026-12-25",
+   "count": 7,
+   "rows": [
+    {
+     "id": "b",
+     "name": "Floss",
+     "marks": "ooooooo"
+    }
+   ]
+  },
+  {
+   "name": "one day asked for, taken off yesterday: left out",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Gym",
+     "days": "1111111",
+     "minute": null,
+     "created": "2026-12-01",
+     "ended": "2026-12-24"
+    },
+    {
+     "id": "b",
+     "name": "Floss",
+     "days": "1111111",
+     "minute": null,
+     "created": "2026-12-01",
+     "ended": null
+    }
+   ],
+   "done": [
+    {
+     "id": "b",
+     "day": "2026-12-25"
+    }
+   ],
+   "today": "2026-12-25",
+   "count": 1,
+   "rows": [
+    {
+     "id": "b",
+     "name": "Floss",
+     "marks": "x"
+    }
+   ]
+  },
+  {
+   "name": "an ended day after today changes nothing: kept, and on the list",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Gym",
+     "days": "1111111",
+     "minute": null,
+     "created": "2026-12-01",
+     "ended": "2026-12-27"
+    }
+   ],
+   "done": [
+    {
+     "id": "a",
+     "day": "2026-12-25"
+    }
+   ],
+   "today": "2026-12-25",
+   "count": 7,
+   "rows": [
+    {
+     "id": "a",
+     "name": "Gym",
+     "marks": "oooooox",
+     "ended": "2026-12-27"
+    }
+   ]
+  },
+  {
+   "name": "not on any of these days, but still on the list: kept",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Gym",
+     "days": "1111111",
+     "minute": null,
+     "created": "2026-12-26",
+     "ended": null
+    }
+   ],
+   "done": [],
+   "today": "2026-12-25",
+   "count": 7,
+   "rows": [
+    {
+     "id": "a",
+     "name": "Gym",
+     "marks": "-------"
+    }
+   ]
+  },
+  {
+   "name": "a tick on a day it was not on the list is not shown",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Gym",
+     "days": "1111100",
+     "minute": null,
+     "created": "2026-12-01",
+     "ended": null
+    }
+   ],
+   "done": [
+    {
+     "id": "a",
+     "day": "2026-12-19"
+    },
+    {
+     "id": "a",
+     "day": "2026-12-21"
+    }
+   ],
+   "today": "2026-12-25",
+   "count": 7,
+   "rows": [
+    {
+     "id": "a",
+     "name": "Gym",
+     "marks": "--xoooo"
+    }
+   ]
+  },
+  {
+   "name": "thirty-five days, the number Force asks for",
+   "habits": [
+    {
+     "id": "a",
+     "name": "Gym",
+     "days": "1111111",
+     "minute": null,
+     "created": "2026-12-20",
+     "ended": null,
+     "since": "2026-12-22"
+    }
+   ],
+   "done": [
+    {
+     "id": "a",
+     "day": "2026-12-20"
+    },
+    {
+     "id": "a",
+     "day": "2026-12-22"
+    }
+   ],
+   "today": "2026-12-25",
+   "count": 35,
+   "rows": [
+    {
+     "id": "a",
+     "name": "Gym",
+     "marks": "-----------------------------x-xooo",
+     "since": "2026-12-22"
+    }
+   ]
+  }
  ]
 }
