@@ -349,19 +349,26 @@ private class HabitRow(context: Context, item: Item, marks: List<Boolean?>?) : L
         }
 
     init {
-        gravity = Gravity.CENTER_VERTICAL
+        // With a why under the name, the ring and what is on the right stay beside the name.
+        gravity = if (why == null) Gravity.CENTER_VERTICAL else Gravity.TOP
         minimumHeight = dp(48)
         setPadding(0, dp(8), 0, dp(8))
-        addView(mark, LayoutParams(dp(22), dp(22)))
+        fun beside(height: Int) = if (why == null) 0 else maxOf(0, (name.lineHeight - height) / 2)
+        addView(mark, LayoutParams(dp(22), dp(22)).apply { topMargin = beside(dp(22)) })
         val words = if (why == null) name else LinearLayout(context).apply {
             orientation = VERTICAL
             addView(name, LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+            // Only once the name is in: Android refuses the index of a view that is not there.
+            baselineAlignedChildIndex = 0
             addView(why, LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(2) })
         }
         addView(words, LayoutParams(0, WRAP_CONTENT, 1f).apply { marginStart = dp(14) })
         val minute = habit.minute
         if (dots != null) {
-            addView(dots, LayoutParams(dp(7 * 8 + 6 * 5), dp(8)).apply { marginStart = dp(12) })
+            addView(dots, LayoutParams(dp(7 * 8 + 6 * 5), dp(8)).apply {
+                marginStart = dp(12)
+                topMargin = beside(dp(8))
+            })
         } else if (minute != null) {
             val time = context.label(ListText.clock(minute), SMALL, Ash.INK2).apply { fontFeatureSettings = "tnum" }
             addView(time, LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply { marginStart = dp(12) })
