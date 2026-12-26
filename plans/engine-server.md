@@ -1,7 +1,7 @@
 # A server for Force Engine's key (D47)
 
 **Proposed on 27 Dec 2026. Nothing here is built or decided.** D47 says the account, the key's place and who
-pays are decided first, each with its own number in `FORCE-V2.md`. This is what to decide, with a pick for each.
+pays are decided first, and D38 adds what other people are told. Each gets its own number in `FORCE-V2.md`. This is what to decide, with a pick for each.
 
 **In one line:** a tiny server holds the key and passes one message to Claude or GPT. The phones do everything
 else as they do now. Force itself stays off the network.
@@ -13,12 +13,16 @@ else as they do now. Force itself stays off the network.
 | Account | None. One code per phone, made by the owner, typed once in Settings | Sign in with Apple or Google | Only the owner uses it. Sign-in is a later decision, for when other people do |
 | Where the key is kept | A small hosted service, as one of its secrets | The home lab, over Tailscale | Works anywhere, and does not need a machine at home to be on |
 | Who pays | The owner, with a limit a day on the server | Each person | One person, few asks. Without a limit a leaked code could spend freely |
+| What other people are told | Nobody but the owner gets a code. Their consent is decided before anyone else does, and D38 is changed to say so | Deciding the words now | D38 wants this settled before a server is built. An owner-only server has nobody to ask |
 
 ## How it would work
 
-- The phone sends the ask's message, the same text `What is sent` shows, and its code.
-- The server adds the fixed rules (`engine/prompt.js`) and the key, asks Claude and then GPT, and sends the
-  words back. The rules come from the server so a code can't be used to ask for anything else at will.
+- The phone sends the ask's message, the same text `What is sent` shows, its code, and which one to ask: Claude
+  or GPT, with the model name typed in Settings (D41).
+- The server adds the fixed rules (`engine/prompt.js`) and the key, asks that one model once, and sends the words
+  back. It never goes on to the next model or a second try by itself: the phone decides that, as now, so nothing
+  is paid for after the app has left (D45).
+- The rules come from the server so a code can't be used to ask for anything else at will.
 - The phone checks the words as it does today, and falls back to the record's own sentence.
 - A code can be turned off on its own. The server keeps the count of asks for the day, and nothing that was
   said: no message, no answer, no habit name, in a log or anywhere else.
@@ -35,7 +39,8 @@ else as they do now. Force itself stays off the network.
 
 ## Before anyone but the owner uses it
 
-What they are told and asked before their habit names leave the phone (D38), and sign-in. Neither is part of this.
+What they are told and asked before their habit names leave the phone, and sign-in. Both are decided before
+the first such code is made.
 
 ## Done when
 
