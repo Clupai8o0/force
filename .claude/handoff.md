@@ -1,11 +1,13 @@
-# Handoff: Force 2, Force Engine on the phones (D43 to D47), 26 Dec 2026
+# Handoff: Force 2, with goals and whys (D48), and Force Engine on the phones (D43 to D47), 26 Dec 2026
 
-Branch `mc/force-habit-tracker-core`, last code commit `62c623c` (D46 and D47), which is on `main` and pushed. The owner said "Merge to main and push" on
+Branch `mc/force-habit-tracker-core`. **D48 (`ee52de8` the rules, `7500b06` and `adf8399` the code) is on this branch only: not on
+`main`, not pushed, not installed on any device.** `main` is at `fa78572`. For D46 and D47 the owner said "Merge to main and push" on
 26 Dec 2026: see "Merge and push" below for how far that got. The repo is public.
 
 ## Done
 | | What | Where |
 |---|---|---|
+| D48 | An optional goal over the list (`# goal`) and an optional why under a habit (`> why`), typed in the list itself, shown in the app and the takeover; the goal is also the iPhone cover's line. With neither, every screen is what it was. The engine gets neither | `ee52de8`, `7500b06`, `spec/CORE.md`, `spec/SCREENS.md`, `vectors.json` groups `wordFiles` and `wordEdits` |
 | D44 | On Android an ask under way is held once the app has left: a short foreground service (`Hold.kt`) from the moment it leaves until the last answer lands, the app is back, or three minutes are up. It asks nobody. `Desk.busy` and `Desk.onRest` say when | `2692a8d`, `3504a24`, `spec/ENGINE.md` (Held on Android), `spec/SCREENS.md` (The notice) |
 | D45 | A second try goes on after the app has left. No code change | `03672b9` |
 | D46 | On Android 13 and later, opening Force Engine has Android ask to send notifications, unless they are allowed or the person said No before. No flag of ours: Android's memory of a No is read (`asksToNotify` in `Hold.kt`, called from `MainActivity.onStart`) | `62c623c`, `spec/ENGINE.md` (Asking to send notifications) |
@@ -17,6 +19,20 @@ Branch `mc/force-habit-tracker-core`, last code commit `62c623c` (D46 and D47), 
 | Android | `android/engine` (the app, the engine in Kotlin under `core/`, `Desk.kt`). Force hands its record over through `RecordProvider`, guarded by a signature permission | module `:engine` |
 | Review fixes | Every tap reads the list first. A review is the one tapped. A model that fails after the app left the front is the last one asked. `Ask again` drops only the answer it stands under. "No key" is never the last word. A saved key is never lost to a fault that may pass | `888c65b`, `59a1732`, `ed1326e`, `c109029`, `192749b`, `ae2b805`, `e4d7edd` |
 
+- **D48, checks on `adf8399`:** `./force check` exit 0 (Swift 80 + 53, Android app 45 and engine 530 tests, lint, Node). The Mac
+  and iPhone apps compile, and the Android release build is made. Mac pictures looked at: takeover, small takeover,
+  week, edit, first run, and the plain list with neither.
+- **D48, reviews:** Astra: seven findings, three fixed (two on odd characters, one on what Android's screen reader reads),
+  four turned down (Force alone writes the file, with `\n`; one store a process; matching by Unicode normal form is
+  older than this change). Codex at high effort on the fixes: one finding, fixed, then "No defects found."
+  The whole change again after the Android fix below: "No defects found." `reviews.py status` exits 0 on `adf8399`.
+  The Opus subagent was refused for low memory: the leading Claude session read the diff instead.
+- **D48, tried on the Android 14 emulator** on a made-up list, with the release build: a goal and a why typed in Edit list and
+  saved, the habit's history kept; the list at normal and double text size; the takeover after an unlock, a tick on the
+  name and on the why, Back. Found there and fixed in `adf8399`: the ring and the time sat in the middle of the name and its
+  why. The list, permission and text size were put back. That emulator draws no pictures, so positions were read from
+  the layout, not seen. **Not tried:** the iPhone app on screen, and its cover, which only a real phone shows.
+- **D48, who built it:** GPT-6.1 Sol both sides from the spec and its cases. Claude the decision, the spec, the cases and the fixes.
 - **D44, checks on `3504a24`:** `./force check` exit 0 (Swift 80 + 49, Android engine 526 and app 41 tests, lint,
   Node); Gradle `:engine:testDebugUnitTest :engine:lintRelease :engine:assembleRelease :app:testDebugUnitTest
   :app:lintRelease` exit 0. Each of the five new Desk rules was taken out once and a test failed.
@@ -74,6 +90,9 @@ asked after a No (also after a fresh start), no service while the question was u
 one function and a ten-line call, too small to hand off.
 
 ## Left, in order
+0. D48: ask the owner before merging to `main` and pushing, and before installing the new Force on the Mac, the iPhone
+   (queue `iphone:sam`) and the Android phone (queue `phone:owner-android`, `install -r`). Then look at the iPhone's cover
+   with a goal, and at the Android list on the real screen.
 1. Owner: on the Android phone, answer Android's notification question for Force Engine (left on screen).
 2. Owner: type a key in Force Engine's Settings on each phone and read the first real answers (each ask costs
    money). On Android, press Home during one and look for `Asking…`: the hold has only run on the emulator.
