@@ -32,6 +32,8 @@ high, and the whole row is the target.
   count: `Gym, Floss and 2 more were left open last time.` It wraps, never cut. No line when there are none.
   It sits at the top of what scrolls. A tick does not change it there and then, so no row moves under a
   finger: a ticked habit is gone from it the next time the list comes up.
+- **The goal (D48):** when there is one, 17 in `ink`, in the app and the takeover, on every day. It is the first
+  thing in what scrolls, above the line of D32. It wraps, never cut. No label. None written: nothing there.
 - **When Force can't cover the screen (D33):** phones, app only, under that line and scrolling with it. While a takeover switch is on
   (`first`, `every` or a set time) and the permission is off, one row, the whole of it the target: `Force can't
   cover the screen yet.` in `ink`, then `Turn it on` in `ink2`. It opens what the permission row in Settings
@@ -40,6 +42,9 @@ high, and the whole row is the target.
   with a `bg` tick when done. The name wraps, never cut. A done name goes `ink3`. Rows do not move
   when ticked. Time at the right edge, `ink2`, fixed-width digits, `07:00`.
   On the iPhone's largest text sizes the time goes under the name.
+- **The why (D48):** when the habit has one, under its name, 15 in `ink2`, `ink3` once done, lined up with the
+  name and part of the row's target. It wraps, never cut. Screen readers say it after the name. Reminders,
+  the notification and the Lock Screen do not show it.
 - **Gap:** 20 of space between habits with a time and habits without.
 - **Ticking** shows at once, before the file is written. Phones give a light tap of haptics. The mark
   fades in over 120 ms or less. No other motion. If the write fails, the mark goes back and one line
@@ -72,7 +77,7 @@ No app can open itself there, so the cover is iOS's own screen over other apps. 
 one line and two buttons.
 
 - Title `3 left today`, or `Your list is open` when the files can't be read. Line `Tick them off, or
-  carry on.` Buttons `Open the list` and `Not now`.
+  carry on.`, or the goal when there is one (D48); iOS cuts it if it is too long. Buttons `Open the list` and `Not now`.
 - `Open the list` goes to Force, which shows the takeover above. Closing that lifts the cover.
 
 ## Notifications
@@ -91,13 +96,15 @@ Two switches, both on at first (D30). Phones ask for permission right after the 
 
 ## Edit list
 
-- Title `Your list`. Under it: `One habit a line. Add a time or days after @.` The first
-  time, it goes on: `Start with a few, each tied to something you already do.` (D29)
+- Title `Your list`. Under it: `One habit a line. Add a time or days after @. Under a habit, > and why you do
+  it. # and your goal, if you want one.` The first time, it goes on: `Start with a few, each tied to something you already do.` (D29)
 - One plain text box, 17, `bg2`. Empty, it shows an example in `ink3`:
 
   ```
+  # Hike the coast track in March
   Vitamins after breakfast
   Gym @ mon-fri 18:00
+  > So my back stops hurting
   Floss after brushing @ 21:45
   ```
 - `Save` and `Cancel`. With no habits yet, this is the first screen and there is no `Cancel`.

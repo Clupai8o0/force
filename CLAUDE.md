@@ -7,7 +7,7 @@ on the phones, **Force Engine** (D43), and a command on the Mac. Force itself ne
 
 ## What wins
 
-1. [`FORCE-V2.md`](FORCE-V2.md): the decision record. Section 0b (D25 to D47) is what Force is now. New
+1. [`FORCE-V2.md`](FORCE-V2.md): the decision record. Section 0b (D25 to D48) is what Force is now. New
    decisions go there, numbered, with the reasoning.
 2. [`spec/CORE.md`](spec/CORE.md) and [`spec/SCREENS.md`](spec/SCREENS.md): the rules, files, screens and every
    word on them. [`spec/vectors.json`](spec/vectors.json) is the shared test cases.

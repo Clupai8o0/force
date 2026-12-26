@@ -34,6 +34,11 @@ become one space before writing.
 - Force writes seven fields. A line with six was written before D35: it has no `since`. So the name
   starts at the seventh field when there is one and the sixth is a day or `-`, and at the sixth
   otherwise. A tab after that is part of the name.
+- Two more kinds of line may stand in `habits.tsv` (D48): `goal  text`, and `why  habitId  text`. Force writes the
+  goal first, then the habits, each with its why right after it. Both are left out when there is none. An older
+  Force skips them, as lines that do not parse. Reading, the last goal counts, and the last why of a habit,
+  wherever in the file they stand. One with no text is skipped, and so is a why whose habit is not in the file.
+  A tab after the field before `text` is part of the text. Written, the text is tidied as a name is.
 - Ticks are a log. For one day and habit the line with the highest epoch wins; on a tie, the later
   line. The month in the file name is the month of `day`. Only load the months being shown.
 - A new tick is never older than the one it replaces: its epoch is now, or the old tick's epoch when
@@ -90,7 +95,7 @@ habit does not count is not shown.
 One row for each habit in the file, in **file order**, not the order above: `id`, `name`, its `marks` for the
 `count` days ending today, `since` and `ended`, each left out when the file has `-`. A habit whose `ended` is
 today or earlier and whose marks are all `-` is left out: there is no day to say anything about. Force asks
-for 35 days, and `today` is the day by `daystart`. Nothing else goes in: no times, no days of the week, no
+for 35 days, and `today` is the day by `daystart`. Nothing else goes in: no goal, no whys (D48), no times, no days of the week, no
 settings. On the Mac the model names are put beside it (D42).
 
 ## The list as text
@@ -104,7 +109,15 @@ Study block @ mon,wed,fri 18:30
 Water, 3 litres
 ```
 
-Reading a line:
+**The goal and the whys (D48).** After step 1's spaces are tidied and the line trimmed, and before any mark is
+dropped, a line that starts with `>` is a why, and one that is `#` or starts with `# ` is the goal. What follows
+the sign, trimmed, is its text; with no text the line is skipped. A why belongs to the nearest habit line above
+it. Several under one habit are joined with a space, and so are several goals, so nothing typed is lost. A why
+with no habit above it is joined to the goal, in line order. `#1 habit` is a habit.
+
+Written, `# goal` comes first, and `> why` on the line after its habit.
+
+Reading any other line:
 
 1. Turn every whitespace and control character into a space, and runs of them into one. Trim. Drop
    one leading `- `, `* ` or `• `, then one leading `[ ] ` or `[x] ` (either case).
@@ -127,8 +140,8 @@ comma separated: `mon,wed,fri`.
 
 A written line reads back as the same habit. So two rare names are protected: when a habit is every
 day with no time and the end of its name would be taken for a schedule (`Gym @ mon`), ` @ daily` is
-added; and when a name starts with a mark or a box that reading would drop (`- stretch`), `[ ] ` goes
-in front. The first check looks at the name as it is, marks included: `* @ mon` is written
+added; and when a name starts with a mark or a box that reading would drop (`- stretch`), or would read as a why
+or the goal (`> 5 km`, `# steps`), `[ ] ` goes in front. The first check looks at the name as it is, marks included: `* @ mon` is written
 `[ ] * @ mon @ daily`.
 
 **Saving an edit** matches the new lines to the habits that apply now or later (`ended` is `-`), so
@@ -143,7 +156,9 @@ there is no earlier day to protect and `since` stays as it was. A new name or ti
 `since` alone, and so does being taken off the list. An unmatched
 line is a new habit, `created` today. An unmatched habit gets `ended` = today, or is dropped when it
 was created today or later. A second line with the same name, days and minute as an earlier one is
-ignored. The new file order is the line order, then the ended habits.
+ignored, and its why with it. The text holds every why and the goal, so each is what the text says: a
+matched habit takes the why on its line, or none. A why has no part in matching and never moves `since`. An
+ended habit keeps the why it had. The new file order is the line order, then the ended habits.
 
 ## When it takes over
 

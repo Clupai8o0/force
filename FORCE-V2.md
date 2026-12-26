@@ -459,6 +459,21 @@ server later: I record it as planned and build nothing yet."*
   are decided before any of it is built, each with its own number here.
 - **Force stays off the network either way** (D37). A server would be Force Engine's.
 
+### D48 — A goal over the list, and a why under a habit, both optional
+The owner's call (26 Dec 2026), asked whether the takeover should also show goals and motivations. They
+ticked all three choices: *"Add one "why" line per habit"*, *"Add one main goal at the top: a single sentence
+above the whole list"* and *"Use it for a week first: keep the plain checklist, then decide."*
+
+- **Read as: build both, and leave both empty at first.** That reading is ours. With neither written, every
+  screen is what it was, so the week on the plain checklist is still there to be had.
+- **The person writes them.** Force never suggests, changes or judges one, and says nothing when there is none.
+- **Written in the list itself,** no new screen: a line starting with `#` is the goal, and one starting with `>`
+  is the why of the habit above it.
+- **Shown wherever the list is,** the takeover included. On the iPhone, where iOS allows the cover one line,
+  that line is the goal.
+- **They stay on the device.** The engine is not handed them and no model is sent them: D38 names what is sent,
+  and these are not in it.
+
 ---
 
 ## 1. Locked decisions
