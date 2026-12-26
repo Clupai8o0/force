@@ -102,6 +102,14 @@ public final class Store
         }
     }
 
+    /// Where the list is on an iPhone: the folder `Force` in the group Force's apps are in.
+    /// One place, because an app that looks anywhere else finds no list. Nil outside the group.
+    public static func shared() -> URL?
+    {
+        FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: "group.com.clupai.force")?
+            .appending(path: "Force", directoryHint: .isDirectory)
+    }
+
     public static func hasList(in folder: URL) -> Bool
     {
         FileManager.default.fileExists(atPath: folder.appendingPathComponent("habits.tsv").path)

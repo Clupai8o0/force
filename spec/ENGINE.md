@@ -455,7 +455,7 @@ JavaScript, because a phone's own tools do it differently:
 
 | | How | When it can't |
 |---|---|---|
-| iPhone | Both apps are in the group `group.com.clupai.force`. Force Engine reads Force's files there with the core, and never writes | no `habits.tsv`: no list. A file that can't be read: unreadable |
+| iPhone | Both apps are in the group `group.com.clupai.force`. Force keeps its files in the folder `Force` there. Force Engine reads them with the core, and never writes | no `habits.tsv`: no list. A file that can't be read: unreadable |
 | Android | It asks Force: `call("record")` on `content://com.clupai.force.record` gives `record`, the JSON above, or `error`, `no list` or `unreadable` | Force is not on the phone, or is signed with another key: not found |
 
 On Android the door opens only for an app signed with the same key as Force: the permission

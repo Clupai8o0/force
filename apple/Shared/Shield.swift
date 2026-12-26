@@ -8,9 +8,7 @@ import ManagedSettings
 /// The app and its three extensions all call this, and all of it follows from the files (D8).
 enum Shield
 {
-    static let folder = FileManager.default
-        .containerURL(forSecurityApplicationGroupIdentifier: "group.com.clupai.force")!
-        .appending(path: "Force", directoryHint: .isDirectory)
+    static let folder = Store.shared()!
 
     /// Puts the cover up or takes it down to match the record. Returns whether it is due.
     /// With no record to read it returns nil and whatever is there stays: a failed read is not a finished list.

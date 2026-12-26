@@ -6,7 +6,8 @@ enum Reading
 {
     static func list() -> Listed
     {
-        guard let folder = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: "group.com.clupai.force") else {
+        // The same folder Force writes to. The group's own top folder holds no list.
+        guard let folder = Store.shared() else {
             return .unreadable
         }
         guard Store.hasList(in: folder) else {
