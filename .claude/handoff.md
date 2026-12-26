@@ -1,13 +1,14 @@
 # Handoff: Force 2, with goals and whys (D48), and Force Engine on the phones (D43 to D47), 26 Dec 2026
 
-Branch `mc/force-habit-tracker-core`. **D48 (`ee52de8` the rules, `7500b06` and `adf8399` the code) is on this branch only: not on
-`main`, not pushed, not installed on any device.** `main` is at `fa78572`. For D46 and D47 the owner said "Merge to main and push" on
-26 Dec 2026: see "Merge and push" below for how far that got. The repo is public.
+Branch `mc/force-habit-tracker-core`, the same as `main`. **D48 (`ee52de8` the rules, `7500b06` and `adf8399` the code) is on
+`main`, pushed, and installed on the owner's Mac, iPhone and Android phone** (26 Dec 2026). The repo is public: see
+"Merge and push" below before publishing anything more.
 
 ## Done
 | | What | Where |
 |---|---|---|
 | D48 | An optional goal over the list (`# goal`) and an optional why under a habit (`> why`), typed in the list itself, shown in the app and the takeover; the goal is also the iPhone cover's line. With neither, every screen is what it was. The engine gets neither | `ee52de8`, `7500b06`, `spec/CORE.md`, `spec/SCREENS.md`, `vectors.json` groups `wordFiles` and `wordEdits` |
+| D48 installed | Mac: `/Applications/Force.app` replaced and reopened behind other windows; no list saved there yet. Android phone: `install -r`, first install date kept, the installed file matches the build, no crash logged; not opened, and Force's Accessibility permission is off. iPhone: installed over the old copy, not opened | 26 Dec 2026, release builds of `026ce7e` |
 | D44 | On Android an ask under way is held once the app has left: a short foreground service (`Hold.kt`) from the moment it leaves until the last answer lands, the app is back, or three minutes are up. It asks nobody. `Desk.busy` and `Desk.onRest` say when | `2692a8d`, `3504a24`, `spec/ENGINE.md` (Held on Android), `spec/SCREENS.md` (The notice) |
 | D45 | A second try goes on after the app has left. No code change | `03672b9` |
 | D46 | On Android 13 and later, opening Force Engine has Android ask to send notifications, unless they are allowed or the person said No before. No flag of ours: Android's memory of a No is read (`asksToNotify` in `Hold.kt`, called from `MainActivity.onStart`) | `62c623c`, `spec/ENGINE.md` (Asking to send notifications) |
@@ -82,6 +83,10 @@ word covered this one push. Ask again before the next.
 two commits go to the public repo". `main` was fast-forwarded again and pushed, after the same search (no
 hits). That word covered that push only. Ask again before the next.
 
+D48 and this handoff: the owner's word, 26 Dec 2026, "Merge and push: five commits go to the public repo", with "Install on
+all three: Mac, iPhone and Android; your lists stay". Same search first, no hits, and `main` was fast-forwarded. That word
+covered that push only. Ask again before the next.
+
 **D46, checks and review:** `./force check` exit 0 (Android engine 530 tests), then the Gradle set again after
 the fix, exit 0. Codex at high effort found one thing (asked only when a screen was made, so a question sent
 to the back unanswered never came again); fixed by asking in `onStart`. Codex on the fixed tree: "No defects
@@ -90,9 +95,8 @@ asked after a No (also after a fresh start), no service while the question was u
 one function and a ten-line call, too small to hand off.
 
 ## Left, in order
-0. D48: ask the owner before merging to `main` and pushing, and before installing the new Force on the Mac, the iPhone
-   (queue `iphone:sam`) and the Android phone (queue `phone:owner-android`, `install -r`). Then look at the iPhone's cover
-   with a goal, and at the Android list on the real screen.
+0. D48, on the real devices: look at the iPhone's cover with a goal, and at the Android list with a goal and a why. Both need
+   the owner's list and permissions first (Accessibility on Android, Screen Time on the iPhone).
 1. Owner: on the Android phone, answer Android's notification question for Force Engine (left on screen).
 2. Owner: type a key in Force Engine's Settings on each phone and read the first real answers (each ask costs
    money). On Android, press Home during one and look for `Asking…`: the hold has only run on the emulator.
