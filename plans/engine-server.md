@@ -23,7 +23,8 @@ else as they do now. Force itself stays off the network.
 - The server adds the fixed rules (`engine/prompt.js`) and the key, asks that one model once, and sends the words
   back. It never tries again or goes on to the next model by itself: the phone decides that by the rules it has
   now. After the app has left, a second try still goes on, and no other model is asked (D45).
-- The rules come from the server so a code can't be used to ask for anything else at will.
+- The rules come from the server, which makes a stolen code less useful but not harmless. The day's limit, and
+  turning the code off, are what stop it.
 - The phone checks the words as it does today, and falls back to the record's own sentence.
 - A code can be turned off on its own. The server keeps the count of asks for the day, and nothing that was
   said: no message, no answer, no habit name, in a log or anywhere else.
