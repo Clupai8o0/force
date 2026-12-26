@@ -24,11 +24,12 @@ class Hold : Service() {
     // Android 14 and later end a short service after about three minutes. Android 12 and 13 have no such
     // limit, so there it keeps the same one itself.
     private val clock = Handler(Looper.getMainLooper())
-    private val late = Runnable { stopSelf() }
+    private val late = Runnable { end() }
 
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        // The notice comes first, every time. Android ends an app whose service stops before it has shown one.
         try {
             if (Build.VERSION.SDK_INT >= 34) {
                 startForeground(1, notice(), ServiceInfo.FOREGROUND_SERVICE_TYPE_SHORT_SERVICE)
@@ -37,13 +38,16 @@ class Hold : Service() {
             }
         } catch (_: ForegroundServiceStartNotAllowedException) {
             // Android refused the hold; the ask goes on unheld as it did before D44.
-            stopSelf()
+            end()
+            return START_NOT_STICKY
+        }
+        if (!app.holding) {
+            // The answer landed, or the app came back, before this could start.
+            end()
             return START_NOT_STICKY
         }
         app.hold = this
-        if (!app.holding) {
-            stopSelf()
-        } else if (Build.VERSION.SDK_INT < 34) {
+        if (Build.VERSION.SDK_INT < 34) {
             clock.removeCallbacks(late)
             clock.postDelayed(late, LIMIT)
         }
@@ -53,6 +57,14 @@ class Hold : Service() {
     // Only Android 14 and later call this override.
     @SuppressLint("NewApi")
     override fun onTimeout(startId: Int) {
+        end()
+    }
+
+    /** Stops it. From here it is no longer the hold, so the app may start another at once. */
+    fun end() {
+        if (app.hold === this) {
+            app.hold = null
+        }
         stopSelf()
     }
 

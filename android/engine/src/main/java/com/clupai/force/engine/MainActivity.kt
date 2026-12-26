@@ -100,12 +100,13 @@ class MainActivity : Activity() {
     }
 
     override fun onStop() {
-        // A new screen that took this one's place listens for itself. Leave that alone.
-        if (app.desk.onChange === changed) {
+        // A new screen that took this one's place listens for itself, and the app has not left. Leave both alone.
+        val showing = app.desk.onChange === changed
+        if (showing) {
             app.desk.onChange = {}
         }
         (page as? SettingsScreen)?.saveNames()
-        if (!isChangingConfigurations) {
+        if (showing && !isChangingConfigurations) {
             app.left()
         }
         super.onStop()

@@ -263,6 +263,65 @@ class DeskTest {
     }
 
     @Test
+    fun aTalkWhoseListIsGoneRestsAndAsksNobody() {
+        source = quiet
+        val reads = Held()
+        val desk = desk(reads = reads)
+        desk.front()
+        reads.next()
+        var rests = 0
+        desk.onRest = { rests++ }
+        assertTrue(desk.ask("why"))
+        assertTrue(desk.busy)
+        source = Listed.NoList
+        reads.next()
+        assertFalse(desk.talking)
+        assertFalse(desk.busy)
+        assertEquals(1, rests)
+        assertTrue(calls.isEmpty())
+    }
+
+    @Test
+    fun aSettingsChangeWhileTheListIsReadStillHasSomethingToHold() {
+        val reads = Held()
+        val asks = Held()
+        val desk = desk(reads = reads, asks = asks)
+        var rests = 0
+        desk.onRest = { rests++ }
+        desk.front()
+        desk.forget()
+        assertTrue(desk.busy)
+        assertEquals(0, rests)
+        reads.next()
+        assertTrue(desk.busy)
+        assertEquals(0, rests)
+        asks.next()
+        assertFalse(desk.busy)
+        assertEquals(1, rests)
+    }
+
+    @Test
+    fun aForgottenAnswerLandingWhileItsMessageIsAskedAgainIsNoRest() {
+        val asks = Held()
+        val desk = desk(asks = asks)
+        var rests = 0
+        desk.onRest = { rests++ }
+        desk.front()
+        desk.forget()
+        assertEquals(1, rests)
+        desk.front()
+        assertTrue(desk.busy)
+        asks.next()
+        assertTrue(desk.busy)
+        assertEquals(1, rests)
+        assertEquals(Place.Asking, desk.line)
+        asks.next()
+        assertFalse(desk.busy)
+        assertEquals(2, rests)
+        assertEquals(reply, desk.line.answer().text)
+    }
+
+    @Test
     fun differentFactsForTheSameHabitAndDayGetTheirOwnAnswer() {
         val desk = desk()
         desk.front()

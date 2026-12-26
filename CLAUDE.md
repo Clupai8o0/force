@@ -106,6 +106,11 @@ Not decided? Ask, or write it under "Open" below. Don't build it quietly.
   reads it goes through `Store.shared()`. Tests with a made-up folder pass either way; only a phone shows it.
 - **iPhone simulator:** a build made with `CODE_SIGNING_ALLOWED=NO` has no app group, so Force Engine says
   `Couldn't read your list.` Use that only to check it compiles. Build with signing left on before installing.
+- **Force Engine on Android, the hold:** a service started with `startForegroundService` must show its notice
+  before it stops, or Android ends the app. So `Hold` shows it first, then looks whether it is still wanted,
+  and nothing stops it from outside. Asking for it again while it stands opens the same trap: one at a time.
+- **Android:** a screen that is closing can get its `onStop` after the next one has started. That is not the
+  app leaving. `MainActivity` tells by whether it is still the one listening to `Desk`.
 - **Force Engine:** a review's screen never asks by being shown. Only the tap does, and `Desk` keeps the list
   that tap read. A screen that asks on appear pays again each time the phone brings it back.
 

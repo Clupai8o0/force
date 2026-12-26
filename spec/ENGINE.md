@@ -523,8 +523,10 @@ when its time is up, which is after about three minutes: an ask is by then at mo
 asked twice, 60 seconds each. Android 14 and later end such a service then. Android 12 and 13
 have no limit, so there Force Engine keeps the same three minutes itself. If Android will not
 start it, or its time runs out, the ask goes on unheld as it did before, and a call cut then ends
-as the record's own words. Android shows a notice for it ([SCREENS.md](SCREENS.md), The notice). Force Engine never asks to send
-notifications: with them off the ask is held just the same, and Android lists the app as running.
+as the record's own words. One hold is enough: while it stands, leaving again starts no second.
+Android shows a notice for it ([SCREENS.md](SCREENS.md), The notice). Force Engine never asks to
+send notifications: with them off the ask is held just the same, and Android 13 and later list
+the app as running.
 
 **The `why`, in words.** Under words that are not a model's the app says why, in the words of
 [SCREENS.md](SCREENS.md), The note. The cases are the group `notes` in `engine/cases.json`: an

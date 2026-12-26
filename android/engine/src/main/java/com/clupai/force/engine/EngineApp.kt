@@ -16,7 +16,8 @@ class EngineApp : Application() {
     private val names by lazy { getSharedPreferences("names", MODE_PRIVATE) }
     private val main = Handler(Looper.getMainLooper())
 
-    // Whether a screen is at the front, and the service holding an ask while none is (D44).
+    // Whether a screen is at the front, and the service holding an ask while none is (D44). `hold` is only
+    // ever a service that has shown its notice and has not been told to stop.
     private var front = false
     internal var hold: Hold? = null
     internal val holding get() = !front && desk.busy
@@ -28,20 +29,21 @@ class EngineApp : Application() {
         asks = Executors.newCachedThreadPool(),
         main = { main.post(it) },
     ).apply {
-        onRest = { hold?.stopSelf() }
+        onRest = { hold?.end() }
     }
 
     /** A screen is at the front again. Nothing is left to hold: the person is looking. */
     fun came() {
         front = true
-        hold?.stopSelf()
+        hold?.end()
     }
 
     /** The app left the front. An ask under way is held until it lands. */
     fun left() {
         front = false
         desk.away()
-        if (desk.busy) {
+        // One hold is enough. Asked for again while it stands, Android would wait for its notice a second time.
+        if (desk.busy && hold == null) {
             try {
                 startForegroundService(Intent(this, Hold::class.java))
             } catch (_: ForegroundServiceStartNotAllowedException) {
