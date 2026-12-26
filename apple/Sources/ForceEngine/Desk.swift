@@ -100,15 +100,17 @@ public final class Desk
         return record
     }
 
-    private func want(_ record: EngineRecord, _ span: Int?, again: Bool = false) -> Task<Void, Never>?
+    private func want(_ record: EngineRecord, _ span: Int?, drop: String? = nil) -> Task<Void, Never>?
     {
         guard let sent = message(record, span) else {
             return nil
         }
-        if again {
+        if sent == drop {
             answers.removeValue(forKey: sent)
         }
-        guard answers[sent] == nil, !asking.contains(sent) else {
+        // "No key" asked nobody, so it is never the last word: a key the phone could not open then may open now.
+        let inHand = answers[sent].map { $0.why != "no key" } ?? false
+        guard !inHand, !asking.contains(sent) else {
             return nil
         }
         asking.insert(sent)
@@ -144,25 +146,31 @@ public final class Desk
         look(span, again: false)
     }
 
+    /// `Ask again` drops the answer it stands under, and no other. A list that changed since is another message.
     @discardableResult public func again(_ span: Int?) -> Task<Void, Never>?
     {
         if let span {
             return look(span, again: true)
         }
+        var shown: String?
+        if case .record(let record) = listed {
+            shown = message(record, nil)
+        }
         guard let record = fresh() else {
             return nil
         }
-        return want(record, nil, again: true)
+        return want(record, nil, drop: shown)
     }
 
     private func look(_ span: Int, again: Bool) -> Task<Void, Never>?
     {
+        let shown = again ? reviews[span].flatMap { message($0, span) } : nil
         guard let record = fresh() else {
             reviews[span] = nil
             return nil
         }
         reviews[span] = record
-        return want(record, span, again: again)
+        return want(record, span, drop: shown)
     }
 
     /// Nil when nothing was sent: no words, a talk under way, or no list to read. The box keeps the words then.

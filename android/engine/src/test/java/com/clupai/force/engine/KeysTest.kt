@@ -34,6 +34,47 @@ class KeysTest {
     private open class Reverse : Locker {
         override fun lock(plain: ByteArray): ByteArray? = plain.reversedArray()
         override fun open(locked: ByteArray): ByteArray? = locked.reversedArray()
+        override fun renew() = Unit
+    }
+
+    // Locks nothing until it is made again.
+    private class Stuck : Reverse() {
+        var renewals = 0
+
+        override fun lock(plain: ByteArray): ByteArray? = if (renewals == 0) null else super.lock(plain)
+
+        override fun renew() {
+            renewals++
+        }
+    }
+
+    @Test
+    fun aLockThatFailsIsMadeAgainWhenNoOtherKeyWasLockedWithIt() {
+        val fresh = Stuck()
+        assertTrue(Keys(folder, fresh).save("claude", "new"))
+        assertEquals(1, fresh.renewals)
+        // The key it replaces is not another key: it goes either way.
+        val replacing = Stuck()
+        val keys = Keys(folder, replacing)
+        assertTrue(keys.save("claude", "newer"))
+        assertEquals(1, replacing.renewals)
+        assertEquals("newer", keys.read("claude"))
+    }
+
+    @Test
+    fun aLockThatFailsIsKeptWhileAnotherKeyWasLockedWithIt() {
+        assertTrue(Keys(folder, Reverse()).save("gpt", "first"))
+        val stuck = Stuck()
+        val keys = Keys(folder, stuck)
+        assertFalse(keys.save("claude", "new"))
+        assertEquals(0, stuck.renewals)
+        assertEquals("first", keys.read("gpt"))
+        assertFalse(keys.has("claude"))
+        // A file left by a save that was cut short is not a key.
+        keys.remove("gpt")
+        File(folder, "gpt123.tmp").writeText("half")
+        assertTrue(keys.save("claude", "new"))
+        assertEquals(1, stuck.renewals)
     }
 
     @Test

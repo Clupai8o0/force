@@ -28,11 +28,15 @@ private const val KEY = "sk-test-not-a-real-key"
 private class Line(private val status: Int, private val answer: InputStream) :
     HttpsURLConnection(URI.create("https://example.invalid/").toURL()) {
     val sent = ByteArrayOutputStream()
+    val opened = CountDownLatch(1)
     var read = false
 
     override fun getResponseCode(): Int = status
 
-    override fun getOutputStream(): OutputStream = sent
+    override fun getOutputStream(): OutputStream {
+        opened.countDown()
+        return sent
+    }
 
     override fun getInputStream(): InputStream {
         read = true
@@ -123,13 +127,17 @@ class WebTest {
 
     @Test
     fun anAskThatWasCalledOffSendsNothing() {
+        val line = Line(200, words("{}"))
         Thread.currentThread().interrupt()
         try {
-            // The address is this machine's own, and is never reached.
             assertThrows(SocketTimeoutException::class.java) {
-                Models.web.post("https://127.0.0.1:9/", emptyMap(), "{}", 1000)
+                Models.timedRequest(line, mapOf("x-api-key" to KEY), "{}", 1000)
             }
-            assertTrue(Thread.currentThread().isInterrupted)
+            // The mark is left for whoever called. It is taken off here so the wait below can wait.
+            assertTrue(Thread.interrupted())
+            // A request started by mistake would open the line on a thread of its own. Give it time to.
+            assertFalse(line.opened.await(300, TimeUnit.MILLISECONDS))
+            assertEquals(0, line.sent.size())
         } finally {
             Thread.interrupted()
         }

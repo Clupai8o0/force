@@ -158,6 +158,82 @@ class DeskTest {
     }
 
     @Test
+    fun noKeyIsNeverTheLastWord() {
+        val saved = available
+        available = emptyList()
+        val asks = Held()
+        val desk = desk(asks = asks)
+        desk.front()
+        asks.next()
+        assertEquals("no key", desk.line.answer().why)
+        // The key could not be opened then. It can now, and coming to the front tries again.
+        available = saved
+        desk.front()
+        // The words stay until the new answer takes their place.
+        assertEquals("no key", desk.line.answer().why)
+        asks.next()
+        assertEquals("model", desk.line.answer().from)
+        desk.front()
+        assertEquals(0, asks.size)
+        assertEquals(1, calls.size)
+    }
+
+    @Test
+    fun wordsSentOnceTheKeyOpensGetTodayItsLineToo() {
+        val saved = available
+        available = emptyList()
+        val desk = desk()
+        desk.front()
+        assertEquals("no key", desk.line.answer().why)
+        available = saved
+        assertTrue(desk.ask("why?"))
+        // "No key" was never the last word: the tap that sent the words gets Today its line as well.
+        assertEquals("model", desk.line.answer().from)
+        assertEquals(2, calls.size)
+        assertTrue(desk.ask("when?"))
+        assertEquals(3, calls.size)
+        assertEquals(1, calls.count { it == Engine.sent(earned.record, "line") })
+    }
+
+    @Test
+    fun askAgainLeavesAnAnswerInHandForAListThatChangedBack() {
+        val other = list("x".repeat(31) + "oooo")
+        val desk = desk()
+        desk.front()
+        desk.open(7)
+        assertEquals(2, calls.size)
+        // The list changes, and both asks about it fail.
+        source = other
+        available = listOf(Model("claude") { _, message ->
+            calls.add(message)
+            throw ModelException("down")
+        })
+        desk.front()
+        desk.open(7)
+        assertEquals("claude: down", desk.line.answer().why)
+        assertEquals("claude: down", desk.review(7)!!.answer().why)
+        assertEquals(4, calls.size)
+        // It changes back with nobody looking. Ask again stands under the failed answers, not the ones in hand.
+        source = earned
+        desk.again(null)
+        assertEquals("model", desk.line.answer().from)
+        source = other
+        desk.front()
+        source = earned
+        desk.again(7)
+        assertEquals("model", desk.review(7)!!.answer().from)
+        assertEquals(4, calls.size)
+        // Tapped again on the other list, the review shows the answer that failed, and asks nobody.
+        source = other
+        desk.open(7)
+        assertEquals("claude: down", desk.review(7)!!.answer().why)
+        assertEquals(4, calls.size)
+        // Under that answer, Ask again does ask.
+        desk.again(7)
+        assertEquals(5, calls.size)
+    }
+
+    @Test
     fun againAsksOnlyForThatAnswerAndOnlyOnceWhilePending() {
         val asks = Held()
         val desk = desk(asks = asks)

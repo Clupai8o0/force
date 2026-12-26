@@ -192,7 +192,65 @@ struct DeskTests
         let line = try answer(desk.line)
         #expect(line.from == "record")
         #expect(line.why == "no key")
+    }
+
+    @Test func noKeyIsNeverTheLastWord() async throws
+    {
+        let record = try record()
+        let model = DeskModel()
+        model.held = true
+        let models = Held<[EngineModel]>([])
+        let desk = Desk(read: { .record(record) }, models: { models.value })
+        try await finish(desk.front())
+        #expect(try answer(desk.line).why == "no key")
+        // The key could not be opened then. It can now, and coming to the front tries again.
+        models.value = [model.model]
+        let asked = desk.front()
+        try await until { model.calls.count == 1 }
+        // The words stay until the new answer takes their place.
+        #expect(try answer(desk.line).why == "no key")
+        model.release(0)
+        try await finish(asked)
+        #expect(try answer(desk.line).from == "model")
         #expect(desk.front() == nil)
+        #expect(model.calls.count == 1)
+    }
+
+    @Test func askAgainLeavesAnAnswerInHandForAListThatChangedBack() async throws
+    {
+        let first = try record()
+        let other = try record(String(repeating: "x", count: 31) + "oooo")
+        let list = Held(Listed.record(first))
+        let model = DeskModel()
+        let desk = Desk(read: { list.value }, models: { [model.model] })
+        try await finish(desk.front())
+        try await finish(desk.open(7))
+        #expect(model.calls.count == 2)
+        // The list changes, and both asks about it fail.
+        list.value = .record(other)
+        model.failure = ModelError("down")
+        try await finish(desk.front())
+        try await finish(desk.open(7))
+        #expect(try answer(desk.line).why == "claude: down")
+        #expect(try answer(desk.review(7)).why == "claude: down")
+        #expect(model.calls.count == 4)
+        // It changes back with nobody looking. Ask again stands under the failed answers, not the ones in hand.
+        list.value = .record(first)
+        #expect(desk.again(nil) == nil)
+        #expect(try answer(desk.line).from == "model")
+        list.value = .record(other)
+        #expect(desk.front() == nil)
+        list.value = .record(first)
+        #expect(desk.again(7) == nil)
+        #expect(try answer(desk.review(7)).from == "model")
+        #expect(model.calls.count == 4)
+        // Tapped again on the other list, the review shows the answer that failed, and asks nobody.
+        list.value = .record(other)
+        #expect(desk.open(7) == nil)
+        #expect(try answer(desk.review(7)).why == "claude: down")
+        // Under that answer, Ask again does ask.
+        try await finish(desk.again(7))
+        #expect(model.calls.count == 5)
     }
 
     @Test func askAgainAndForget() async throws
@@ -514,13 +572,23 @@ struct DeskTests
             key: "talk:2026-12-25", why: "no key"))])
         available.value = true
         try await finish(desk.ask("Second"))
+        // "No key" was never the last word. The key opens now, so the tap that sent the words gets Today its line too.
+        try await until {
+            if case .words(let line) = desk.line {
+                return line.from == "model"
+            }
+            return false
+        }
+        #expect(model.calls.count == 2)
         try await finish(desk.ask("Third"))
         let said = [Turn(who: .you, text: "First"), Turn(who: .you, text: "Second"), Turn(who: .force, text: model.reply)]
         #expect(model.calls.last == Engine.sent(record, ask: .talk, message: "Third", said: said))
-        #expect(model.calls.count == 2)
+        #expect(model.calls.count == 3)
         #expect(desk.talk.count == 6)
-        // Talk answers never fill the line's cache.
-        #expect(try answer(desk.line).from == "record")
+        // Talk answers never fill the line's cache: the line was asked for once, with its own message.
+        let line = try #require(Engine.sent(record, ask: .line))
+        #expect(model.calls.filter { $0 == line }.count == 1)
+        #expect(try answer(desk.line).key != "talk:2026-12-25")
     }
 
     @Test func authenticationFailureIsKept() async throws

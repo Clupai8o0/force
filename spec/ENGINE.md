@@ -474,6 +474,10 @@ backup or a message on screen, and never shown again once saved.
 | iPhone | the Keychain, readable only while the phone is unlocked, on this device only |
 | Android | the app's own files, locked with a key that stays inside the Android Keystore; the app is left out of backups |
 
+On Android a saved key is only removed when the Keystore can never open it again, never for a fault
+that may pass. A Keystore key that will not lock a new key is made again, but only when no other
+saved key was locked with it: making it again shuts out whatever it locked.
+
 **The models.** Claude, then GPT, each only when its key is saved. The names are the two boxes in
 Settings, by the rule of the record's `models`; an empty box is the model in the table above.
 Effort `medium`, 60 seconds. There is no environment and no `engine.env` on a phone, and the
@@ -491,6 +495,9 @@ The list is read again before every ask: when the app comes to the front, and at
 review, on `Ask again` and on `Ask`. So a list that changed since is never paid for, and with no
 list to read nobody is asked. When the read at `Ask` finds a changed list, its line is asked for too,
 as on coming to the front: Today is the screen showing it.
+
+`Ask again` drops the answer it stands under, and no other. When the read at that tap finds another
+list, an answer already in hand for it is shown, and nobody is asked.
 
 A review stays the one that was tapped. It is about the list read at that tap, and a list that
 changes while it is open asks nobody. Its screen is there only while it has a review to show: a tap
@@ -511,8 +518,10 @@ the `why` as it is.
 **What is kept.** On the phone's storage: the keys and the two model names. Nothing else: no
 answer, no talk, no "already asked" (D8). While the app is running it holds each answer beside the
 exact message that earned it, so going to Settings and back does not ask twice. A changed record,
-a new day, a changed key or model name, or `Ask again` asks afresh. Closing the app forgets all of
-it, the talk as well.
+a new day, a changed key or model name, or `Ask again` asks afresh. An answer that says `no key`
+asked nobody, so it is never the last word: the next ask for its message tries the keys again, and
+its words stay until the new answer takes their place. Closing the app forgets all of it, the talk
+as well.
 
 ## Files
 

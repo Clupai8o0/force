@@ -129,6 +129,9 @@ Not decided? Ask, or write it under "Open" below. Don't build it quietly.
 - **Force Engine on Android, an ask the phone cuts short.** Android gives an app no time to finish once it
   leaves the front. A call cut then ends as the record's own words, and `Ask again` has to be tapped. The
   iPhone is given time to land it. Whether Android should hold on to it (a foreground service) is not decided.
+- **Force Engine, a second try after the app has left.** A model whose reply fails the check is asked once
+  more, even when the app has left the front by then: the ask under way goes on, its second try included.
+  That is one more paid call for an answer nobody is looking at. Whether it should stop too is not decided.
 - **The engine with a real model.** Tested with made-up answers only, on the Mac and on the phones. The
   first run on real keys should be read by a person: `./force engine line --json`, and the first line on
   each phone.

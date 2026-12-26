@@ -105,19 +105,22 @@ class Desk(
         look(span, again = false)
     }
 
+    /** `Ask again` drops the answer it stands under, and no other. A list that changed since is another message. */
     fun again(span: Int?) {
         if (span != null) {
             look(span, again = true)
             return
         }
+        val shown = (listed as? Listed.Has)?.record?.message(null)
         fresh { now, left ->
             if (now != null) {
-                want(now, null, left, again = true)
+                want(now, null, left, drop = shown)
             }
         }
     }
 
     private fun look(span: Int, again: Boolean) {
+        val shown = if (again) reviews[span]?.message(span) else null
         opening.add(span)
         onChange()
         fresh { now, left ->
@@ -126,17 +129,19 @@ class Desk(
                 reviews.remove(span)
             } else {
                 reviews[span] = now
-                want(now, span, left, again)
+                want(now, span, left, drop = shown)
             }
         }
     }
 
-    private fun want(about: Record, span: Int?, left: Long, again: Boolean = false) {
+    private fun want(about: Record, span: Int?, left: Long, drop: String? = null) {
         val sent = about.message(span) ?: return
-        if (again) {
+        if (sent == drop) {
             answers.remove(sent)
         }
-        if (sent in answers || !pending.add(sent)) {
+        // "No key" asked nobody, so it is never the last word: a key the phone could not open then may open now.
+        val inHand = answers[sent]?.let { it.why != "no key" } ?: false
+        if (inHand || !pending.add(sent)) {
             return
         }
         val started = generation

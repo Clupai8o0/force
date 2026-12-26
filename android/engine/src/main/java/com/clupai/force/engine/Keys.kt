@@ -37,6 +37,9 @@ interface Locker {
 
     /** Null means the bytes can never be opened. A temporary failure throws. */
     fun open(locked: ByteArray): ByteArray?
+
+    /** Makes the lock again. Whatever the old one locked can never be opened after this. */
+    fun renew()
 }
 
 class Keys(private val folder: File, private val locker: Locker) {
@@ -68,7 +71,8 @@ class Keys(private val folder: File, private val locker: Locker) {
             return false
         }
         return try {
-            val locked = locker.lock(trimmed.toByteArray(Charsets.UTF_8)) ?: return false
+            val plain = trimmed.toByteArray(Charsets.UTF_8)
+            val locked = locker.lock(plain) ?: relock(name, plain) ?: return false
             val directory = Files.createDirectories(folder.toPath())
             val temporary = Files.createTempFile(directory, name, ".tmp")
             try {
@@ -82,6 +86,18 @@ class Keys(private val folder: File, private val locker: Locker) {
         } catch (_: Exception) {
             false
         }
+    }
+
+    // A lock that fails may be broken for good, and then no key could ever be saved. With no other key
+    // locked by it there is nothing to lose, so it is made again. With one, the fault may pass, and a
+    // new lock would shut that key out.
+    private fun relock(name: String, plain: ByteArray): ByteArray? {
+        val others = folder.listFiles().orEmpty().any { it.isFile && it.name != name && !it.name.endsWith(".tmp") }
+        if (others) {
+            return null
+        }
+        locker.renew()
+        return locker.lock(plain)
     }
 
     @Synchronized
@@ -118,10 +134,12 @@ class KeystoreLocker : Locker {
             } else {
                 iv + cipher.doFinal(plain)
             }
-        }, renew = {
-            // Nothing locked by an invalidated entry can be opened again.
-            KeyStore.getInstance(STORE).apply { load(null) }.deleteEntry(ALIAS)
-        })
+        }, renew = ::renew)
+    }
+
+    @Synchronized
+    override fun renew() {
+        KeyStore.getInstance(STORE).apply { load(null) }.deleteEntry(ALIAS)
     }
 
     override fun open(locked: ByteArray): ByteArray? {
