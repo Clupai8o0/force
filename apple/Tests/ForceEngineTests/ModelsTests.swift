@@ -2,7 +2,7 @@
 import Foundation
 import Testing
 
-private enum Provider: String, CaseIterable, Sendable
+enum Provider: String, CaseIterable, Sendable
 {
     case claude, gpt
 
@@ -63,7 +63,7 @@ private actor CapturedFetch
     {
         let deadline = ContinuousClock.now.advanced(by: .seconds(15))
         while !cancelled, ContinuousClock.now < deadline {
-            await Task.yield()
+            try? await Task.sleep(for: .milliseconds(5))
         }
     }
 }

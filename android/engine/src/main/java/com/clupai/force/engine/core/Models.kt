@@ -29,10 +29,11 @@ object Models {
     fun waitFor(seconds: Double): Int =
         if (seconds > 0) (seconds * 1000).roundToInt().coerceIn(1, 600000) else 60000
 
-    private fun request(connection: HttpsURLConnection, headers: Map<String, String>, body: String, millis: Int): Reply {
+    internal fun request(connection: HttpsURLConnection, headers: Map<String, String>, body: String, millis: Int): Reply {
         connection.apply {
             requestMethod = "POST"
             useCaches = false
+            // A redirect would carry the key to another address. The 3xx answer is the answer.
             instanceFollowRedirects = false
             connectTimeout = millis
             readTimeout = millis
@@ -62,6 +63,10 @@ object Models {
 
     // A read timeout starts over on every byte. Bound the whole call as well, including the body.
     val web = Fetcher { url, headers, body, millis ->
+        // An ask that was called off sends nothing.
+        if (Thread.currentThread().isInterrupted) {
+            throw SocketTimeoutException()
+        }
         val deadline = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(millis.toLong())
         val connection = try {
             URI.create(url).toURL().openConnection() as HttpsURLConnection
@@ -81,8 +86,9 @@ object Models {
         } catch (_: TimeoutException) {
             throw SocketTimeoutException()
         } catch (_: InterruptedException) {
+            // Called off while waiting. The mark stays, so the next model is not asked either.
             Thread.currentThread().interrupt()
-            throw IOException()
+            throw SocketTimeoutException()
         } catch (error: ExecutionException) {
             if (error.cause is SocketTimeoutException) {
                 throw SocketTimeoutException()
@@ -189,6 +195,10 @@ object Models {
         seconds: Double,
     ): JSONObject {
         val reply = try {
+            // An ask that was called off asks nobody, whatever does the fetching.
+            if (Thread.currentThread().isInterrupted) {
+                throw SocketTimeoutException()
+            }
             fetch.post(url, headers, body.toString(), waitFor(seconds))
         } catch (_: SocketTimeoutException) {
             throw ModelException("timeout")

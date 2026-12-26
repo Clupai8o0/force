@@ -1,6 +1,7 @@
 // Exercise both adapters with captured requests and controlled responses.
 import test from "node:test";
 import assert from "node:assert/strict";
+import http from "node:http";
 import { claude, gpt, ModelError, waitFor } from "../models.js";
 
 const secret = "sk-test-not-a-real-key";
@@ -30,6 +31,14 @@ function request(body, status, options = {}) {
         fetch: captured.fetch,
         ...options.options
     }) };
+}
+
+function listen(handler) {
+    return new Promise((resolve, reject) => {
+        const server = http.createServer(handler);
+        server.once("error", reject);
+        server.listen(0, "127.0.0.1", () => resolve(server));
+    });
 }
 
 function errorBody(adapter, status, body = { error: "provider detail" }) {
@@ -96,6 +105,7 @@ for (const config of adapters) {
         assert.equal(captured.calls[0].init.method, "POST");
         assert.deepEqual(captured.calls[0].init.headers, config.headers);
         assert.deepEqual(JSON.parse(captured.calls[0].init.body), config.body);
+        assert.equal(captured.calls[0].init.redirect, "manual");
         assert.ok(captured.calls[0].init.signal instanceof AbortSignal);
     });
 
@@ -128,7 +138,7 @@ for (const config of adapters) {
     });
 
     test(`${config.name} maps provider statuses to one-word errors`, async () => {
-        for (const [status, why] of [[401, "auth"], [403, "auth"], [402, "pay"], [429, "limit"], [500, "down"], [529, "down"], [400, "bad"], [404, "bad"]]) {
+        for (const [status, why] of [[401, "auth"], [403, "auth"], [402, "pay"], [429, "limit"], [500, "down"], [529, "down"], [400, "bad"], [404, "bad"], [301, "bad"], [302, "bad"], [307, "bad"], [308, "bad"]]) {
             await assert.rejects(errorBody(config.adapter, status), error => error instanceof ModelError && error.why === why && error.message === why);
         }
     });
@@ -157,6 +167,31 @@ for (const config of adapters) {
         await assert.rejects(errorBody(config.adapter, 200, empty), error => error instanceof ModelError && error.why === "empty");
         const spaces = config.name === "Claude" ? { content: [{ type: "text", text: "  " }] } : { output: [{ type: "message", content: [{ type: "output_text", text: "  " }] }] };
         await assert.rejects(errorBody(config.adapter, 200, spaces), error => error instanceof ModelError && error.why === "empty");
+    });
+
+    // The real fetch, against two servers of this machine's own. The first sends it on to the second.
+    test(`${config.name} never follows a redirect`, async () => {
+        let followed = 0;
+        const second = await listen((request, response) => {
+            followed += 1;
+            response.end(JSON.stringify(config.answer));
+        });
+        const first = await listen((request, response) => {
+            request.resume();
+            response.writeHead(307, { location: `http://127.0.0.1:${second.address().port}/` });
+            response.end();
+        });
+        try {
+            const fetch = (url, init) => globalThis.fetch(`http://127.0.0.1:${first.address().port}/`, init);
+            const asked = config.adapter({ key: secret, fetch, seconds: 10 })({ system: "rules", user: "question" });
+            await assert.rejects(asked, error => error instanceof ModelError && error.why === "bad");
+            assert.equal(followed, 0);
+        } finally {
+            for (const server of [first, second]) {
+                server.close();
+                server.closeAllConnections();
+            }
+        }
     });
 
     test(`${config.name} never leaks the key in errors`, async () => {

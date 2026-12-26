@@ -376,7 +376,9 @@ The words are every `output_text` part of every `output` item of type `message`,
 part is `refused`. `status` `incomplete` is `cut`, `failed` is `down`.
 
 **Both.** One user message a call, never an earlier reply passed back as the model's own turn.
-What went wrong is one word, never the provider's own text:
+A redirect is never followed: the key would go with it to another address. An answer in the 300s is
+`bad`, like any other that is not 200. Once the status is known and is not 200, the body is not
+waited for or read. What went wrong is one word, never the provider's own text:
 
 | Word | When |
 |---|---|
@@ -385,7 +387,7 @@ What went wrong is one word, never the provider's own text:
 | `limit` | 429 |
 | `down` | 500 and up, or the request did not get through |
 | `bad` | any other answer that is not 200, or a body that can't be read |
-| `timeout` | no answer in time, or one that stopped arriving |
+| `timeout` | no answer in time, one that stopped arriving, or the ask was called off |
 | `refused`, `cut` | as above |
 | `empty` | no words in the answer |
 
@@ -475,7 +477,7 @@ backup or a message on screen, and never shown again once saved.
 **The models.** Claude, then GPT, each only when its key is saved. The names are the two boxes in
 Settings, by the rule of the record's `models`; an empty box is the model in the table above.
 Effort `medium`, 60 seconds. There is no environment and no `engine.env` on a phone, and the
-requests are the ones above, byte for byte.
+requests are the ones above: the same address, headers and JSON.
 
 **When a model is asked.** Never without a key, and never when nothing is earned.
 

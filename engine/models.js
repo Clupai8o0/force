@@ -42,12 +42,14 @@ export function waitFor(seconds)
     return asked > 0 ? Math.min(Math.max(Math.round(asked * 1000), 1), 600000) : 60000;
 }
 
+// A redirect is never followed: the key would go with it. The 3xx answer is the answer.
 function makeRequest(fetcher, url, headers, body, seconds)
 {
     return fetcher(url, {
         method: "POST",
         headers,
         body: JSON.stringify(body),
+        redirect: "manual",
         signal: AbortSignal.timeout(waitFor(seconds))
     });
 }

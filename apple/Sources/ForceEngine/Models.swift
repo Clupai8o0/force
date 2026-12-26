@@ -47,6 +47,17 @@ public enum Models: Sendable
         return Int(min(max(floor(milliseconds + 0.5), 1), 600000))
     }
 
+    // A redirect would carry the key to another address. The 3xx answer is the answer.
+    private final class NoRedirect: NSObject, URLSessionTaskDelegate
+    {
+        func urlSession(_ session: URLSession, task: URLSessionTask,
+                        willPerformHTTPRedirection response: HTTPURLResponse,
+                        newRequest request: URLRequest) async -> URLRequest?
+        {
+            nil
+        }
+    }
+
     public static let web: Fetcher = { request in
         let configuration = URLSessionConfiguration.ephemeral
         configuration.urlCache = nil
@@ -55,11 +66,28 @@ public enum Models: Sendable
         configuration.requestCachePolicy = .reloadIgnoringLocalCacheData
         let session = URLSession(configuration: configuration)
         defer { session.invalidateAndCancel() }
-        let (data, response) = try await session.data(for: request)
+        let (bytes, response) = try await session.bytes(for: request, delegate: NoRedirect())
         guard let http = response as? HTTPURLResponse else {
             throw ModelError("bad")
         }
-        return Reply(status: http.statusCode, body: data)
+        // Only the status matters on failure. Don't wait for the rest of a provider's error message, or keep it.
+        guard http.statusCode == 200 else {
+            return Reply(status: http.statusCode, body: Data())
+        }
+        var body = Data()
+        do {
+            for try await byte in bytes {
+                body.append(byte)
+            }
+        } catch let error as URLError where error.code == .timedOut || error.code == .cancelled {
+            throw error
+        } catch is CancellationError {
+            throw CancellationError()
+        } catch {
+            // A 200 whose body stops is bad JSON, as it is in the other two engines.
+            return Reply(status: 200, body: Data())
+        }
+        return Reply(status: 200, body: body)
     }
 
     private static func statusWhy(_ status: Int) -> String

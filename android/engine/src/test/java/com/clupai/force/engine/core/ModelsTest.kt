@@ -8,6 +8,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.junit.runners.Parameterized
@@ -143,6 +144,20 @@ class ModelsTest(private val provider: String) {
         failure("down", model(Fetcher { _, _, _, _ -> throw IOException("offline") }))
         failure("down", model(Fetcher { _, _, _, _ -> throw IllegalStateException("offline") }))
         failure("timeout", model(Fetcher { _, _, _, _ -> throw SocketTimeoutException() }))
+    }
+
+    @Test
+    fun anAskThatWasCalledOffAsksNobody() {
+        val asked = model(capture())
+        Thread.currentThread().interrupt()
+        try {
+            failure("timeout", asked)
+            // The mark is left for whoever called.
+            assertTrue(Thread.currentThread().isInterrupted)
+        } finally {
+            Thread.interrupted()
+        }
+        assertTrue(calls.isEmpty())
     }
 
     @Test
