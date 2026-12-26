@@ -103,6 +103,8 @@ Not decided? Ask, or write it under "Open" below. Don't build it quietly.
 - **Android builds:** a folder of Kotlin outside the module goes in `kotlin.srcDir`. `java.srcDir` is not compiled.
 - **iPhone:** Force keeps its list in the folder `Force` inside the app group, not at the group's top. Whatever
   reads it goes through `Store.shared()`. Tests with a made-up folder pass either way; only a phone shows it.
+- **iPhone simulator:** a build made with `CODE_SIGNING_ALLOWED=NO` has no app group, so Force Engine says
+  `Couldn't read your list.` Use that only to check it compiles. Build with signing left on before installing.
 - **Force Engine:** a review's screen never asks by being shown. Only the tap does, and `Desk` keeps the list
   that tap read. A screen that asks on appear pays again each time the phone brings it back.
 
