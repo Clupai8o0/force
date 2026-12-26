@@ -15,4 +15,4 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "force"
-include(":app")
+include(":app", ":engine")
