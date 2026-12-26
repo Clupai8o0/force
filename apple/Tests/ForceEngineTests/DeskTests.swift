@@ -44,6 +44,18 @@ private final class DeskModel
     }
 }
 
+// What a test changes after the desk has been handed a way to read it.
+@MainActor
+private final class Held<Value>
+{
+    var value: Value
+
+    init(_ value: Value)
+    {
+        self.value = value
+    }
+}
+
 @MainActor
 struct DeskTests
 {
@@ -57,7 +69,7 @@ struct DeskTests
     {
         let deadline = ContinuousClock.now.advanced(by: .seconds(15))
         while !ready(), ContinuousClock.now < deadline {
-            await Task.yield()
+            try? await Task.sleep(for: .milliseconds(2))
         }
         try #require(ready(), "The ask did not reach the expected state before its deadline")
     }
@@ -136,17 +148,17 @@ struct DeskTests
     {
         let first = try record()
         let second = try record(today: "2026-12-26")
-        var current = Listed.record(first)
+        let current = Held(Listed.record(first))
         let model = DeskModel()
         model.reply = "Floss was left open."
-        let desk = Desk(read: { current }, models: { [model.model] })
+        let desk = Desk(read: { current.value }, models: { [model.model] })
         try await finish(desk.front())
         let old = desk.line
-        current = .record(second)
+        current.value = .record(second)
         try await finish(desk.front())
         #expect(model.calls.count == 2)
         #expect(model.calls[0] != model.calls[1])
-        current = .record(first)
+        current.value = .record(first)
         #expect(desk.front() == nil)
         #expect(desk.line == old)
         #expect(model.calls.count == 2)
@@ -289,13 +301,13 @@ struct DeskTests
     {
         let record = try record()
         let model = DeskModel()
-        var available = false
-        let desk = Desk(read: { .record(record) }, models: { available ? [model.model] : [] })
+        let available = Held(false)
+        let desk = Desk(read: { .record(record) }, models: { available.value ? [model.model] : [] })
         try await finish(desk.front())
         try await finish(desk.ask("First"))
         #expect(desk.talk == [.yours("First"), .back(Answer(text: nil, from: nil, by: nil,
             key: "talk:2026-12-25", why: "no key"))])
-        available = true
+        available.value = true
         try await finish(desk.ask("Second"))
         try await finish(desk.ask("Third"))
         let said = [Turn(who: .you, text: "First"), Turn(who: .you, text: "Second"), Turn(who: .force, text: model.reply)]
