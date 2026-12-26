@@ -25,6 +25,12 @@ android {
         versionName = "2.0"
     }
 
+    // The colours, the theme and the plain views are Force's own (D19, D43).
+    sourceSets["main"].apply {
+        kotlin.srcDir("../shared/src/main/java")
+        res.srcDir("../shared/src/main/res")
+    }
+
     signingConfigs {
         if (!signing.isEmpty) {
             create("release") {

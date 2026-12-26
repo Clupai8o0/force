@@ -2,7 +2,8 @@
 
 Force is a daily checklist that takes over the screen: on first use of the day, at set times, or on every
 unlock, for as long as something is still open. Native apps for the Mac, iPhone and Android. It has to stay
-**extremely small and fast**, and do only this (D25).
+**extremely small and fast**, and do only this (D25). What the AI engine says about the days is a second app
+on the phones, **Force Engine** (D43), and a command on the Mac. Force itself never calls out.
 
 ## What wins
 
@@ -27,9 +28,13 @@ Not decided? Ask, or write it under "Open" below. Don't build it quietly.
 | `apple/Live`, `LiveScreen` | the list on the iPhone's Lock Screen, and the extension that draws it |
 | `apple/Shots` | draws the Mac screens to PNG. Never shipped |
 | `apple/project.yml` | makes `Force.xcodeproj`, which is not in git |
-| `android/` | the Android app: plain Views, no libraries |
-| `engine/` | the AI engine (D37): plain JavaScript on Node, no packages. Never part of an app |
+| `android/app` | the Android app: plain Views, no libraries |
+| `android/shared` | the colours, the theme and the plain views, built into both Android apps |
+| `engine/` | the AI engine (D37): plain JavaScript on Node, no packages. Never part of Force |
 | `apple/Sources/force-record` | prints the record the engine reads. Never shipped |
+| `apple/Sources/ForceEngine` | the engine again in Swift (D43), with what Force Engine asks and when |
+| `apple/Engine` | Force Engine for the iPhone |
+| `android/engine` | Force Engine for Android. The engine again in Kotlin is under `core/` |
 | `docs/`, `design/`, `plans/`, `spikes/` | the parked design. `docs/PARKED-RULES.md` says what it was |
 | `force-old/` | v1. Reference only |
 
@@ -40,6 +45,7 @@ Not decided? Ask, or write it under "Open" below. Don't build it quietly.
 ./force mac        # build and install on this Mac
 ./force iphone     # build and install on the connected iPhone
 ./force android    # build and install on the connected Android phone
+./force iphone engine    # the same for Force Engine (also: android engine). Force goes on first
 ./force shots DIR  # Mac screens as pictures, without touching the display
 ./force engine line   # what the engine would say (also: review 7, talk "…", facts line, record)
 ```
@@ -53,6 +59,8 @@ Not decided? Ask, or write it under "Open" below. Don't build it quietly.
 ## Rules that fail review
 
 - **One rule, two places.** Change a rule in `spec/` first, add a case to `vectors.json`, then both sides.
+  The engine's rules are in three: `engine/` and its two copies for the phones. Change `spec/ENGINE.md`
+  first, add a case to `engine/cases.json`, then all three. Each runs every case.
 - **D8, the law that killed v1:** whether the takeover is due comes only from the files and the clock. No
   "already shown" flag, ever. One function decides, and running it a hundred times equals once.
 - **D7:** "Not now", Esc and Back always close it: one tap, no question, no comment. If the close can't be
@@ -62,11 +70,16 @@ Not decided? Ask, or write it under "Open" below. Don't build it quietly.
 - **D17:** text people read is 15 px or more, 4.5:1 contrast, and follows the system text size.
 - **D19:** Ash colours only (`Ash.swift`, `Ash.kt`). `accent` is unused for now.
 - **No libraries, no network, no analytics.** Android says "it has no internet access". Keep that true.
-  The engine is the one part that calls out, and it is never built into an app (D37).
+  The engine is the one part that calls out, and it is never built into Force (D37): on the phones it is
+  its own app (D43). Force's manifest never gains `INTERNET`, and Force Engine never writes to Force's files.
 - **The engine shows nothing it can't check.** Every number and day in a model's words has to be in the
   record, or the record's own sentence is used. It keeps no memory of what it said (D8). Its keys stay in
-  `~/.config/force/engine.env`, never in the repo and never printed. A model is sent habit names, their days
-  and what was said in a talk, and nothing else (D38).
+  `~/.config/force/engine.env`, never in the repo and never printed; on a phone the person types their own,
+  kept in the Keychain or locked by the Android Keystore, and never shown again. A model is sent habit
+  names, their days and what was said in a talk, and nothing else (D38).
+- **Force Engine asks a model only when the rules say so** (`spec/ENGINE.md`, On the phones): never without
+  a key, never when nothing is earned, never twice for the same message while its answer is in hand. Each
+  ask spends the person's money. `Desk` decides, and it is tested on both phones.
 - Words on screen: short and plain. No dividers where space does the job.
 - A failed read is never shown as an empty list, and never written over.
 
@@ -85,22 +98,31 @@ Not decided? Ask, or write it under "Open" below. Don't build it quietly.
 - **Mac:** `NSHostingView` makes the window as tall as its text box unless `sizingOptions = []`.
 - **Mac:** the takeover must be an `NSPanel` with `.nonactivatingPanel` at `.screenSaver` level. An ordinary
   window can't cover another app's full-screen space.
+- **Android:** Force hands its list only to an app signed with the same key, and both apps name one
+  permission, so a Force Engine signed with another key does not even install. Build both the same way.
+- **Android builds:** a folder of Kotlin outside the module goes in `kotlin.srcDir`. `java.srcDir` is not compiled.
 
 ## Open
 
 - **Sync.** Each device keeps its own list and ticks. Section 1b of the record says state lives on a server.
 - **App stores.** Apple has to approve Screen Time for a release build; Google reviews Accessibility use, and
   allows `USE_EXACT_ALARM` only for alarm and calendar apps. The other way asks the person for exact alarms.
+  Force Engine would be a second listing, and one where the person brings their own key.
 - **Android, a call on silent or vibrate:** only noticed with the Phone permission (D34), which is asked for in
   Settings. Try it once on a real phone with a real call.
 - **Android, installed from a browser:** Android 13+ blocks Accessibility for such an app until "Allow restricted
   settings" is chosen in App info. Force doesn't say so yet. Installing with `./force android` should avoid it.
 - **Android, calls inside other apps** (WhatsApp and the like): Force steps aside once the phone says it is
   ringing or in a call. Whether those apps always say so needs a try on a real phone.
-- **The engine's words on a screen.** It stays a command on the Mac until the owner has read real answers
-  (D39). After that: where its line goes in the apps, and whether the phones get it through a server.
+- **The engine's words in Force itself.** On the Mac it stays a command until the owner has read real
+  answers (D39). On the phones it has its own app (D43), built before that reading. Whether Force's own
+  screens ever show the line is not decided.
+- **Force Engine, taken as the plain choice and not asked (D43):** its name; that opening it asks for the
+  line; and the person's own key in place of a server. A server would mean an account and somewhere to
+  keep the key.
 - **The engine for anyone but the owner.** Habit names go to Anthropic and OpenAI (D38). What another person
   is told and asked before theirs do is not decided.
-- **The engine with a real model.** Tested with made-up answers only. The first run on real keys should be
-  read by a person: `./force engine line --json`.
+- **The engine with a real model.** Tested with made-up answers only, on the Mac and on the phones. The
+  first run on real keys should be read by a person: `./force engine line --json`, and the first line on
+  each phone.
 - Which parked parts come back, if any.

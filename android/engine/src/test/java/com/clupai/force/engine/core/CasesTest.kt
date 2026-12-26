@@ -37,7 +37,8 @@ class CasesTest(private val group: String, private val name: String, private val
             for ((index, file) in files.withIndex()) {
                 val data = JSONObject(file.readText(Charsets.UTF_8))
                 if (index == 0) {
-                    assertEquals(groups.toSet(), data.keys().asSequence().toSet())
+                    // `notes` is run by its own test.
+                    assertEquals(groups.toSet() + "notes", data.keys().asSequence().toSet())
                 }
                 for (group in groups) {
                     if (!data.has(group)) {

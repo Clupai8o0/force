@@ -3,6 +3,7 @@
 # ./force mac        build Force and put it in /Applications
 # ./force iphone     build Force and install it on the connected iPhone
 # ./force android    build Force and install it on the connected Android phone
+# ./force iphone engine    the same for Force Engine, the second app (also: android engine)
 # ./force shots DIR  draw the Mac screens to PNG files, without touching the display
 # ./force engine line   what the engine would say (also: review 7, talk "…", facts line, record)
 set -eu
@@ -56,9 +57,17 @@ iphone()
         echo "Connect one iPhone, or set IPHONE to its identifier: xcrun devicectl list devices" >&2
         exit 1
     fi
-    xcode ForcePhone -configuration Release -destination 'generic/platform=iOS' -allowProvisioningUpdates
+    # Force Engine (D43) is a second app. It reads Force's list, so Force goes on the phone first.
+    if [ "${1:-}" = engine ]; then
+        target=ForceEngineApp
+        built='Force Engine.app'
+    else
+        target=ForcePhone
+        built=Force.app
+    fi
+    xcode "$target" -configuration Release -destination 'generic/platform=iOS' -allowProvisioningUpdates
     # Installing over the old copy keeps the list. Never uninstall here.
-    xcrun devicectl device install app --device "$phone" apple/build/ForcePhone/Build/Products/Release-iphoneos/Force.app
+    xcrun devicectl device install app --device "$phone" "apple/build/$target/Build/Products/Release-iphoneos/$built"
 }
 
 # The key that signs the Android app. Another key would mean reinstalling, which wipes the list.
@@ -93,7 +102,14 @@ android()
         exit 1
     fi
     make_key
-    (cd android && ./gradlew -q assembleRelease)
+    # Force Engine (D43) is a second app. Force only hands its list to an app signed with the same key.
+    if [ "${1:-}" = engine ]; then
+        (cd android && ./gradlew -q :engine:assembleRelease)
+        "$ADB" -s "$phone" install -r android/engine/build/outputs/apk/release/engine-release.apk
+        "$ADB" -s "$phone" shell am start -n com.clupai.force.engine/.MainActivity
+        return
+    fi
+    (cd android && ./gradlew -q :app:assembleRelease)
     # -r keeps the list. Never uninstall here.
     "$ADB" -s "$phone" install -r android/app/build/outputs/apk/release/app-release.apk
     "$ADB" -s "$phone" shell am start -n com.clupai.force/.MainActivity
@@ -179,8 +195,8 @@ case "${1:-}" in
         echo "All checks passed."
         ;;
     mac) mac ;;
-    iphone) iphone ;;
-    android) android ;;
+    iphone) iphone "${2:-}" ;;
+    android) android "${2:-}" ;;
     engine)
         shift
         engine "$@"
@@ -196,7 +212,7 @@ case "${1:-}" in
         apple/build/Shots/Build/Products/Debug/Shots "$out"
         ;;
     *)
-        sed -n '2,7s/^# //p' "$0"
+        sed -n '2,8s/^# //p' "$0"
         exit 1
         ;;
 esac
