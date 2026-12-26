@@ -92,7 +92,12 @@ class Keys(private val folder: File, private val locker: Locker) {
     // locked by it there is nothing to lose, so it is made again. With one, the fault may pass, and a
     // new lock would shut that key out.
     private fun relock(name: String, plain: ByteArray): ByteArray? {
-        val others = folder.listFiles().orEmpty().any { it.isFile && it.name != name && !it.name.endsWith(".tmp") }
+        val saved = folder.listFiles()
+        // A folder that cannot be listed may hold a key. Only a folder that is not there holds none.
+        if (saved == null && !Files.notExists(folder.toPath())) {
+            return null
+        }
+        val others = saved.orEmpty().any { it.name != name && !it.name.endsWith(".tmp") }
         if (others) {
             return null
         }

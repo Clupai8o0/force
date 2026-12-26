@@ -78,6 +78,26 @@ class KeysTest {
     }
 
     @Test
+    fun aLockThatFailsIsKeptWhenSavedKeysCannotBeLookedFor() {
+        assertTrue(Keys(folder, Reverse()).save("gpt", "first"))
+        // The folder is there, but the phone will not list it.
+        val unlisted = object : File(folder.path) {
+            override fun listFiles(): Array<File>? = null
+        }
+        val stuck = Stuck()
+        assertFalse(Keys(unlisted, stuck).save("claude", "new"))
+        assertEquals(0, stuck.renewals)
+        assertEquals("first", Keys(folder, Reverse()).read("gpt"))
+        // A folder that is not there holds no key, so the lock is made again.
+        val missing = object : File(temp.root, "none") {
+            override fun listFiles(): Array<File>? = null
+        }
+        val fresh = Stuck()
+        assertTrue(Keys(missing, fresh).save("claude", "new"))
+        assertEquals(1, fresh.renewals)
+    }
+
+    @Test
     fun savesOnlyLockedBytesAndReplacesOrRemovesOneKeyAtATime() {
         val keys = Keys(folder, Reverse())
         assertFalse(keys.has("claude"))
