@@ -113,6 +113,19 @@ struct CasesTests
         #expect(Set(root.keys) == ["days", "records", "findings", "lines", "reviews", "talks", "checks", "notes"])
     }
 
+    @Test func notes() throws
+    {
+        let path = URL(filePath: #filePath).appending(path: "../../../../engine/cases.json").standardized
+        let root = try #require(JSONSerialization.jsonObject(with: Data(contentsOf: path)) as? [String: Any])
+        let rows = try #require(root["notes"] as? [[String: Any]])
+        for row in rows {
+            let askName = try #require(row["ask"] as? String)
+            let ask = try #require(Ask(rawValue: askName))
+            #expect(Notes.words(ask, why: row["why"] as? String) == row["words"] as? String,
+                "\(row["name"] as? String ?? "unnamed")")
+        }
+    }
+
     @Test func invalidDays()
     {
         for text in ["2026-2-03", "2026/02/03", "2026-02-30", "2026-13-01", "2026-01-00"] {

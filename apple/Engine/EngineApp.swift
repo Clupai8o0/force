@@ -1,0 +1,116 @@
+import ForceEngine
+import SwiftUI
+
+@main
+struct EngineApp: App
+{
+    @State private var desk = Desk(read: Reading.list, models: Keys.models)
+    @Environment(\.scenePhase) private var scenePhase
+
+    var body: some Scene {
+        WindowGroup {
+            EngineRoot(desk: desk)
+                .preferredColorScheme(.dark)
+                .background(Ash.bg.ignoresSafeArea())
+                .onChange(of: scenePhase, initial: true) { _, phase in
+                    if phase == .active {
+                        desk.front()
+                    }
+                }
+        }
+    }
+}
+
+enum EngineScreen: Hashable
+{
+    case review(Int), settings, sent
+}
+
+private struct EngineRoot: View
+{
+    let desk: Desk
+    @State private var path: [EngineScreen] = []
+
+    var body: some View {
+        NavigationStack(path: $path) {
+            TodayView(desk: desk) { path.append($0) }
+                .navigationDestination(for: EngineScreen.self) { screen in
+                    switch screen {
+                    case .review(let span):
+                        ReviewView(desk: desk, span: span)
+                    case .settings:
+                        EngineSettingsView(desk: desk) { path.append(.sent) }
+                    case .sent:
+                        SentView(desk: desk)
+                    }
+                }
+        }
+        .tint(Ash.ink2)
+        .onAppear { desk.front() }
+        .onChange(of: path) { old, new in
+            if !old.isEmpty, new.isEmpty {
+                desk.front()
+            }
+        }
+    }
+}
+
+/// The same page width, space and colours as Force's edit and settings screens.
+struct EnginePage<Content: View>: View
+{
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 24) {
+                content
+            }
+            .font(Face.body)
+            .foregroundStyle(Ash.ink)
+            .frame(maxWidth: 560, alignment: .leading)
+            .padding(.horizontal, 20)
+            .padding(.top, 20)
+            .padding(.bottom, 16)
+            .frame(maxWidth: .infinity, alignment: .top)
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .background(Ash.bg.ignoresSafeArea())
+        .toolbarBackground(Ash.bg, for: .navigationBar)
+        .toolbarBackground(.visible, for: .navigationBar)
+        .toolbarColorScheme(.dark, for: .navigationBar)
+    }
+}
+
+struct EngineAnswer: View
+{
+    let answer: Answer
+    let ask: Ask
+    var again: (() -> Void)?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            if let text = answer.text {
+                Text(text)
+                    .font(ask == .line ? .title3 : Face.body)
+                    .foregroundStyle(Ash.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if answer.from == "model" {
+                if let by = answer.by {
+                    Text(by == "claude" ? "Claude" : (by == "gpt" ? "GPT" : by))
+                        .font(Face.small)
+                        .foregroundStyle(Ash.ink3)
+                }
+            } else if let note = Notes.words(ask, why: answer.why) {
+                Text(note)
+                    .font(Face.small)
+                    .foregroundStyle(Ash.ink2)
+                    .fixedSize(horizontal: false, vertical: true)
+                if ask != .talk, Keys.any, let again {
+                    Button("Ask again", action: again)
+                        .buttonStyle(QuietButton())
+                }
+            }
+        }
+    }
+}

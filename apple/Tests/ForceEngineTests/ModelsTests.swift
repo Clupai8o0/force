@@ -33,7 +33,6 @@ private actor CapturedFetch
     private(set) var calls: [URLRequest] = []
     private(set) var cancelled = false
     private(set) var started = false
-    private var cancellation: CheckedContinuation<Void, Never>?
 
     init(_ body: Data, status: Int = 200)
     {
@@ -58,14 +57,13 @@ private actor CapturedFetch
     func markCancelled()
     {
         cancelled = true
-        cancellation?.resume()
-        cancellation = nil
     }
 
     func waitForCancellation() async
     {
-        if !cancelled {
-            await withCheckedContinuation { cancellation = $0 }
+        let deadline = ContinuousClock.now.advanced(by: .seconds(15))
+        while !cancelled, ContinuousClock.now < deadline {
+            await Task.yield()
         }
     }
 }
