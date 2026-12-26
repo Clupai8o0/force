@@ -1,0 +1,170 @@
+package com.clupai.force.engine
+
+import android.annotation.SuppressLint
+import android.app.Activity
+import android.content.Context
+import android.os.Build
+import android.os.Bundle
+import android.text.InputType
+import android.util.TypedValue
+import android.view.View
+import android.view.ViewGroup.LayoutParams.MATCH_PARENT
+import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+import android.view.WindowInsets
+import android.view.inputmethod.EditorInfo
+import android.widget.EditText
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.window.OnBackInvokedCallback
+import android.window.OnBackInvokedDispatcher
+import com.clupai.force.Ash
+import com.clupai.force.BODY
+import com.clupai.force.Page
+import com.clupai.force.TITLE
+import com.clupai.force.dp
+import com.clupai.force.label
+import com.clupai.force.round
+
+class MainActivity : Activity() {
+    private enum class Screen { TODAY, REVIEW_7, REVIEW_28, SETTINGS, SENT }
+
+    private val app get() = application as EngineApp
+    private var screen = Screen.TODAY
+    private var sentFrom = Screen.TODAY
+    private var back: Any? = null
+    private val today by lazy {
+        TodayScreen(
+            this, app,
+            review = { go(if (it == 7) Screen.REVIEW_7 else Screen.REVIEW_28) },
+            sent = { go(Screen.SENT) },
+            settings = { go(Screen.SETTINGS) },
+        )
+    }
+    private val week by lazy { ReviewScreen(this, app, 7) }
+    private val month by lazy { ReviewScreen(this, app, 28) }
+    private val settings by lazy { SettingsScreen(this, app) { go(Screen.SENT) } }
+    private val sent by lazy { SentScreen(this, app.desk) }
+    private lateinit var page: EnginePage
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        window.setDecorFitsSystemWindows(false)
+        screen = savedInstanceState?.getString("screen")?.let { Screen.valueOf(it) } ?: Screen.TODAY
+        sentFrom = savedInstanceState?.getString("sentFrom")?.let { Screen.valueOf(it) } ?: Screen.TODAY
+        show()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString("screen", screen.name)
+        outState.putString("sentFrom", sentFrom.name)
+    }
+
+    override fun onStart() {
+        super.onStart()
+        app.desk.onChange = { page.refresh() }
+        page.refresh()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        app.desk.front()
+    }
+
+    override fun onStop() {
+        app.desk.onChange = {}
+        (page as? SettingsScreen)?.saveNames()
+        super.onStop()
+    }
+
+    private fun go(next: Screen) {
+        if (screen == Screen.SETTINGS) {
+            settings.saveNames()
+        }
+        if (next == Screen.SENT) {
+            sentFrom = screen
+        }
+        window.insetsController?.hide(WindowInsets.Type.ime())
+        screen = next
+        show()
+        if (next == Screen.TODAY) {
+            app.desk.front()
+        }
+    }
+
+    private fun show() {
+        page = when (screen) {
+            Screen.TODAY -> today
+            Screen.REVIEW_7 -> week
+            Screen.REVIEW_28 -> month
+            Screen.SETTINGS -> settings
+            Screen.SENT -> sent
+        }
+        setContentView(page)
+        catchBack(screen != Screen.TODAY)
+        (page as? ReviewScreen)?.open()
+        page.refresh()
+    }
+
+    private fun stepBack() {
+        go(if (screen == Screen.SENT) sentFrom else Screen.TODAY)
+    }
+
+    private fun catchBack(on: Boolean) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+            return
+        }
+        val old = back as? OnBackInvokedCallback
+        if (on && old == null) {
+            val callback = OnBackInvokedCallback { stepBack() }
+            onBackInvokedDispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, callback)
+            back = callback
+        } else if (!on && old != null) {
+            onBackInvokedDispatcher.unregisterOnBackInvokedCallback(old)
+            back = null
+        }
+    }
+
+    @Deprecated("Only Android 12 still uses this. Later versions use catchBack.")
+    @SuppressLint("GestureBackNavigation")
+    override fun onBackPressed() {
+        if (screen == Screen.TODAY) {
+            @Suppress("DEPRECATION")
+            super.onBackPressed()
+        } else {
+            stepBack()
+        }
+    }
+}
+
+/** One scrolling column. Swapping pages and refreshing their contents are separate operations. */
+internal abstract class EnginePage(context: Context) : Page(context) {
+    private val rows = LinearLayout(context).apply { orientation = VERTICAL }
+
+    init {
+        add(ScrollView(context).apply { addView(rows, MATCH_PARENT, WRAP_CONTENT) }, weight = 1f)
+    }
+
+    protected fun put(view: View, top: Int = 0) {
+        rows.addView(view, LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(top) })
+    }
+
+    protected fun title(words: Int, top: Int = 0) {
+        put(context.label(context.getText(words), TITLE, bold = true).apply { isAccessibilityHeading = true }, top)
+    }
+
+    protected fun box(flags: Int) = EditText(context).apply {
+        inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS or flags
+        isSaveEnabled = false
+        importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO
+        imeOptions = imeOptions or EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING
+        background = context.round(Ash.BG2)
+        minHeight = dp(48)
+        setPadding(dp(16), dp(12), dp(16), dp(12))
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, BODY)
+        setTextColor(Ash.INK)
+        setHintTextColor(Ash.INK3)
+    }
+
+    abstract fun refresh()
+}

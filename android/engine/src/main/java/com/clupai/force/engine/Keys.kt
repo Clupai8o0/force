@@ -1,0 +1,131 @@
+package com.clupai.force.engine
+
+import android.security.keystore.KeyGenParameterSpec
+import android.security.keystore.KeyPermanentlyInvalidatedException
+import android.security.keystore.KeyProperties
+import java.io.File
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption.ATOMIC_MOVE
+import java.nio.file.StandardCopyOption.REPLACE_EXISTING
+import java.security.KeyStore
+import java.security.UnrecoverableKeyException
+import javax.crypto.AEADBadTagException
+import javax.crypto.Cipher
+import javax.crypto.KeyGenerator
+import javax.crypto.SecretKey
+import javax.crypto.spec.GCMParameterSpec
+
+interface Locker {
+    fun lock(plain: ByteArray): ByteArray?
+
+    /** Null means the bytes can never be opened. A temporary failure throws. */
+    fun open(locked: ByteArray): ByteArray?
+}
+
+class Keys(private val folder: File, private val locker: Locker) {
+    fun has(name: String): Boolean = File(folder, name).isFile
+
+    // A failed read must never remove a newer key saved in the meantime.
+    @Synchronized
+    fun read(name: String): String? {
+        val file = File(folder, name)
+        return try {
+            if (!file.isFile) {
+                return null
+            }
+            val plain = locker.open(file.readBytes())
+            if (plain == null) {
+                remove(name)
+                return null
+            }
+            plain.toString(Charsets.UTF_8)
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    @Synchronized
+    fun save(name: String, key: String): Boolean {
+        val trimmed = key.trim()
+        if (trimmed.isEmpty()) {
+            return false
+        }
+        return try {
+            val locked = locker.lock(trimmed.toByteArray(Charsets.UTF_8)) ?: return false
+            val directory = Files.createDirectories(folder.toPath())
+            val temporary = Files.createTempFile(directory, name, ".tmp")
+            try {
+                Files.write(temporary, locked)
+                Files.move(temporary, directory.resolve(name), ATOMIC_MOVE, REPLACE_EXISTING)
+            } catch (_: Exception) {
+                Files.deleteIfExists(temporary)
+                return false
+            }
+            true
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    @Synchronized
+    fun remove(name: String) {
+        File(folder, name).delete()
+    }
+}
+
+class KeystoreLocker : Locker {
+    @Synchronized
+    private fun key(): SecretKey {
+        val store = KeyStore.getInstance(STORE).apply { load(null) }
+        val saved = store.getKey(ALIAS, null)
+        if (saved != null) {
+            return saved as SecretKey
+        }
+        val spec = KeyGenParameterSpec.Builder(ALIAS, KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT)
+            .setKeySize(256)
+            .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
+            .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
+            .build()
+        return KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, STORE).apply {
+            init(spec)
+        }.generateKey()
+    }
+
+    override fun lock(plain: ByteArray): ByteArray? {
+        return try {
+            val cipher = Cipher.getInstance(CIPHER)
+            cipher.init(Cipher.ENCRYPT_MODE, key())
+            val iv = cipher.iv
+            if (iv.size != IV_SIZE) {
+                return null
+            }
+            iv + cipher.doFinal(plain)
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    override fun open(locked: ByteArray): ByteArray? {
+        if (locked.size <= IV_SIZE) {
+            return null
+        }
+        return try {
+            val cipher = Cipher.getInstance(CIPHER)
+            cipher.init(Cipher.DECRYPT_MODE, key(), GCMParameterSpec(128, locked, 0, IV_SIZE))
+            cipher.doFinal(locked, IV_SIZE, locked.size - IV_SIZE)
+        } catch (_: AEADBadTagException) {
+            null
+        } catch (_: KeyPermanentlyInvalidatedException) {
+            null
+        } catch (_: UnrecoverableKeyException) {
+            null
+        }
+    }
+
+    private companion object {
+        const val STORE = "AndroidKeyStore"
+        const val ALIAS = "force-engine"
+        const val CIPHER = "AES/GCM/NoPadding"
+        const val IV_SIZE = 12
+    }
+}

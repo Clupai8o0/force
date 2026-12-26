@@ -1,14 +1,46 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
+
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="com.clupai.force.permission.READ_RECORD" />
+
+    <!-- Both apps name it, so it does not matter which is installed first. Both are signed with one key. -->
+    <permission
+        android:name="com.clupai.force.permission.READ_RECORD"
+        android:protectionLevel="signature" />
+
+    <queries>
+        <package android:name="com.clupai.force" />
+    </queries>
 
     <application
+        android:name=".EngineApp"
         android:allowBackup="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:enableOnBackInvokedCallback="true"
+        android:fullBackupContent="false"
         android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
-        android:theme="@style/Theme.Force"
-        android:label="Force Engine"
         android:supportsRtl="true"
-        tools:ignore="DataExtractionRules" />
+        android:theme="@style/Theme.Force"
+        android:usesCleartextTraffic="false"
+        tools:targetApi="33">
+
+        <!-- Force Engine's phone screens are portrait by design (D43). -->
+        <activity
+            android:name=".MainActivity"
+            android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenLayout|screenSize|smallestScreenSize"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="adjustResize"
+            tools:ignore="DiscouragedApi,LockedOrientationActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
 </manifest>

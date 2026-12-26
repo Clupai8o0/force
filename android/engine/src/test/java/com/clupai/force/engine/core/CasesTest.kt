@@ -28,7 +28,7 @@ class CasesTest(private val group: String, private val name: String, private val
         @JvmStatic
         @Parameterized.Parameters(name = "{0}: {1}")
         fun cases(): List<Array<Any>> = buildList {
-            val groups = listOf("days", "records", "findings", "lines", "reviews", "talks", "checks")
+            val groups = listOf("days", "records", "findings", "lines", "reviews", "talks", "checks", "notes")
             val files = mutableListOf(sharedCases())
             val extra = System.getenv("FORCE_ENGINE_MORE_CASES")
             if (!extra.isNullOrEmpty()) {
@@ -37,8 +37,7 @@ class CasesTest(private val group: String, private val name: String, private val
             for ((index, file) in files.withIndex()) {
                 val data = JSONObject(file.readText(Charsets.UTF_8))
                 if (index == 0) {
-                    // `notes` is run by its own test.
-                    assertEquals(groups.toSet() + "notes", data.keys().asSequence().toSet())
+                    assertEquals(groups.toSet(), data.keys().asSequence().toSet())
                 }
                 for (group in groups) {
                     if (!data.has(group)) {
@@ -121,6 +120,7 @@ class CasesTest(private val group: String, private val name: String, private val
                 assertEquals(label, item.text("fallback"), Fallback.review(record, span))
             }
             "talks" -> assertEquals(label, item.getString("facts"), Findings.talkFacts(item.record()))
+            "notes" -> assertEquals(label, item.text("words"), Notes.words(item.getString("ask"), item.text("why")))
             "checks" -> {
                 val actual = Check.check(
                     item.getString("ask"), item.text("text"), item.text("facts"), item.getJSONArray("names").strings(),
