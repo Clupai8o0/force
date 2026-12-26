@@ -1,6 +1,7 @@
 package com.clupai.force.engine.core
 
 import java.io.IOException
+import java.net.HttpURLConnection
 import java.net.SocketTimeoutException
 import java.net.URI
 import java.util.concurrent.ExecutionException
@@ -29,7 +30,7 @@ object Models {
     fun waitFor(seconds: Double): Int =
         if (seconds > 0) (seconds * 1000).roundToInt().coerceIn(1, 600000) else 60000
 
-    internal fun request(connection: HttpsURLConnection, headers: Map<String, String>, body: String, millis: Int): Reply {
+    internal fun request(connection: HttpURLConnection, headers: Map<String, String>, body: String, millis: Int): Reply {
         connection.apply {
             requestMethod = "POST"
             useCaches = false
@@ -62,16 +63,16 @@ object Models {
     }
 
     // A read timeout starts over on every byte. Bound the whole call as well, including the body.
-    val web = Fetcher { url, headers, body, millis ->
+    internal fun timedRequest(
+        connection: HttpURLConnection,
+        headers: Map<String, String>,
+        body: String,
+        millis: Int,
+        deadline: Long = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(millis.toLong()),
+    ): Reply {
         // An ask that was called off sends nothing.
         if (Thread.currentThread().isInterrupted) {
             throw SocketTimeoutException()
-        }
-        val deadline = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(millis.toLong())
-        val connection = try {
-            URI.create(url).toURL().openConnection() as HttpsURLConnection
-        } catch (_: Exception) {
-            throw IOException()
         }
         val call = FutureTask {
             try {
@@ -81,7 +82,7 @@ object Models {
             }
         }
         thread(isDaemon = true) { call.run() }
-        try {
+        return try {
             call.get(deadline - System.nanoTime(), TimeUnit.NANOSECONDS)
         } catch (_: TimeoutException) {
             throw SocketTimeoutException()
@@ -100,6 +101,19 @@ object Models {
                 thread(isDaemon = true) { runCatching { connection.disconnect() } }
             }
         }
+    }
+
+    val web = Fetcher { url, headers, body, millis ->
+        if (Thread.currentThread().isInterrupted) {
+            throw SocketTimeoutException()
+        }
+        val deadline = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(millis.toLong())
+        val connection = try {
+            URI.create(url).toURL().openConnection() as HttpsURLConnection
+        } catch (_: Exception) {
+            throw IOException()
+        }
+        timedRequest(connection, headers, body, millis, deadline)
     }
 
     private fun statusWhy(status: Int): String = when (status) {

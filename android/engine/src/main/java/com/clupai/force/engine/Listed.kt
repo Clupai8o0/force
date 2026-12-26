@@ -23,10 +23,17 @@ sealed interface Listed {
 
         /** Force reads its files for every call. Only ask on the reader thread. */
         fun ask(context: Context): Listed {
+            return ask {
+                context.contentResolver.call("com.clupai.force.record", "record", null, null)?.let {
+                    it.getString("record") to it.getString("error")
+                }
+            }
+        }
+
+        internal fun ask(read: () -> Pair<String?, String?>?): Listed {
             return try {
-                val bundle = context.contentResolver.call("com.clupai.force.record", "record", null, null)
-                    ?: return NotFound
-                from(bundle.getString("record"), bundle.getString("error"))
+                val answer = read() ?: return NotFound
+                from(answer.first, answer.second)
             } catch (_: IllegalArgumentException) {
                 NotFound
             } catch (_: SecurityException) {

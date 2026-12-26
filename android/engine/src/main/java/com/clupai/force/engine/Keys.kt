@@ -8,12 +8,29 @@ import java.nio.file.Files
 import java.nio.file.StandardCopyOption.ATOMIC_MOVE
 import java.nio.file.StandardCopyOption.REPLACE_EXISTING
 import java.security.KeyStore
-import java.security.UnrecoverableKeyException
 import javax.crypto.AEADBadTagException
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
+
+internal fun canNeverOpen(error: Exception): Boolean =
+    error is AEADBadTagException || error is KeyPermanentlyInvalidatedException
+
+internal fun lockWithRenewal(lock: () -> ByteArray?, renew: () -> Unit): ByteArray? {
+    return try {
+        lock()
+    } catch (_: KeyPermanentlyInvalidatedException) {
+        try {
+            renew()
+            lock()
+        } catch (_: Exception) {
+            null
+        }
+    } catch (_: Exception) {
+        null
+    }
+}
 
 interface Locker {
     fun lock(plain: ByteArray): ByteArray?
@@ -92,17 +109,19 @@ class KeystoreLocker : Locker {
     }
 
     override fun lock(plain: ByteArray): ByteArray? {
-        return try {
+        return lockWithRenewal(lock = {
             val cipher = Cipher.getInstance(CIPHER)
             cipher.init(Cipher.ENCRYPT_MODE, key())
             val iv = cipher.iv
             if (iv.size != IV_SIZE) {
-                return null
+                null
+            } else {
+                iv + cipher.doFinal(plain)
             }
-            iv + cipher.doFinal(plain)
-        } catch (_: Exception) {
-            null
-        }
+        }, renew = {
+            // Nothing locked by an invalidated entry can be opened again.
+            KeyStore.getInstance(STORE).apply { load(null) }.deleteEntry(ALIAS)
+        })
     }
 
     override fun open(locked: ByteArray): ByteArray? {
@@ -113,12 +132,12 @@ class KeystoreLocker : Locker {
             val cipher = Cipher.getInstance(CIPHER)
             cipher.init(Cipher.DECRYPT_MODE, key(), GCMParameterSpec(128, locked, 0, IV_SIZE))
             cipher.doFinal(locked, IV_SIZE, locked.size - IV_SIZE)
-        } catch (_: AEADBadTagException) {
-            null
-        } catch (_: KeyPermanentlyInvalidatedException) {
-            null
-        } catch (_: UnrecoverableKeyException) {
-            null
+        } catch (error: Exception) {
+            if (canNeverOpen(error)) {
+                null
+            } else {
+                throw error
+            }
         }
     }
 

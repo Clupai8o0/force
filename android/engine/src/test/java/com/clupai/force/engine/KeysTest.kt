@@ -1,7 +1,14 @@
 package com.clupai.force.engine
 
+import android.security.keystore.KeyPermanentlyInvalidatedException
 import java.io.File
 import java.io.IOException
+import java.security.UnrecoverableKeyException
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import javax.crypto.AEADBadTagException
+import kotlin.concurrent.thread
+import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -9,12 +16,20 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
+import sun.misc.Unsafe
 
 class KeysTest {
     @get:Rule
     val temp = TemporaryFolder()
 
     private val folder get() = File(temp.root, "keys")
+
+    private fun invalidated(): KeyPermanentlyInvalidatedException {
+        // The host's Android stub constructor throws. Keep the real type without running it.
+        val field = Unsafe::class.java.getDeclaredField("theUnsafe").apply { isAccessible = true }
+        val unsafe = field.get(null) as Unsafe
+        return unsafe.allocateInstance(KeyPermanentlyInvalidatedException::class.java) as KeyPermanentlyInvalidatedException
+    }
 
     private open class Reverse : Locker {
         override fun lock(plain: ByteArray): ByteArray? = plain.reversedArray()
@@ -50,6 +65,7 @@ class KeysTest {
             override fun open(locked: ByteArray): ByteArray? = throw IOException()
         })
         assertNull(busy.read("claude"))
+        assertTrue(File(folder, "claude").isFile)
         assertEquals("first", original.read("claude"))
         val lost = Keys(folder, object : Reverse() {
             override fun open(locked: ByteArray): ByteArray? = null
@@ -57,6 +73,121 @@ class KeysTest {
         assertTrue(lost.has("claude"))
         assertNull(lost.read("claude"))
         assertFalse(original.has("claude"))
+    }
+
+    @Test
+    fun onlyBadTagsAndInvalidatedEntriesCanNeverOpen() {
+        assertTrue(canNeverOpen(AEADBadTagException()))
+        assertTrue(canNeverOpen(invalidated()))
+        assertFalse(canNeverOpen(UnrecoverableKeyException()))
+        assertFalse(canNeverOpen(IOException()))
+    }
+
+    @Test
+    fun anInvalidatedLockRenewsOnceAndTriesAgain() {
+        var tries = 0
+        var renewals = 0
+        val answer = lockWithRenewal(lock = {
+            tries++
+            if (tries == 1) {
+                throw invalidated()
+            }
+            assertEquals(1, renewals)
+            byteArrayOf(1, 2)
+        }, renew = { renewals++ })
+        assertArrayEquals(byteArrayOf(1, 2), answer)
+        assertEquals(2, tries)
+        assertEquals(1, renewals)
+    }
+
+    @Test
+    fun aSecondInvalidationFailsWithoutAnotherRenewal() {
+        var tries = 0
+        var renewals = 0
+        assertNull(lockWithRenewal(lock = {
+            tries++
+            throw invalidated()
+        }, renew = { renewals++ }))
+        assertEquals(2, tries)
+        assertEquals(1, renewals)
+    }
+
+    @Test
+    fun anyOtherLockFailureNeverRenews() {
+        for (error in listOf(IOException(), UnrecoverableKeyException(), AEADBadTagException())) {
+            var tries = 0
+            var renewals = 0
+            assertNull(lockWithRenewal(lock = {
+                tries++
+                throw error
+            }, renew = { renewals++ }))
+            assertEquals(1, tries)
+            assertEquals(0, renewals)
+        }
+    }
+
+    @Test
+    fun aFailedRenewalDoesNotTryLockingAgain() {
+        var tries = 0
+        var renewals = 0
+        assertNull(lockWithRenewal(lock = {
+            tries++
+            throw invalidated()
+        }, renew = {
+            renewals++
+            throw IOException()
+        }))
+        assertEquals(1, tries)
+        assertEquals(1, renewals)
+    }
+
+    @Test(timeout = 10000)
+    fun aFailedReadNeverRemovesAKeySavedInTheMeantime() {
+        val opening = CountDownLatch(1)
+        val finishRead = CountDownLatch(1)
+        val saving = CountDownLatch(1)
+        val keys = Keys(folder, object : Reverse() {
+            var failed = false
+
+            override fun open(locked: ByteArray): ByteArray? {
+                if (!failed) {
+                    failed = true
+                    opening.countDown()
+                    check(finishRead.await(5, TimeUnit.SECONDS))
+                    return null
+                }
+                return super.open(locked)
+            }
+        })
+        assertTrue(keys.save("claude", "first"))
+        var read: String? = "not read"
+        var didSave = false
+        val reader = thread { read = keys.read("claude") }
+        var writer: Thread? = null
+        try {
+            assertTrue(opening.await(3, TimeUnit.SECONDS))
+            val savingThread = thread {
+                saving.countDown()
+                didSave = keys.save("claude", "newer")
+            }
+            writer = savingThread
+            assertTrue(saving.await(3, TimeUnit.SECONDS))
+            // Saving must wait until the failed read has removed only its old bytes.
+            val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(3)
+            while (savingThread.state != Thread.State.BLOCKED && savingThread.isAlive && System.nanoTime() < deadline) {
+                Thread.yield()
+            }
+            assertEquals(Thread.State.BLOCKED, savingThread.state)
+        } finally {
+            finishRead.countDown()
+            reader.join(3000)
+            writer?.join(3000)
+        }
+        assertFalse(reader.isAlive)
+        assertFalse(writer?.isAlive ?: false)
+        assertNull(read)
+        assertTrue(didSave)
+        assertEquals("newer", keys.read("claude"))
     }
 
     @Test
