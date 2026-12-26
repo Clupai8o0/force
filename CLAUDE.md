@@ -6,7 +6,7 @@ unlock, for as long as something is still open. Native apps for the Mac, iPhone 
 
 ## What wins
 
-1. [`FORCE-V2.md`](FORCE-V2.md): the decision record. Section 0b (D25 to D41) is what Force is now. New
+1. [`FORCE-V2.md`](FORCE-V2.md): the decision record. Section 0b (D25 to D42) is what Force is now. New
    decisions go there, numbered, with the reasoning.
 2. [`spec/CORE.md`](spec/CORE.md) and [`spec/SCREENS.md`](spec/SCREENS.md): the rules, files, screens and every
    word on them. [`spec/vectors.json`](spec/vectors.json) is the shared test cases.
@@ -98,8 +98,7 @@ Not decided? Ask, or write it under "Open" below. Don't build it quietly.
 - **Android, calls inside other apps** (WhatsApp and the like): Force steps aside once the phone says it is
   ringing or in a call. Whether those apps always say so needs a try on a real phone.
 - **The engine's words on a screen.** It stays a command on the Mac until the owner has read real answers
-  (D39). After that: where its line goes in the apps, where its model is chosen there (today a line in
-  `engine.env`, D41), and whether the phones get it through a server.
+  (D39). After that: where its line goes in the apps, and whether the phones get it through a server.
 - **The engine for anyone but the owner.** Habit names go to Anthropic and OpenAI (D38). What another person
   is told and asked before theirs do is not decided.
 - **The engine with a real model.** Tested with made-up answers only. The first run on real keys should be

@@ -41,6 +41,8 @@ final class ForceModel
     /// The set times while Settings is up. A picker passes through every hour on the way to the right
     /// one, so they are saved when it has been still for a moment, or on the way out.
     var drafts: [DraftTime] = []
+    /// The engine's model names as typed in Settings (D42). Saved like the times.
+    var names: [Settings.ModelKey: String] = [:]
 
     struct DraftTime: Identifiable, Equatable
     {
@@ -301,6 +303,46 @@ final class ForceModel
         }
         showSavedTimes()
         return false
+    }
+
+    func showSavedNames()
+    {
+        let saved = Dictionary(uniqueKeysWithValues: Settings.ModelKey.allCases.map { ($0, settings.model($0)) })
+        if names != saved {
+            names = saved
+        }
+    }
+
+    /// True when there was nothing to save, or it was written. Either way the boxes then show what is saved.
+    @discardableResult
+    func saveNames() -> Bool
+    {
+        guard screen == .settings else {
+            return true
+        }
+        let keys = Settings.ModelKey.allCases
+        let typed = keys.map { Settings.modelName(names[$0] ?? "") }
+        let done = typed == keys.map(settings.model) || change { next in
+            for (key, name) in zip(keys, typed) {
+                next.setModel(key, name)
+            }
+        }
+        showSavedNames()
+        return done
+    }
+
+    /// Everything typed in Settings and not saved yet: the times and the names. True when nothing is left.
+    @discardableResult
+    func saveTyped() -> Bool
+    {
+        let times = saveTimes()
+        let why = message
+        let names = saveNames()
+        if !times {
+            // The names going in must not take away the word about the times.
+            message = why
+        }
+        return times && names
     }
 
     /// True when the setting was written.

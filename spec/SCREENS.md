@@ -117,6 +117,12 @@ Two switches, both on at first (D30). Phones ask for permission right after the 
   blocked for Force, a row `Allow notifications` opens the system's page.
 - Switch: `Say what I left open last time`, on at first (D36). Off, the line of D32 is not shown.
 - `New day starts at`: `04:00`, tap to change. Whole hours, 00:00 to 11:00.
+- Mac only (D42): `AI models`, and under it `For ./force engine. A name here wins over engine.env.`
+  Then two boxes to type in: `Claude`, showing `claude-opus-5-6` while empty, and `GPT`, showing
+  `gpt-6.3-astra`: the engine's own models, asked when neither the box nor `engine.env` names one. Saved
+  like the times: after 2 seconds without a change, on `Done`, and when the window closes or Force
+  quits. The box then shows what was saved, which is what was typed without spaces and other characters
+  a name can't have.
 - Permission row, by device:
   - Mac: switch `Open when I log in`
   - Android: `Let Force cover the screen`, `On` or `Off`, opens the phone's Accessibility settings.

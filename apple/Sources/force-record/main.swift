@@ -1,5 +1,5 @@
 // Prints the record the engine reads (spec/ENGINE.md): today, and a mark a day for each habit in
-// the list file. It only reads. Never part of an app.
+// the list file, and any model names. It only reads. Never part of an app.
 
 import ForceCore
 import Foundation
@@ -19,6 +19,7 @@ struct Record: Encodable
 {
     let today: String
     let habits: [Row]
+    let models: [String: String]?
 }
 
 func stop(_ words: String) -> Never
@@ -78,9 +79,16 @@ do {
         // Taken off the list, today or earlier, with no day on it in these marks: nothing to say.
         !((row.ended.map { $0 <= day } ?? false) && row.marks.allSatisfy { $0 == "-" })
     }
+    var models: [String: String] = [:]
+    for key in Settings.ModelKey.allCases {
+        let name = store.settings.model(key)
+        if !name.isEmpty {
+            models[key.rawValue] = name
+        }
+    }
     let encoder = JSONEncoder()
     encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
-    FileHandle.standardOutput.write(try encoder.encode(Record(today: day, habits: rows)))
+    FileHandle.standardOutput.write(try encoder.encode(Record(today: day, habits: rows, models: models.isEmpty ? nil : models)))
     FileHandle.standardOutput.write(Data("\n".utf8))
 } catch {
     stop("the list in \(path) can't be read")

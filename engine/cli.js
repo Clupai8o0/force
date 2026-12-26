@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { line, review, sent, talk } from "./engine.js";
 import { claude, gpt } from "./models.js";
-import { readRecord } from "./record.js";
+import { readPicked, readRecord } from "./record.js";
 
 const usage = `usage: node engine/cli.js line | review 7|28 | talk "…" | facts line|review 7|28|talk "…"
        [--json] [--models claude,gpt|none] [--said FILE]      (the record is read from standard input)`;
@@ -67,9 +67,11 @@ export function readKeys(text)
 }
 
 // The models to ask, in order, each only when it has a key. The environment wins over the keys file.
+// A model's name comes from the environment, then `picked` (the record's `models`: what the Mac's
+// Settings holds, D42), then the keys file.
 // `keys` is the text of the keys file, or what gives it. It is asked for only when a name is
 // needed that the environment does not have, so a run that asks nobody never opens the file.
-export function readModels(names, env, keys, fetcher)
+export function readModels(names, env, keys, fetcher, picked = {})
 {
     let file = null;
     const get = (name) => {
@@ -81,10 +83,10 @@ export function readModels(names, env, keys, fetcher)
     };
     const makers = {
         claude: (shared) => get("ANTHROPIC_API_KEY") && claude({
-            ...shared, key: get("ANTHROPIC_API_KEY"), model: get("FORCE_ENGINE_CLAUDE") || "claude-opus-5-6",
+            ...shared, key: get("ANTHROPIC_API_KEY"), model: env.FORCE_ENGINE_CLAUDE || picked.claude || get("FORCE_ENGINE_CLAUDE") || "claude-opus-5-6",
         }),
         gpt: (shared) => get("OPENAI_API_KEY") && gpt({
-            ...shared, key: get("OPENAI_API_KEY"), model: get("FORCE_ENGINE_GPT") || "gpt-6.3-astra",
+            ...shared, key: get("OPENAI_API_KEY"), model: env.FORCE_ENGINE_GPT || picked.gpt || get("FORCE_ENGINE_GPT") || "gpt-6.3-astra",
         }),
     };
     const order = (names || get("FORCE_ENGINE_MODELS") || "claude,gpt").split(",").map((name) => name.trim());
@@ -149,8 +151,11 @@ export async function run({ args, input, env, keys, fetch, out, err })
     try {
         const command = readCommand(args);
         let record;
+        let picked;
         try {
-            record = readRecord(JSON.parse(input));
+            const value = JSON.parse(input);
+            record = readRecord(value);
+            picked = readPicked(value);
         } catch (error) {
             throw new Stop(`engine: ${error instanceof SyntaxError ? "bad record: not JSON" : error.message}`);
         }
@@ -163,7 +168,7 @@ export async function run({ args, input, env, keys, fetch, out, err })
             return 0;
         }
         // With nothing to send no model is asked, so the keys file is left alone.
-        const models = readModels(command.models, env, message === null ? "" : keys, fetch);
+        const models = readModels(command.models, env, message === null ? "" : keys, fetch, picked);
         const answer = command.ask === "line" ? await line(record, models)
             : command.ask === "review" ? await review(record, command.option, models)
                 : await talk(record, command.option, said, models);

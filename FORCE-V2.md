@@ -44,7 +44,7 @@ became a reflex — scroll, tick, close.
 
 ## 0b. What Force is now (25 Dec 2026)
 
-Seventeen decisions that change the ones below. Where they disagree with an older decision, these win.
+Eighteen decisions that change the ones below. Where they disagree with an older decision, these win.
 
 ### D25 — Force is a habit tracker: one daily checklist
 The owner's call, in their words: *"Make force the habit tracker. Focusing on just the core feature
@@ -325,6 +325,27 @@ file, `~/.config/force/engine.env`: `FORCE_ENGINE_CLAUDE=claude-opus-5-5` asks O
 - **The name is sent as typed.** There is no list of allowed names to fall out of date. One the account can't
   use is not guessed around: the answer's `why` says `claude: bad`, GPT is asked next, and with no model the
   record's own sentence is used.
+
+### D42 — The Mac's Settings has a row for each model
+The owner's call (26 Dec 2026), offered the row now or once the engine reaches the apps: *"Add a Settings row
+to the Mac app now: the app saves the choice and the engine command reads it."* This changes D41's third
+point: the choice is in the app as well as in the file.
+
+Settings on the Mac gains `AI models`, with a box for `Claude` and one for `GPT`. An empty box shows the
+engine's own model. The app saves the names in `settings.tsv`, and `./force engine`
+reads them with the list.
+
+- **The app still asks no model.** It saves two names and nothing more: no key, no network, no engine code
+  (D37). Its words are still on no screen (D39).
+- **Mac only.** The engine reads the Mac's list. A row on a phone would change nothing.
+- **A box to type in, not a list to pick from.** A list of models goes out of date with every release, and
+  the name is sent as typed (D41).
+- **A name typed in Settings wins over a line in `engine.env`,** and the screen says so. The environment still
+  wins over both, for one run.
+- **An empty box leaves it to `engine.env`, then to the engine's own model.** The app never opens that file:
+  the keys are in it (D37). So the empty box shows the engine's own model, not what the file may name.
+- **The phones' rules don't change.** To the list's rules these are unknown keys, which every device already
+  keeps.
 
 ---
 

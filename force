@@ -123,7 +123,8 @@ engine()
 }
 
 # The record tool and the engine, joined on a made-up list: the day a habit's days were changed, and
-# the day one was taken off the list, have to get from the file to the review. No model is asked.
+# the day one was taken off the list, have to get from the file to the review, and a model named in
+# the Mac's Settings to the record (D42). No model is asked.
 joined()
 {
     list="$(mktemp -d)"
@@ -134,6 +135,7 @@ joined()
     printf 'c1000001\t1111111\t-\t2026-12-01\t-\t2026-12-24\tStretch\n' > "$list/habits.tsv"
     printf 'c1000002\t1111111\t-\t2026-12-01\t2026-12-23\t-\tFloss\n' >> "$list/habits.tsv"
     printf 'c1000003\t1111111\t-\t2026-12-01\t2026-12-10\t-\tWalk\n' >> "$list/habits.tsv"
+    printf 'nudge\t1\nclaude\tclaude-made-up\n' > "$list/settings.tsv"
     printf '2026-12-22\tc1000001\t1\t1797990000\n' > "$list/ticks-2026-12.tsv"
     printf '2026-12-21\tc1000002\t1\t1797900000\n' >> "$list/ticks-2026-12.tsv"
     printf '2026-12-09\tc1000003\t1\t1796860000\n' >> "$list/ticks-2026-12.tsv"
@@ -145,6 +147,10 @@ Floss, taken off the list on Wednesday 23 December: on the list 5 days, ticked 1
         got="$(printf '%s\n' "$record" | node engine/cli.js review 7 --models none 2>&1)" || true
         case "$record" in
             *Walk*) got='(Walk is in the record, with no day on the list in it)' ;;
+        esac
+        case "$record" in
+            *'"claude" : "claude-made-up"'*) ;;
+            *) got='(the model named in Settings is not in the record)' ;;
         esac
     else
         got='(the record tool failed)'

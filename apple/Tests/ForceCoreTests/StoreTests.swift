@@ -243,6 +243,90 @@ struct StoreTests
         #expect(try folder.read("settings.tsv") == "first\t0\nevery\t0\ntimes\t720,1260\ndayStart\t240\nremind\t1\npin\t1\nnudge\t1\nsound\tbell\t3\n")
     }
 
+    @Test func modelNamesSurviveSavingAndReopening() throws
+    {
+        let store = try folder.store()
+        var settings = store.settings
+        #expect(settings.model(.claude).isEmpty && settings.model(.gpt).isEmpty)
+        settings.setModel(.claude, "claude-opus-5-5")
+        settings.setModel(.gpt, "gpt-6.3-astra")
+        try store.save(settings)
+        let again = try folder.store()
+        #expect(again.settings.model(.claude) == "claude-opus-5-5")
+        #expect(again.settings.model(.gpt) == "gpt-6.3-astra")
+    }
+
+    @Test func modelNamesAreCleanedBeforeSaving() throws
+    {
+        let store = try folder.store()
+        var settings = store.settings
+        settings.setModel(.claude, "  claude opus/5.5\t")
+        try store.save(settings)
+        #expect(try folder.store().settings.model(.claude) == "claudeopus/5.5")
+        #expect(Settings.modelName("AZaz09._:/- é☃\t") == "AZaz09._:/-")
+    }
+
+    @Test func modelNamesAreCutAt64AfterCleaning() throws
+    {
+        let store = try folder.store()
+        var settings = store.settings
+        let name = String(repeating: "a", count: 64)
+        settings.setModel(.gpt, String(repeating: " ", count: 70) + name + "b")
+        try store.save(settings)
+        #expect(try folder.store().settings.model(.gpt) == name)
+    }
+
+    @Test(arguments: ["", " \t☃"])
+    func emptyModelRemovesEveryLine(_ value: String) throws
+    {
+        try folder.write("settings.tsv", "claude\tfirst\nclaude\tlast\ngpt\tother\n")
+        let store = try folder.store()
+        var settings = store.settings
+        settings.setModel(.claude, value)
+        try store.save(settings)
+        let again = try folder.store()
+        #expect(again.settings.model(.claude).isEmpty)
+        #expect(again.settings.unknown == ["gpt\tother"])
+    }
+
+    @Test func lastModelLineWins()
+    {
+        let settings = Settings(reading: "claude\tfirst\nclaude\tlast\n")
+        #expect(settings.model(.claude) == "last")
+        #expect(settings.unknown == ["claude\tfirst", "claude\tlast"])
+    }
+
+    @Test(arguments: ["", "bad name", "é", "a\tb", String(repeating: "a", count: 65)])
+    func badLastModelReadsAsNone(_ value: String)
+    {
+        let settings = Settings(reading: "gpt\tvalid\ngpt\t\(value)\n")
+        #expect(settings.model(.gpt).isEmpty)
+    }
+
+    @Test func settingOneModelKeepsOtherSettings() throws
+    {
+        let known = "first\t0\nevery\t1\ntimes\t0,720\ndayStart\t60\nremind\t0\npin\t0\nnudge\t0\n"
+        let other = "sound\tbell\t3\nclaudex\tkeep\ngpt\tother\n"
+        let original = known + "claude\tfirst\n" + other + "claude\tlast\n"
+        try folder.write("settings.tsv", original)
+        let store = try folder.store()
+        #expect(store.settings.text == original)
+        var settings = store.settings
+        settings.setModel(.claude, "new")
+        try store.save(settings)
+        #expect(try folder.read("settings.tsv") == known + other + "claude\tnew\n")
+        #expect(try folder.store().settings.model(.gpt) == "other")
+    }
+
+    /// The name an empty box shows has to be the one the engine asks.
+    @Test(arguments: Settings.ModelKey.allCases)
+    func shownModelIsTheEnginesOwn(key: Settings.ModelKey) throws
+    {
+        let engine = try String(contentsOf: URL(filePath: #filePath)
+            .appending(path: "../../../../engine/cli.js").standardized, encoding: .utf8)
+        #expect(engine.contains("|| \"\(key.shown)\","))
+    }
+
     @Test func closeAndWakeSurviveReopening() throws
     {
         let store = try folder.store()

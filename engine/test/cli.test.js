@@ -238,6 +238,81 @@ test("a model named in the settings file is the one asked, and the environment w
     assert.equal(neither.calls[0].body.model, "claude-opus-5-6");
 });
 
+test("the record's model is asked before the file's, and the environment wins", async () => {
+    const models = { claude: "claude-from-record", gpt: "gpt-from-record" };
+    const input = JSON.stringify({ ...record, models });
+    const keys = `${keyText}\nFORCE_ENGINE_CLAUDE=claude-from-file\nFORCE_ENGINE_GPT=gpt-from-file`;
+    for (const name of ["claude", "gpt"]) {
+        const picked = await invoke(["line", "--models", name], { input, keys: keyText });
+        assert.equal(picked.status, 0);
+        assert.equal(picked.calls[0].body.model, models[name]);
+        const beforeFile = await invoke(["line", "--models", name], { input, keys });
+        assert.equal(beforeFile.calls[0].body.model, models[name]);
+        const env = { [`FORCE_ENGINE_${name.toUpperCase()}`]: `${name}-from-env` };
+        const beforeRecord = await invoke(["line", "--models", name], { input, keys, env });
+        assert.equal(beforeRecord.calls[0].body.model, `${name}-from-env`);
+    }
+});
+
+test("empty or null record models use the defaults", async () => {
+    for (const models of [{}, null, { claude: null, gpt: null }]) {
+        const input = JSON.stringify({ ...record, models });
+        for (const [name, model] of [["claude", "claude-opus-5-6"], ["gpt", "gpt-6.3-astra"]]) {
+            const result = await invoke(["line", "--models", name], { input, keys: keyText });
+            assert.equal(result.status, 0);
+            assert.equal(result.calls[0].body.model, model);
+        }
+    }
+});
+
+test("bad record models stop before reading keys or making a call", async () => {
+    for (const models of ["x", [], 5, true, { claude: 5 }, { claude: "" }, { gpt: "a b" }, { gpt: "é" }, { gpt: "a".repeat(65) }]) {
+        const result = await invoke(["line"], {
+            input: JSON.stringify({ ...record, models }),
+            keys: () => assert.fail("keys were read"),
+        });
+        assert.equal(result.status, 2);
+        assert.deepEqual(result.out, []);
+        assert.deepEqual(result.err, ["engine: bad record: models"]);
+        assert.equal(result.calls.length, 0);
+    }
+});
+
+test("record errors are reported before bad models", async () => {
+    for (const [value, why] of [
+        [{ models: "x" }, "today"],
+        [{ ...record, habits: null, models: "x" }, "habits"],
+        [{ ...record, habits: [{}], models: "x" }, "habit 1 id"],
+        [{ ...record, habits: [...record.habits, { id: "b", name: "Gym", marks: "x" }], models: "x" }, "length"],
+    ]) {
+        const result = await invoke(["line"], { input: JSON.stringify(value), keys: keyText });
+        assert.equal(result.status, 2);
+        assert.deepEqual(result.err, [`engine: bad record: ${why}`]);
+        assert.equal(result.calls.length, 0);
+    }
+});
+
+test("valid record models leave none, facts and quiet days unchanged", async () => {
+    const models = { claude: "AZaz09._:/-", gpt: "a".repeat(64), other: 5 };
+    const input = JSON.stringify({ ...record, models });
+    const keys = () => assert.fail("keys were read");
+    const none = await invoke(["line", "--models", "none"], { input, keys });
+    assert.equal(none.status, 0);
+    assert.match(none.out[0], /^Floss was left open on its last 2 days/);
+    assert.deepEqual(none.err, ["engine: no key"]);
+    assert.equal(none.calls.length, 0);
+    const facts = await invoke(["facts", "line"], { input, keys });
+    assert.equal(facts.status, 0);
+    assert.deepEqual(facts.out, [sent(record, "line")]);
+    assert.deepEqual(facts.err, []);
+    assert.equal(facts.calls.length, 0);
+    const nothing = await invoke(["line"], { input: JSON.stringify({ ...quiet, models }), keys });
+    assert.equal(nothing.status, 0);
+    assert.deepEqual(nothing.out, []);
+    assert.deepEqual(nothing.err, ["engine: nothing"]);
+    assert.equal(nothing.calls.length, 0);
+});
+
 test("a model name the account can't use says so and the next model is asked", async () => {
     const keys = `${keyText}\nFORCE_ENGINE_CLAUDE=claude-not-a-model`;
     const result = await invoke(["line", "--json"], { keys, responses: { statuses: { "https://api.anthropic.com/v1/messages": 404 } } });

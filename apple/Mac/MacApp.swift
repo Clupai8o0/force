@@ -58,7 +58,7 @@ final class MacApp: NSObject, NSApplicationDelegate, NSWindowDelegate
 
     func applicationWillTerminate(_ notification: Notification)
     {
-        model.saveTimes()
+        model.saveTyped()
     }
 
     private static var openedAtLogin: Bool {
@@ -286,7 +286,7 @@ final class MacApp: NSObject, NSApplicationDelegate, NSWindowDelegate
     func windowWillClose(_ notification: Notification)
     {
         window = nil
-        model.saveTimes()
+        model.saveTyped()
         if model.hasHabits {
             model.screen = .list
         }

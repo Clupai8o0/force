@@ -1,6 +1,20 @@
 /// When the list takes over the screen.
 public struct Settings: Equatable, Sendable
 {
+    /// The models the engine asks (D42). The Mac keeps a name for each: the app itself asks no model.
+    public enum ModelKey: String, CaseIterable, Sendable
+    {
+        case claude, gpt
+
+        /// The model the engine asks when no name is kept. A test holds it to `engine/cli.js`.
+        public var shown: String {
+            switch self {
+            case .claude: "claude-opus-5-6"
+            case .gpt: "gpt-6.3-astra"
+            }
+        }
+    }
+
     /// The first time the device is used each day.
     public var first = true
     /// Every start, wake or unlock.
@@ -52,6 +66,41 @@ public struct Settings: Equatable, Sendable
             "nudge\t\(nudge ? 1 : 0)",
         ]
         return (known + unknown).map { $0 + "\n" }.joined()
+    }
+
+    /// What is kept of a typed name: letters, digits and `. _ : / -`, 64 at most.
+    public static func modelName(_ text: String) -> String
+    {
+        let bytes = text.utf8.filter {
+            switch $0 {
+            case 65 ... 90, 97 ... 122, 48 ... 57, 46, 95, 58, 47, 45:
+                return true
+            default:
+                return false
+            }
+        }
+        return String(decoding: bytes.prefix(64), as: UTF8.self)
+    }
+
+    /// The name kept for a model, or nothing. The last line with the key counts.
+    public func model(_ key: ModelKey) -> String
+    {
+        let prefix = key.rawValue + "\t"
+        guard let line = unknown.last(where: { $0.hasPrefix(prefix) }) else {
+            return ""
+        }
+        let value = String(line.dropFirst(prefix.count))
+        return Self.modelName(value) == value ? value : ""
+    }
+
+    public mutating func setModel(_ key: ModelKey, _ text: String)
+    {
+        let prefix = key.rawValue + "\t"
+        unknown.removeAll { $0.hasPrefix(prefix) }
+        let name = Self.modelName(text)
+        if !name.isEmpty {
+            unknown.append(prefix + name)
+        }
     }
 
     private static func flag(_ text: Substring) -> Bool?

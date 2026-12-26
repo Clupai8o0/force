@@ -19,7 +19,8 @@ What the engine is given. `./force engine` makes it from a folder with the core'
 
 ```json
 { "today": "2026-12-25",
-  "habits": [ { "id": "a1b2c3d4", "name": "Floss", "marks": "xxxxxoo…o", "since": "2026-12-20" } ] }
+  "habits": [ { "id": "a1b2c3d4", "name": "Floss", "marks": "xxxxxoo…o", "since": "2026-12-20" } ],
+  "models": { "claude": "claude-opus-5-5" } }
 ```
 
 - `today`: a real day, `YYYY-MM-DD`.
@@ -37,11 +38,15 @@ What the engine is given. `./force engine` makes it from a folder with the core'
   says otherwise is not counted. An `ended` after today changes nothing: the habit is on the list
   until that day, in the apps as well. A clock that went back, or a day set to start later, can
   leave one.
+- `models`: the model names typed into the Mac's Settings (D42), `claude`, `gpt` or both. Left out,
+  or `null`, when none was. Each is left out, `null`, or 1 to 64 of `A-Z a-z 0-9 . _ : / -`. It is
+  read beside the record and is no part of what the facts are made from.
 - Other keys are dropped. `id` and `name` are strings that are not empty.
 - Anything else is refused with the first of these that is true: `bad record: today` (also when it
   is not an object at all), `bad record: habits`, `bad record: habit 2 id` (then `name`, `marks`,
-  `since`, `ended`; habits are counted from 1, and one that is not an object fails on `id`), and
-  after every habit has passed, `bad record: length`.
+  `since`, `ended`; habits are counted from 1, and one that is not an object fails on `id`),
+  after every habit has passed, `bad record: length`, and last `bad record: models` (not an object,
+  or a name that is not one).
 
 A model is sent habit names and the days each was ticked or left open, as the facts below, and in
 a talk what was said so far, by the person and by Force (D38). A second try also holds the reply
@@ -327,8 +332,11 @@ Keys, and every setting named here, come from the environment, or from `~/.confi
 repo, and never printed. `FORCE_ENGINE_EFFORT` (`medium`) and `FORCE_ENGINE_SECONDS` (`60`, at most
 `600`; one that is not a number above zero is `60`) apply to both.
 
-The model is a setting, changed by hand (D41): `FORCE_ENGINE_CLAUDE=claude-opus-5-5` in that file asks
-Opus 5.5 from the next run. `claude-opus-5-6` needs the Anthropic account to keep what it is sent for
+The model is a setting, changed by hand (D41), in one of three places. The first that has a name
+wins: the environment (`FORCE_ENGINE_CLAUDE`, `FORCE_ENGINE_GPT`), then the record's `models`, which
+is what the Mac's Settings rows hold (D42), then the same two names in the settings file.
+`FORCE_ENGINE_CLAUDE=claude-opus-5-5` in the environment asks Opus 5.5 for that run; typed into the
+`Claude` box in Settings, from the next run on. `claude-opus-5-6` needs the Anthropic account to keep what it is sent for
 30 days; Opus 5.5 does not. The name is sent as typed, with no list to check it against. One the
 account can't use gives `claude: bad`, and the next model is asked.
 

@@ -36,3 +36,21 @@ export function readRecord(value)
     }
     return { today: value.today, habits };
 }
+
+export function readPicked(value)
+{
+    const models = value.models ?? {};
+    if (typeof models !== "object" || Array.isArray(models)
+        || (Object.getPrototypeOf(models) !== Object.prototype && Object.getPrototypeOf(models) !== null)) {
+        throw new Error("bad record: models");
+    }
+    const picked = { claude: null, gpt: null };
+    for (const key of ["claude", "gpt"]) {
+        const name = models[key] ?? null;
+        if (name !== null && (typeof name !== "string" || !/^[A-Za-z0-9._:\/-]{1,64}$/.test(name))) {
+            throw new Error("bad record: models");
+        }
+        picked[key] = name;
+    }
+    return picked;
+}

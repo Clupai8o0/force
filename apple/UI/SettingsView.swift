@@ -31,6 +31,10 @@ struct SettingsView<Permission: View>: View
                     row(Toggle("Say what I left open last time", isOn: bind(\.nudge)))
                         .padding(.top, 20)
                     row(dayStart)
+                    #if os(macOS)
+                    models
+                        .padding(.top, 20)
+                    #endif
                     row(permission)
                         .padding(.top, 20)
                     if let message = model.message {
@@ -50,7 +54,7 @@ struct SettingsView<Permission: View>: View
             .scrollBounceBehavior(.basedOnSize)
             Button("Done") {
                 // When it couldn't, this shows why and what is really saved. The next press leaves.
-                if model.saveTimes() {
+                if model.saveTyped() {
                     model.message = nil
                     model.goHome()
                 }
@@ -62,11 +66,20 @@ struct SettingsView<Permission: View>: View
         .frame(maxWidth: 560)
         .padding(.horizontal, 20)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .onAppear(perform: model.showSavedTimes)
+        .onAppear {
+            model.showSavedTimes()
+            model.showSavedNames()
+        }
         .task(id: model.drafts) {
             try? await Task.sleep(for: .seconds(2))
             if !Task.isCancelled {
                 model.saveTimes()
+            }
+        }
+        .task(id: model.names) {
+            try? await Task.sleep(for: .seconds(2))
+            if !Task.isCancelled {
+                model.saveNames()
             }
         }
     }
@@ -163,6 +176,51 @@ struct SettingsView<Permission: View>: View
         // Not saved yet, or it could take over before the right time has been picked.
         model.drafts.append(ForceModel.DraftTime(minute: free))
     }
+
+    // MARK: AI models
+
+    #if os(macOS)
+    /// The names `./force engine` asks for (D42). The app only saves them: it asks no model itself.
+    private var models: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text("AI models")
+                .foregroundStyle(Ash.ink2)
+                .padding(.bottom, 4)
+            Text("For ./force engine. A name here wins over engine.env.")
+                .font(Face.small)
+                .foregroundStyle(Ash.ink2)
+                .padding(.bottom, 8)
+            name("Claude", .claude)
+            name("GPT", .gpt)
+        }
+    }
+
+    private func name(_ label: String, _ key: Settings.ModelKey) -> some View
+    {
+        HStack {
+            // As wide as the longer of the two, so a narrow window keeps the boxes in line.
+            Text(label)
+                .fixedSize()
+                .frame(minWidth: 64, alignment: .leading)
+            Spacer()
+            TextField(label, text: Binding {
+                model.names[key] ?? ""
+            } set: { typed in
+                model.names[key] = typed
+            }, prompt: Text(key.shown).foregroundStyle(Ash.ink2))
+                .textFieldStyle(.plain)
+                .autocorrectionDisabled()
+                .labelsHidden()
+                .onSubmit {
+                    model.saveNames()
+                }
+                .padding(.horizontal, 10)
+                .frame(maxWidth: 280, minHeight: 30)
+                .background(Ash.bg2, in: RoundedRectangle(cornerRadius: 6))
+        }
+        .frame(minHeight: Face.target)
+    }
+    #endif
 
     private var dayStart: some View {
         // Side by side, the largest text would break in the middle of a word.

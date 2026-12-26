@@ -48,6 +48,13 @@ Settings: `first` (`1`), `every` (`0`), `times` (`1260`: clock minutes, comma se
 repeats; empty means none), `dayStart` (`240`), `remind` (`1`), `pin` (`1`), `nudge` (`1`). Unknown keys
 are kept when saving. A bad value reads as the default.
 
+The Mac also keeps `claude` and `gpt` there: the model names its Settings rows hold for the engine
+(D42, [ENGINE.md](ENGINE.md)). They are no part of any rule here. To the file they are unknown keys,
+kept as they are and written after the known ones, on the phones as well. A name is 1 to 64 of
+`A-Z a-z 0-9 . _ : / -`. Saving one drops every other character, then cuts it at 64; with nothing
+left, the key's lines are taken out. Reading, the last line with the key counts, and a value that is
+not such a name reads as none.
+
 A habit **applies** on day `d` when `created <= d`, and `ended` is `-` or `d < ended`, and its
 weekday flag is on.
 

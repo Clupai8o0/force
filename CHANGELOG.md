@@ -36,7 +36,8 @@ Force 2: a daily checklist that takes over the screen. Built on 25 December 2026
   and without a model it falls back to a sentence built from the record, or to nothing (D37). The check
   proves each number and day is in the record, not that the sentence is true, so read the first real runs.
   Habit names and their days are what a model is sent (D38), and no app shows the engine's words yet (D39).
-  The model each one asks is a line you can change in `~/.config/force/engine.env` (D41).
+  The model each one asks is yours to change: in Settings on the Mac, under `AI models` (D42), or as a line in
+  `~/.config/force/engine.env` (D41).
 - A review keeps a habit that was taken off the list, for the days it was on it, and says when it went:
   `Floss, taken off the list on Wednesday 23 December: on the list 5 days, ticked 3, left open 2: …`. Such a
   habit earns no line of its own (D40). A reply may use only the habit names its facts hold.
@@ -45,7 +46,7 @@ Force 2: a daily checklist that takes over the screen. Built on 25 December 2026
 
 ### Changed
 
-- D25 to D41 in [FORCE-V2.md](FORCE-V2.md): Force tracks habits, runs native apps instead of Flutter, and you
+- D25 to D42 in [FORCE-V2.md](FORCE-V2.md): Force tracks habits, runs native apps instead of Flutter, and you
   choose when it takes over.
 - The earlier design (claims, voice, the Counsel) is parked in `docs/`, `design/`, `plans/` and `spikes/`.
 
