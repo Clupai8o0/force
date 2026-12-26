@@ -16,8 +16,10 @@ Branch `mc/ec1cd744`, ahead of `main`, **not merged and not pushed** (the repo i
 
 **Left, in order**
 1. ~~Android phone: install Force Engine with the fix.~~ Done 27 Dec, 01:25 (`install -r`): `Saturday 26 December`, no crash.
-2. iPhone simulator (queue `sim:ios`): D48 on screen, a talk with no key, a made-up key. The Maestro flows are in
-   `/tmp/force-phones/ios` (`d48`, `talk`, `badkey`, `removekey`), the builds in `/tmp/force-dd-ForcePhone` and `/tmp/force-dd-ForceEngineApp`.
+2. ~~iPhone simulator.~~ Done 27 Dec, 02:00: the goal and why on Force's list; in Force Engine a talk with no key, and a
+   made-up key saved, refused (`Claude: the key was refused.`, with `Ask again`, on the line and in a talk) and removed. The
+   simulator's own list was put back. For Maestro: wait for the app to settle before tapping `Settings`, and tap the key box by
+   place, since its label has the same words. The iPhone's cover with a goal is still unseen: only a real phone shows it.
 3. Owner: the four decisions in `plans/engine-server.md`; merge and push; a real list on each phone.
 
 ---
