@@ -5370,6 +5370,83 @@
    "ask": "talk",
    "why": "odd",
    "words": "No answer."
+  },
+  {
+   "name": "no key, in a build with a server",
+   "ask": "line",
+   "why": "no key",
+   "server": true,
+   "words": "From your record. Sign in, or add a key, in Settings."
+  },
+  {
+   "name": "no key, in a talk, in a build with a server",
+   "ask": "talk",
+   "why": "no key",
+   "server": true,
+   "words": "No answer. Sign in, or add a key, in Settings."
+  },
+  {
+   "name": "a model that failed reads the same in a build with a server",
+   "ask": "line",
+   "why": "claude: timeout",
+   "server": true,
+   "words": "From your record. Claude: took too long."
+  },
+  {
+   "name": "signed out",
+   "ask": "line",
+   "why": "server: out",
+   "server": true,
+   "words": "From your record. You're signed out. Sign in again in Settings."
+  },
+  {
+   "name": "no more asks today",
+   "ask": "review",
+   "why": "server: day",
+   "server": true,
+   "words": "From your record. No more asks for now. There will be more by this time tomorrow."
+  },
+  {
+   "name": "no more asks today, in a talk",
+   "ask": "talk",
+   "why": "server: day",
+   "server": true,
+   "words": "No answer. No more asks for now. There will be more by this time tomorrow."
+  },
+  {
+   "name": "the server could not be reached",
+   "ask": "line",
+   "why": "server: down",
+   "server": true,
+   "words": "From your record. Couldn't reach Force's server."
+  },
+  {
+   "name": "the server was too slow",
+   "ask": "line",
+   "why": "server: timeout",
+   "server": true,
+   "words": "From your record. Force's server took too long."
+  },
+  {
+   "name": "the server did not take it",
+   "ask": "line",
+   "why": "server: bad",
+   "server": true,
+   "words": "From your record. Force's server didn't take the request."
+  },
+  {
+   "name": "a word from the server nobody knows",
+   "ask": "line",
+   "why": "server: else",
+   "server": true,
+   "words": "From your record. Force's server didn't take the request."
+  },
+  {
+   "name": "a model failed, then the limit",
+   "ask": "line",
+   "why": "claude: down, server: day",
+   "server": true,
+   "words": "From your record. Claude: couldn't be reached. No more asks for now. There will be more by this time tomorrow."
   }
  ]
 }

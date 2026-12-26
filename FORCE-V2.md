@@ -270,6 +270,7 @@ are, no device, no times of day.
   time under its own rules. Force can't promise more than that.
 - **This covers the owner's list on the owner's keys.** What anyone else would be told, and asked, before
   their habit names leave their device is not decided. It has to be before a server is built (D39).
+  **Decided by D49.**
 
 ### D39 — The engine stays a command until real answers have been read
 The owner's call (26 Dec 2026): *"Keep it a command until you have read real answers."*
@@ -449,6 +450,8 @@ does not ask. The rest of D44 stands.
 - **Force is not touched,** and the iPhone has no such notice to ask for.
 
 ### D47 — The person's own key now, a server later
+> **Carried on by D49 to D51 (27 Dec 2026):** who the server is for, where it runs and who pays.
+
 The owner's call (26 Dec 2026), asked again after both choices were ticked under D43: *"Own key now, a
 server later: I record it as planned and build nothing yet."*
 
@@ -473,6 +476,63 @@ above the whole list"* and *"Use it for a week first: keep the plain checklist, 
   that line is the goal.
 - **They stay on the device.** The engine is not handed them and no model is sent them: D38 names what is sent,
   and these are not in it.
+
+### D49 — Other people may use the engine, once they have signed in and agreed
+The owner's call (27 Dec 2026), asked who the server of D47 is for: *"Other people too: needs sign-in and a
+consent screen first."* **Settles what D38 left open for everyone but the owner,** and carries D47 on.
+
+Force Engine gains a second way to ask. A person signs in, and a server with the owner's keys asks Claude or
+GPT for them. The rules are in [`spec/SERVER.md`](spec/SERVER.md), the words in
+[`spec/SCREENS.md`](spec/SCREENS.md), Signing in.
+
+- **Agreeing comes first.** The first screen says what is sent, to whom, and what is kept. No address is asked
+  for before `I agree`, and no habit name leaves the phone before the sign-in that follows it.
+- **The server holds the person to it, not only the app.** It keeps which wording was agreed to. New wording
+  signs everybody out, and signing in again starts with the new words.
+- **An account is a sign-in and nothing more.** The server keeps a scrambled copy of the address, the phones
+  signed in, and a day's count of asks. There is no name, no profile, and no list. Signing out or deleting the
+  account takes the sign-ins away.
+- **It never keeps what was asked.** Not the message, not the answer, not a habit name, in its store or its log.
+- **What is sent does not change** (D38): the same message `What is sent` shows.
+- **The person's own key stays** (D47), and wins. A phone with a key saved asks the two companies directly and
+  never the server.
+- **Force is not touched** (D37). It has no account and no network, and nothing in it mentions either.
+
+Taken as the plain choice, not asked:
+
+- **Signing in is a code sent by email.** It is the same on both phones and needs no library. Google's sign-in
+  needs one on Android, and Apple's has no app for Android.
+- **The owner lists who can sign in,** by address, until the owner opens it to anyone. The app's code is public,
+  so its server can be found, and every ask spends the owner's money.
+- **The words of the first screen.** Read them before anyone else is let in.
+
+### D50 — The server is a small hosted service
+The owner's call (27 Dec 2026): *"A small hosted service: works anywhere."* The other choice was a machine at
+home, which has to be on.
+
+- **The keys are kept there, as the host's own secrets.** They are in no app, no file of the repo and no log.
+- **It runs the engine's own code.** The requests to the two models and the fixed rules are `engine/models.js`
+  and `engine/prompt.js`, imported and not copied, so there is no fourth copy of either. No packages.
+- **It asks once and hands the words back.** When to ask, the second try, the next model, the check and the
+  record's own sentence all stay on the phone, by the rules they have now (D44, D45).
+- **The server picks the models.** The boxes in Settings (D41) go with the person's own key. A person who could
+  name any model could name the dearest one, on the owner's money.
+
+Taken as the plain choice, not asked: **Cloudflare**, which runs plain JavaScript, has a small database, and
+sends email, so there is one account to open and not three.
+
+### D51 — The owner pays, up to a limit each day. Paying for yourself comes later
+The owner's call (27 Dec 2026), asked who pays for each ask. They ticked both: *"I pay, with a daily limit: a
+leaked code can't spend freely"* and *"Each person pays: needs accounts and billing."*
+
+- **Read as: the owner pays now, up to a limit, and paying for yourself is a later step.** That reading is ours.
+  The sign-in and the limit are the same under either, so nothing built now is thrown away.
+- **Two limits, both counted by the server:** one for each person, one for everybody together. The second is
+  the one that caps what a day can cost. Both are the server's settings, and `0` turns asking off.
+- **An ask is counted before it is made, and never given back.** A second try counts too: it is paid for too.
+- **At the limit the record's own sentence is shown,** with a note that there are no more asks for now.
+- **Not built: billing.** What it costs a person, and how they pay, is not decided. In the stores it would most
+  likely have to go through Apple and Google, so it comes with the listings.
 
 ---
 

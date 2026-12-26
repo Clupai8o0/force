@@ -178,6 +178,7 @@ or a review, and `No answer.` in a talk. Then why:
 | The engine's `why` | Words |
 |---|---|
 | `no key` | `No key yet. Add one in Settings.` |
+| `no key`, in a build with a server | `Sign in, or add a key, in Settings.` |
 | `claude: auth` | `Claude: the key was refused.` |
 | `pay` | `Claude: the account has no credit.` |
 | `limit` | `Claude: too many requests just now.` |
@@ -188,10 +189,15 @@ or a review, and `No answer.` in a talk. Then why:
 | `cut` | `Claude: ran out of room.` |
 | `empty` | `Claude: sent back nothing.` |
 | `check` and any word after it | `Claude: its words didn't pass the check.` |
+| `server: out` | `You're signed out. Sign in again in Settings.` |
+| `server: day` | `No more asks for now. There will be more by this time tomorrow.` |
+| `server: down` | `Couldn't reach Force's server.` |
+| `server: timeout` | `Force's server took too long.` |
+| `server: bad` | `Force's server didn't take the request.` |
 
 `gpt` reads `GPT`. Two models, two sentences, in the order they were asked: `From your record. Claude: took
-too long. GPT: the key was refused.` Under a line or a review, when a key is saved, the note is followed by a
-quiet button, `Ask again`.
+too long. GPT: the key was refused.` Under a line or a review, when a key is saved or the person is signed in,
+the note is followed by a quiet button, `Ask again`.
 
 **When there is no list to read,** the heading stays, the line's place holds one of these in `ink`, and the
 two buttons and the talk are not shown:
@@ -213,6 +219,15 @@ two buttons and the talk are not shown:
 
 ### Settings
 
+- Only in a build with a server (D49), first on the screen: title `Sign in`. Under it, in `ink2`: `Force's server
+  asks Claude and GPT for you. No key needed.` Then one wide button, `Sign in`, which opens Signing in. Signed in,
+  the title stays, and under it are `Signed in` in `ink2` and two quiet buttons, `Sign out` and `Delete account`.
+  - `Delete account` asks once more in its own place: it becomes `Delete it for good`, with `This takes your
+    account off Force's server and signs out every phone. Your list stays on this phone.` in `ink2` over it. Leaving
+    Settings puts it back.
+  - While either is under way both do nothing. If it can't be done: `Couldn't reach Force's server.` in `ink2`, and
+    the phone stays signed in.
+  - With a key saved as well, under `Signed in`: `Your own key is used while one is saved.` in `ink2`.
 - Title `Keys`. Under it, in `ink2`: `Your own, from Anthropic or OpenAI. Kept on this phone, and never
   shown again.`
 - `Claude key` and `GPT key`, a row each. No key saved: a box that hides what is typed, and `Save`. A key
@@ -222,12 +237,54 @@ two buttons and the talk are not shown:
   `GPT` showing `gpt-6.3-astra`. Saved when the box is left or Settings closes. The box then shows what was
   saved, which is what was typed without spaces and other characters a name can't have. Under them, in
   `ink2`: `claude-opus-5-6 needs your Anthropic account to keep what it is sent for 30 days.
-  claude-opus-5-5 does not.`
+  claude-opus-5-5 does not.` In a build with a server, before that: `These go with a key of your own.`
 - `What leaves this phone`. Under it, in `ink2`: `With a key saved, your habit names, the days each was
   ticked or left open, and what you write here go to Anthropic or OpenAI. Nothing else does.` Then a quiet
-  button, `What is sent`.
+  button, `What is sent`. In a build with a server the words are: `Your habit names, the days each was ticked or
+  left open, and what you write here. With a key of your own they go straight to Anthropic or OpenAI. Signed in,
+  they go to Force's server, which passes them on to Anthropic or OpenAI and keeps none of them. With neither,
+  nothing is sent.`
 - iPhone: one wide button at the bottom, `Done`, closes it, as Force's own Settings does. On Android the
   phone's own Back closes it.
+
+### Signing in
+
+Only in a build with a server (D49, [SERVER.md](SERVER.md)). One screen in three steps, opened from Settings. The
+phone's own way back leaves it from any step, and leaving forgets all of it.
+
+**1. Before you sign in.** Title `Before you sign in`. Then, each a name in `ink` and its words in `ink2`:
+
+- `What is sent`: `Your habit names, the days each was ticked or left open, and what you write to Force Engine. A
+  habit's name can say something private, such as a medicine. Change it in Force first if you'd rather not send it.`
+- `Where it goes`: `To Force's server, which runs at Cloudflare. From there to Anthropic, for Claude, or OpenAI, for
+  GPT. They write the answer, and may keep what they are sent for a time under their own rules.`
+- `What is kept`: `Force's server keeps a scrambled copy of your email address, that you are signed in, the day you
+  agreed, and how many times you asked today. It doesn't keep your habits, what you write or the answers.
+  Cloudflare sends you the code, so it sees your address. Its backups can hold what was deleted for up to 30 days.`
+- `Stopping`: `You can sign out or delete the account in Settings, whenever you like.`
+
+One wide button, `I agree`. Nothing has left the phone until it is tapped, and nothing but the address and the code
+leaves it before step 3 is done.
+
+**2. Your address.** Title `Sign in`. A box, `Email address`, and one wide button, `Send me a code`. It does nothing
+while the box is empty.
+
+**3. The code.** Title `Sign in`. In `ink2`: `If that address can sign in, a code is on its way. It works for 10
+minutes.` A box, `Code`, for digits, and one wide button, `Sign in`. Under it two quiet buttons: `Send another` and
+`Use another address`, which goes back to step 2 with the address still in its box. Signed in, the screen closes to
+Settings, which says so.
+
+While something is under way its button reads `One moment…` and nothing on the screen can be tapped but the way back.
+Under the button, in `ink2`, what went wrong:
+
+| | Words |
+|---|---|
+| not an address | `That doesn't look like an email address.` |
+| too many codes, or too many tries | `Wait a while, then try again.` |
+| the code is wrong, used or too old | `That code didn't work. Check it, or send another.` |
+| the app's wording is an old one | `Update Force Engine to sign in.` |
+| the server can't be reached, or anything else | `Couldn't reach Force's server.` |
+| the sign-in can't be kept on the phone | `Couldn't save the sign-in.` |
 
 ### What is sent
 

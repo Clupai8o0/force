@@ -486,6 +486,37 @@ Settings, by the rule of the record's `models`; an empty box is the model in the
 Effort `medium`, 60 seconds. There is no environment and no `engine.env` on a phone, and the
 requests are the ones above: the same address, headers and JSON.
 
+**Through the server (D49).** A person without a key can sign in, and the server of [SERVER.md](SERVER.md)
+asks for them. The models are then Claude and GPT again, in that order, each asked through it with
+the same message. In everything below, `a key` is a key or a sign-in.
+
+- **A saved key wins.** With one saved, the server is never asked, signed in or not.
+- The server adds the fixed rules and picks the model names. The boxes in Settings go with a key.
+- A second try, and whether the next model is asked, are decided on the phone as they are for a key.
+- What went wrong at a model comes back as the same words as with a key. What went wrong at the server
+  itself is noted as `server: …`, and **no other model is asked**: it would meet the same thing.
+
+| Word | When |
+|---|---|
+| `out` | 401 |
+| `day` | 429 |
+| `bad` | 400, any other status not named here, a redirect, or an answer that can't be read |
+| `down` | 500 and up, or the request did not get through |
+| `timeout` | no answer in 60 seconds, one that stopped arriving, or the ask was called off |
+
+- The token is kept where the keys are, by the same rules, and never shown. Nothing else about the
+  sign-in is on the phone: not the address, not a code. After `out` the token stays until the person
+  signs in again or out: a fault at the server must not sign a phone out.
+- `Sign out` and `Delete account` take the token off the phone once the server has answered 200 or 401.
+  When it can't be reached the phone stays signed in and says so, since the server would still be
+  holding the sign-in.
+- **The server's address is part of the build.** A build without one has no sign-in: every screen and
+  word is as it was before D49. An address is `https`, or this Mac's own for a test build.
+- Agreeing, the address and the code are steps of one screen. Leaving it forgets all of them. A sign-in
+  under way as it is left still counts if the code was right: the person tapped `Sign in`.
+- The wording agreed to is `terms` `1`, a number in the app beside its words. New words, a new number,
+  there and at the server.
+
 **When a model is asked.** Never without a key, and never when nothing is earned.
 
 | Ask | When |
@@ -535,13 +566,13 @@ is no answer, so it comes again at the next opening. Nothing else depends on the
 
 **The `why`, in words.** Under words that are not a model's the app says why, in the words of
 [SCREENS.md](SCREENS.md), The note. The cases are the group `notes` in `engine/cases.json`: an
-ask, a `why`, and the words, or none. Only the Swift and the Kotlin run them. The command prints
-the `why` as it is.
+ask, a `why`, whether the build has a server (`server`, no when it is left out), and the words, or
+none. Only the Swift and the Kotlin run them. The command prints the `why` as it is.
 
-**What is kept.** On the phone's storage: the keys and the two model names. Nothing else: no
+**What is kept.** On the phone's storage: the keys, the two model names and the sign-in. Nothing else: no
 answer, no talk, no "already asked" (D8). While the app is running it holds each answer beside the
 exact message that earned it, so going to Settings and back does not ask twice. A changed record,
-a new day, a changed key or model name, or `Ask again` asks afresh. An answer that says `no key`
+a new day, a changed key, model name or sign-in, or `Ask again` asks afresh. An answer that says `no key`
 asked nobody, so it is never the last word: the next ask for its message tries the keys again, and
 its words stay until the new answer takes their place. Closing the app forgets all of it, the talk
 as well.
@@ -564,3 +595,4 @@ as well.
 | `apple/Sources/ForceEngine/` | the same eight files in Swift, without the commands. Its tests run `cases.json` |
 | `android/engine/…/engine/core/` | the same in Kotlin. Its tests run `cases.json` |
 | `apple/Engine/`, `android/engine/…/engine/` | Force Engine's screens |
+| `server/` | the server ([SERVER.md](SERVER.md)). It imports `models.js` and `prompt.js` |
