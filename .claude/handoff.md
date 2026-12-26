@@ -1,6 +1,6 @@
 # Handoff: Force 2, Force Engine on the phones (D43), 26 Dec 2026
 
-Branch `mc/force-habit-tracker-core`, last code commit `192749b`. Committed, not pushed, not merged. The repo is public.
+Branch `mc/force-habit-tracker-core`, last code commit `e4d7edd`. Committed, not pushed, not merged. The repo is public.
 
 ## Done
 | | What | Where |
@@ -8,24 +8,27 @@ Branch `mc/force-habit-tracker-core`, last code commit `192749b`. Committed, not
 | D43 | The engine runs on the phones as its own app, **Force Engine** (`com.clupai.force.engine`): today's line, a review of 7 or 28 days, a talk, on the person's own Claude or GPT key. Force itself still has no network | `FORCE-V2.md`, `spec/ENGINE.md` (On the phones), `spec/SCREENS.md` (Force Engine) |
 | iPhone | `apple/Engine` (the app), `apple/Sources/ForceEngine` (the engine in Swift, and `Desk`, which decides when a model is asked). Reads `<app group>/Force` through `Store.shared()` | scheme `ForceEngineApp` |
 | Android | `android/engine` (the app, the engine in Kotlin under `core/`, `Desk.kt`). Force hands its record over through `RecordProvider`, guarded by a signature permission | module `:engine` |
-| Review fixes | Every tap reads the list first. A review is the one tapped. A model that fails after the app left the front is the last one asked. `Ask again` drops only the answer it stands under. "No key" is never the last word. A saved key is never lost to a fault that may pass | `888c65b`, `59a1732`, `ed1326e`, `c109029`, `192749b` |
+| Review fixes | Every tap reads the list first. A review is the one tapped. A model that fails after the app left the front is the last one asked. `Ask again` drops only the answer it stands under. "No key" is never the last word. A saved key is never lost to a fault that may pass | `888c65b`, `59a1732`, `ed1326e`, `c109029`, `192749b`, `ae2b805`, `e4d7edd` |
 
-- Checks on `192749b`, each with a real exit code: `./force check` exit 0 (Swift 80 + 49 tests, Gradle tests and lint,
+- Checks on `e4d7edd`, each with a real exit code: `./force check` exit 0 (Swift 80 + 49 tests, Gradle tests and lint,
   Node 456); Gradle `:engine:testDebugUnitTest :engine:lintRelease :engine:assembleRelease :app:testDebugUnitTest
-  :app:lintRelease` exit 0 (516 engine tests); `ForceEngineApp` builds for the simulator.
+  :app:lintRelease` exit 0 (517 engine tests); `ForceEngineApp` builds for the simulator.
 - Each new test was run once with its fix taken out, and failed. One is weaker than it looks: see Known limits.
-- Tried on the Android emulator with the final build, on a made-up list: Today, the 7-day review, What is sent,
+- Tried on the Android emulator with the build of `192749b`, on a made-up list: Today, the 7-day review, What is sent,
   Settings, a talk with no key (`No answer. No key yet. Add one in Settings.`), and a made-up key, which was saved,
-  refused (`From your record. Claude: the key was refused.` with `Ask again`) and removed again.
+  refused (`From your record. Claude: the key was refused.` with `Ask again`) and removed again. The two commits
+  after it only narrow when the Keystore lock is made again, which unit tests cover.
 - Tried on the iPhone simulator with the final build, on a made-up list: Today, the 7-day review, What is sent and
   Settings, walked with Maestro (`/tmp/force-maestro/engine.yaml`), all steps passed. Not tried there: a talk, and a
   made-up key.
 - Reviews, in order: the whole of D43 by Codex and Opus at high effort (`888c65b`, `59a1732` fix what they found). The
   fixes by Codex at high effort: two Android findings (`ed1326e`), then clean. The fixes again by an Opus subagent at
   high effort: four findings (`c109029`). That commit by Codex at high effort: one finding (`192749b`), then
-  "No defects found". `reviews.py status` exits 0 on `192749b`.
-- Reviewers that did not answer: Astra twice (an empty answer, not quota), Opus on Antigravity (out of quota).
-  Cursor and Grok are paused until 28 Dec.
+  "No defects found". Astra on the whole round: one finding on replacing a key (`ae2b805`) and one on the rule's
+  wording (`e4d7edd`); Codex at high effort clean on both. `reviews.py status` exits 0 on `e4d7edd`.
+- Astra sent an empty answer twice before that. It answered once the brief ended with "If you find nothing wrong,
+  answer with the one sentence: No defects found." Opus on Antigravity was out of quota. Cursor and Grok are
+  paused until 28 Dec.
 - Who built it: GPT-6.1 Sol the two engine ports, the first Desk, and the Kotlin key, web and list fixes with their
   tests (`888c65b`). Claude the decision, the spec, the screens, the Desk rewrite on both phones and its tests, and
   the fixes after review (they cross both Desks and the spec, so they were written in one hand).
@@ -48,8 +51,8 @@ Branch `mc/force-habit-tracker-core`, last code commit `192749b`. Committed, not
 - Android gives no time to finish an ask once the app leaves the front. The answer is then the record's own words.
 - A model whose reply fails the check is asked once more even after the app has left: one more paid call.
 - A saved key the phone cannot open right now reads as `No key yet`. The next ask tries it again.
-- Android, a Keystore key that will not lock while another key is saved: a new key cannot be saved until the
-  other one is removed. Settings says `Couldn't save that key.`, and not why.
+- Android, a Keystore key that will not lock while a key is saved: a new key cannot be saved until every saved
+  key is removed. Settings says `Couldn't save that key.`, and not why.
 - `WebTest.anAskThatWasCalledOffSendsNothing` only fails when both guards in `Models.timedRequest` are gone
   (the check at the top and the cancel at the end). Either one alone keeps the request from going out.
 - iPhone Settings: leaving with the two-finger scrub while a model name is half typed can pay for one line twice.
