@@ -1,7 +1,8 @@
 # A server for Force Engine's key (D47)
 
 **Proposed on 27 Dec 2026. Nothing here is built or decided.** D47 says the account, the key's place and who
-pays are decided first, and D38 adds what other people are told. Each gets its own number in `FORCE-V2.md`. This is what to decide, with a pick for each.
+pays are decided first, and D38 adds what other people are told. Each gets its own number in `FORCE-V2.md`.
+This is what to decide, with a pick for each.
 
 **In one line:** a tiny server holds the key and passes one message to Claude or GPT. The phones do everything
 else as they do now. Force itself stays off the network.
@@ -20,8 +21,8 @@ else as they do now. Force itself stays off the network.
 - The phone sends the ask's message, the same text `What is sent` shows, its code, and which one to ask: Claude
   or GPT, with the model name typed in Settings (D41).
 - The server adds the fixed rules (`engine/prompt.js`) and the key, asks that one model once, and sends the words
-  back. It never goes on to the next model or a second try by itself: the phone decides that, as now, so nothing
-  is paid for after the app has left (D45).
+  back. It never tries again or goes on to the next model by itself: the phone decides that by the rules it has
+  now. After the app has left, a second try still goes on, and no other model is asked (D45).
 - The rules come from the server so a code can't be used to ask for anything else at will.
 - The phone checks the words as it does today, and falls back to the record's own sentence.
 - A code can be turned off on its own. The server keeps the count of asks for the day, and nothing that was
