@@ -1,16 +1,35 @@
-# Handoff: Force 2, Force Engine on the phones (D43), 26 Dec 2026
+# Handoff: Force 2, Force Engine on the phones (D43 to D45), 26 Dec 2026
 
-Branch `mc/force-habit-tracker-core`, last code commit `e4d7edd`. Committed, not pushed, not merged. The repo is public.
+Branch `mc/force-habit-tracker-core`, last code commit `3504a24`. The owner said "Merge to main and push" on
+26 Dec 2026: see "Merge and push" below for how far that got. The repo is public.
 
 ## Done
 | | What | Where |
 |---|---|---|
+| D44 | On Android an ask under way is held once the app has left: a short foreground service (`Hold.kt`) from the moment it leaves until the last answer lands, the app is back, or three minutes are up. It asks nobody. `Desk.busy` and `Desk.onRest` say when | `2692a8d`, `3504a24`, `spec/ENGINE.md` (Held on Android), `spec/SCREENS.md` (The notice) |
+| D45 | A second try goes on after the app has left. No code change | `03672b9` |
+| iPhone | Force Engine 2.0 (1) is installed on the owner's iPhone, beside Force. Not opened, no key typed | 26 Dec 2026 |
 | D43 | The engine runs on the phones as its own app, **Force Engine** (`com.clupai.force.engine`): today's line, a review of 7 or 28 days, a talk, on the person's own Claude or GPT key. Force itself still has no network | `FORCE-V2.md`, `spec/ENGINE.md` (On the phones), `spec/SCREENS.md` (Force Engine) |
 | iPhone | `apple/Engine` (the app), `apple/Sources/ForceEngine` (the engine in Swift, and `Desk`, which decides when a model is asked). Reads `<app group>/Force` through `Store.shared()` | scheme `ForceEngineApp` |
 | Android | `android/engine` (the app, the engine in Kotlin under `core/`, `Desk.kt`). Force hands its record over through `RecordProvider`, guarded by a signature permission | module `:engine` |
 | Review fixes | Every tap reads the list first. A review is the one tapped. A model that fails after the app left the front is the last one asked. `Ask again` drops only the answer it stands under. "No key" is never the last word. A saved key is never lost to a fault that may pass | `888c65b`, `59a1732`, `ed1326e`, `c109029`, `192749b`, `ae2b805`, `e4d7edd` |
 
-- Checks on `e4d7edd`, each with a real exit code: `./force check` exit 0 (Swift 80 + 49 tests, Gradle tests and lint,
+- **D44, checks on `3504a24`:** `./force check` exit 0 (Swift 80 + 49, Android engine 526 and app 41 tests, lint,
+  Node); Gradle `:engine:testDebugUnitTest :engine:lintRelease :engine:assembleRelease :app:testDebugUnitTest
+  :app:lintRelease` exit 0. Each of the five new Desk rules was taken out once and a test failed.
+- **D44, tried on the Android 14 emulator**, twice (the first build, then the fixed one), with a made-up key and
+  the app's network cut so an ask hangs for 60 seconds (how: the `force-build` skill): Home during the ask
+  starts the service (`types=00000800`, foreground); it is gone when the answer lands (`Claude: took too long.`)
+  and when the app comes back; leaving again starts it again; leaving with nothing under way starts none; with
+  notifications turned on the notice `Asking…` shows after about 10 seconds and goes with the answer. No crash
+  in the log. The made-up key, the network block and the permission were taken off again.
+- **D44, reviews:** the first build by an Opus subagent at high effort (it stands in for Codex, since Codex's
+  Sol wrote it) and by Astra. Opus found one thing, fixed in `3504a24`: a screen that is closing can get its
+  `onStop` after the next one has started, which counted as the app leaving. Astra: "No defects found". The
+  whole change with the fix by Codex at high effort: "No defects found". `reviews.py status` exits 0 on `3504a24`.
+- **D44, who built it:** GPT-6.1 Sol from a written contract (`Hold`, `EngineApp`, `Desk.busy`/`onRest`, six
+  tests). Claude the decision, the spec, the limit on Android 12 and 13, and the fixes after review.
+- Earlier checks, on `e4d7edd`, each with a real exit code: `./force check` exit 0 (Swift 80 + 49 tests, Gradle tests and lint,
   Node 456); Gradle `:engine:testDebugUnitTest :engine:lintRelease :engine:assembleRelease :app:testDebugUnitTest
   :app:lintRelease` exit 0 (517 engine tests); `ForceEngineApp` builds for the simulator.
 - Each new test was run once with its fix taken out, and failed. One is weaker than it looks: see Known limits.
@@ -33,23 +52,35 @@ Branch `mc/force-habit-tracker-core`, last code commit `e4d7edd`. Committed, not
   tests (`888c65b`). Claude the decision, the spec, the screens, the Desk rewrite on both phones and its tests, and
   the fixes after review (they cross both Desks and the spec, so they were written in one hand).
 
+## Merge and push
+The owner's word, 26 Dec 2026: "Merge to main and push." `main` was fast-forwarded from `5bca239` to the tip of
+`mc/force-habit-tracker-core` and pushed to `origin` (github.com, public) the same day: 46 commits, no merge
+commit. Before it, everything to be published was searched for keys, key files, device ids, home paths and email
+addresses: nothing but the Apple team id in `apple/project.yml`, which every signed app carries anyway. That
+word covered this one push. Ask again before the next.
+
 ## Left, in order
-1. **iPhone simulator, the two things not tried** (queue `sim:ios`): a talk with no key, and a made-up key
+1. **Android phone.** It is plugged in (26 Dec 2026), but the owner has not said to install there. On their word:
+   `./force android`, then `./force android engine` (queue `phone:owner-android`; never uninstall, never
+   another signing key).
+2. Owner: type a key in Force Engine's Settings on each phone and read the first real answers (each ask costs
+   money). On Android, press Home during one and look for `Asking…`: the hold has only run on the emulator.
+3. Owner decides (also under "Open" in `CLAUDE.md`): **whose key**, since both "own key" and "a server" were
+   ticked (own key stays as built, a server is not built); whether Force Engine on Android asks to send
+   notifications (it does not); the name; whether opening it asks for the line; what anyone but the owner is told.
+4. **iPhone simulator, the two things not tried** (queue `sim:ios`): a talk with no key, and a made-up key
    (should say `Claude: the key was refused.`). Build with signing left on, or the app cannot read the list:
    `xcodebuild -scheme ForceEngineApp -destination 'platform=iOS Simulator,id=<UDID>' -derivedDataPath /tmp/force-dd-engine build`.
-2. **Real phones.** Force first, then Force Engine: `./force android engine`, `./force iphone engine`. The Android
-   phone was not plugged in. On the iPhone it is a new bundle id: the install guardrail asks the owner first.
-3. Owner: type a key in Force Engine's Settings on each phone and read the first real answers (each ask costs money).
-4. Owner decides (also under "Open" in `CLAUDE.md`): its own app or inside Force; own key or a server; the name;
-   whether opening it asks for the line; what anyone but the owner is told first; whether Android should hold on to
-   an ask after the app leaves the front; whether the engine's second try should stop once the app has left.
 5. Still from before: paste habits on the Mac, keys in `~/.config/force/engine.env`, permissions on each device,
-   one real call on silent, then merge to `main` and push when the owner says so.
+   one real call on silent.
 
 ## Known limits
 - The check proves each number, day and time is in the facts, not that the sentence is true.
-- Android gives no time to finish an ask once the app leaves the front. The answer is then the record's own words.
-- A model whose reply fails the check is asked once more even after the app has left: one more paid call.
+- Android's hold (`Hold`, `EngineApp.left`/`came`) has no automated test: no library to run Android classes in.
+  It was tried by hand on the Android 14 emulator only. The limit kept on Android 12 and 13 was read, not run.
+- The hold promises no answer: a phone short of memory can still end the app, and nothing is saved (D8).
+- A model whose reply fails the check is asked once more even after the app has left: one more paid call (D45,
+  the owner's choice).
 - A saved key the phone cannot open right now reads as `No key yet`. The next ask tries it again.
 - Android, a Keystore key that will not lock while a key is saved: a new key cannot be saved until every saved
   key is removed. Settings says `Couldn't save that key.`, and not why.
@@ -68,6 +99,8 @@ Branch `mc/force-habit-tracker-core`, last code commit `e4d7edd`. Committed, not
   `ANDROID_HOME=$HOME/Library/Android/sdk`, run from `android/`.
 - Take turns: simulator (`queues.py` `sim:ios`), emulator (`sim:android`; other sessions use it too, so act only
   when your own app is in front), iPhone (`iphone:sam`), Android phone (`phone:owner-android`).
+- Lease the emulator before a try (`stacks.py up android-lite "why"`). Unleased, it was switched off in the
+  middle of one, with a made-up key still saved.
 - `stacks.py down` powers a device off even when another session is using it (g126). Leave both stacks up.
 - Guardrails that apply: g82 (no bare `git stash`), g85 (no kill by name), g67 (`command ls`), g107 (read this file
   before writing it), g146 (simulator flows assert before tapping), g148 (iPhone installs queue).
