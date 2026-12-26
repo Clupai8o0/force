@@ -156,7 +156,9 @@ Portrait. Its name under the icon is `Force Engine`.
 
 The one screen it opens on. Everything scrolls together.
 
-- **Heading:** as on the list: the weekday, large and semibold, and under it the date in `ink2`. No count.
+- **Heading:** as on the list: the weekday, large and semibold, and under it the date in `ink2`. No count. The
+  day is the record's `today`. With no record in hand it is by the usual start of day, 04:00, so in the small
+  hours it is still the day Force is on.
 - **The line**, under the heading, 20 in `ink`, wrapping, never cut:
   - a line is earned and a model is being asked: `Asking…` in `ink2`.
   - the model's words passed the check: the words. Under them, 15 in `ink3`, who said them: `Claude` or `GPT`.

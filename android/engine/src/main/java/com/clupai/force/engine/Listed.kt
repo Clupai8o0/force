@@ -3,6 +3,8 @@ package com.clupai.force.engine
 import android.content.Context
 import com.clupai.force.engine.core.Record
 import org.json.JSONTokener
+import java.time.LocalDate
+import java.time.LocalDateTime
 
 sealed interface Listed {
     data class Has(val record: Record) : Listed
@@ -44,3 +46,6 @@ sealed interface Listed {
         }
     }
 }
+
+/** The day by Force's usual start of day, 04:00, for when there is no record to say which day it is on. */
+internal fun usualDay(clock: LocalDateTime): LocalDate = clock.minusHours(4).toLocalDate()

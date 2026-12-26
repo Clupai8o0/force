@@ -3,6 +3,7 @@ package com.clupai.force.engine
 import com.clupai.force.engine.core.EngineHabit
 import com.clupai.force.engine.core.Record
 import java.io.IOException
+import java.time.LocalDateTime
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -58,5 +59,13 @@ class ListedTest {
         assertEquals(Listed.Unreadable, Listed.ask { good to "unreadable" })
         assertEquals(Listed.Unreadable, Listed.ask { null to null })
         assertEquals(Listed.Unreadable, Listed.ask { "not JSON" to null })
+    }
+
+    @Test
+    fun withNoRecordTheDayStartsAtFour() {
+        assertEquals("2026-12-26", usualDay(LocalDateTime.parse("2026-12-27T01:01")).toString())
+        assertEquals("2026-12-26", usualDay(LocalDateTime.parse("2026-12-27T03:59")).toString())
+        assertEquals("2026-12-27", usualDay(LocalDateTime.parse("2026-12-27T04:00")).toString())
+        assertEquals("2026-12-31", usualDay(LocalDateTime.parse("2027-01-01T00:00")).toString())
     }
 }

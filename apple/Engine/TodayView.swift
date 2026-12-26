@@ -1,3 +1,4 @@
+import ForceCore
 import ForceEngine
 import SwiftUI
 
@@ -8,10 +9,12 @@ struct TodayView: View
     @State private var words = ""
 
     private var date: Date {
-        guard case .record(let record) = desk.listed else {
-            return Date()
+        let day = if case .record(let record) = desk.listed {
+            record.today
+        } else {
+            Moment(Date(), timeZone: .current, dayStart: Settings().dayStart).day
         }
-        let parts = record.today.split(separator: "-").compactMap { Int($0) }
+        let parts = day.split(separator: "-").compactMap { Int($0) }
         guard parts.count == 3 else {
             return Date()
         }

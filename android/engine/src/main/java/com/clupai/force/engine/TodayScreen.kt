@@ -17,6 +17,7 @@ import com.clupai.force.pressable
 import com.clupai.force.quietButton
 import com.clupai.force.wideButton
 import java.time.LocalDate
+import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
 import java.util.Locale
@@ -82,7 +83,7 @@ internal class TodayScreen(
 
     override fun refresh() {
         val listed = app.desk.listed
-        val shown = (listed as? Listed.Has)?.record?.today?.let(LocalDate::parse) ?: LocalDate.now()
+        val shown = (listed as? Listed.Has)?.record?.today?.let(LocalDate::parse) ?: usualDay(LocalDateTime.now())
         val locale = Locale.getDefault()
         weekday.text = shown.dayOfWeek.getDisplayName(TextStyle.FULL_STANDALONE, locale)
         date.text = shown.format(DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "dMMMM"), locale))
