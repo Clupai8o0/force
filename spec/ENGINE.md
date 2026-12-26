@@ -487,6 +487,11 @@ requests are the ones above: the same address, headers and JSON.
 | `review` | `Last 7 days` or `Last 28 days` is tapped |
 | `talk` | `Ask` is tapped with something written |
 
+The list is read before anything is asked, so a list that changed while the app was away is never
+paid for. A review stays the one that was tapped: a list that changes while it is open asks nobody.
+An ask under way when the app leaves the front is let finish where the phone allows it. Cut short,
+it would end as `down` and the next model would be asked as well.
+
 **The `why`, in words.** Under words that are not a model's the app says why, in the words of
 [SCREENS.md](SCREENS.md), The note. The cases are the group `notes` in `engine/cases.json`: an
 ask, a `why`, and the words, or none. Only the Swift and the Kotlin run them. The command prints

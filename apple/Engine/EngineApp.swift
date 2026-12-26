@@ -15,9 +15,41 @@ struct EngineApp: App
                 .onChange(of: scenePhase, initial: true) { _, phase in
                     if phase == .active {
                         desk.front()
+                    } else if phase == .background {
+                        Hold.keep(desk)
                     }
                 }
         }
+    }
+}
+
+/// Time for an ask to land after the app leaves the front. Cut short, it fails as a model that is down,
+/// and the next model is asked and paid for as well.
+enum Hold
+{
+    private static var task = UIBackgroundTaskIdentifier.invalid
+
+    static func keep(_ desk: Desk)
+    {
+        guard desk.busy, task == .invalid else {
+            return
+        }
+        task = UIApplication.shared.beginBackgroundTask { end() }
+        Task {
+            while desk.busy, task != .invalid {
+                try? await Task.sleep(for: .milliseconds(250))
+            }
+            end()
+        }
+    }
+
+    private static func end()
+    {
+        guard task != .invalid else {
+            return
+        }
+        UIApplication.shared.endBackgroundTask(task)
+        task = .invalid
     }
 }
 

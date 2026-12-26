@@ -45,6 +45,23 @@ public final class Desk
         place(span)
     }
 
+    /// The review that was opened. A read can land while it is open, and must not leave it asking for good.
+    public func review(_ span: Int, at record: EngineRecord) -> Place
+    {
+        guard let sent = Engine.sent(record, ask: .review, span: span) else {
+            return .empty
+        }
+        if let answer = answers[sent] {
+            return .words(answer)
+        }
+        return .asking
+    }
+
+    /// Whether a model is being asked right now.
+    public var busy: Bool {
+        talking || !asking.isEmpty
+    }
+
     private func message(_ span: Int?) -> String?
     {
         guard case .record(let record) = listed else {

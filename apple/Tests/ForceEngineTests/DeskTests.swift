@@ -259,6 +259,55 @@ struct DeskTests
         #expect(model.calls.count == 4)
     }
 
+    @Test func anOpenedReviewKeepsItsListWhenANewOneIsRead() async throws
+    {
+        let first = try record()
+        let second = try record(String(repeating: "x", count: 31) + "oooo", today: "2026-12-26")
+        let list = Held(Listed.record(first))
+        let model = DeskModel()
+        let desk = Desk(read: { list.value }, models: { [model.model] })
+        try await finish(desk.front())
+        #expect(!desk.busy)
+        model.held = true
+        let review = desk.open(7)
+        try await until { model.calls.count == 2 }
+        #expect(desk.busy)
+        #expect(desk.review(7, at: first) == .asking)
+        // The list changes while the review is open and still being asked.
+        model.held = false
+        list.value = .record(second)
+        try await finish(desk.front())
+        #expect(model.calls.count == 3)
+        #expect(model.calls[2] == Engine.sent(second, ask: .line))
+        #expect(desk.busy)
+        model.release(1)
+        try await finish(review)
+        #expect(try answer(desk.review(7, at: first)).from == "model")
+        #expect(!desk.busy)
+        // Nobody was asked about the new list's week: that takes a tap.
+        #expect(model.calls.count == 3)
+        #expect(desk.open(7) != nil)
+        try await until { model.calls.count == 4 }
+        #expect(model.calls[3] == Engine.sent(second, ask: .review, span: 7))
+    }
+
+    @Test func aTalkIsBusyUntilItIsAnswered() async throws
+    {
+        let record = try record(String(repeating: "x", count: 35))
+        let model = DeskModel()
+        model.held = true
+        model.reply = "Floss was ticked."
+        let desk = Desk(read: { .record(record) }, models: { [model.model] })
+        #expect(desk.front() == nil)
+        #expect(!desk.busy)
+        let talk = desk.ask("why")
+        try await until { model.calls.count == 1 }
+        #expect(desk.busy)
+        model.release(0)
+        try await finish(talk)
+        #expect(!desk.busy)
+    }
+
     @Test func reviewWithoutDays() throws
     {
         let record = try record("o")

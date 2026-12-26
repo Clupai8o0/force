@@ -166,7 +166,7 @@ class DeskTest {
     }
 
     @Test
-    fun afterForgettingFrontUsesTheListInHandBeforeTheReadLands() {
+    fun frontReadsBeforeItAsksSoAChangedListIsNeverPaidFor() {
         val reads = Held()
         val desk = desk(reads = reads)
         desk.front()
@@ -175,9 +175,24 @@ class DeskTest {
         assertEquals(1, calls.size)
         source = Listed.NoList
         desk.front()
-        assertEquals(2, calls.size)
+        assertEquals(1, calls.size)
         reads.next()
+        assertEquals(1, calls.size)
         assertEquals(Place.Empty, desk.line)
+    }
+
+    @Test
+    fun afterForgettingFrontAsksAgainOnceTheReadLands() {
+        val reads = Held()
+        val desk = desk(reads = reads)
+        desk.front()
+        reads.next()
+        desk.forget()
+        desk.front()
+        assertEquals(1, calls.size)
+        reads.next()
+        assertEquals(2, calls.size)
+        assertEquals(reply, desk.line.answer().text)
     }
 
     @Test

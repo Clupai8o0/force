@@ -56,8 +56,8 @@ class Desk(
         return answers[sent]?.let { Place.Words(it) } ?: Place.Asking
     }
 
+    // Read first. The list in hand may have changed since, and asking about it would be paid for twice.
     fun front() {
-        look(null)
         reads.execute {
             val fresh = read()
             main.execute {
