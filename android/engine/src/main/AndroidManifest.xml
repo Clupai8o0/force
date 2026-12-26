@@ -5,7 +5,7 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="com.clupai.force.permission.READ_RECORD" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-    <!-- Never asked for (D44); named so the person can turn the notice on in Android's settings. -->
+    <!-- Asked for once, on opening (D46). The ask is held with or without it (D44). -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <!-- Both apps name it, so it does not matter which is installed first. Both are signed with one key. -->

@@ -18,6 +18,12 @@ import android.os.Looper
  * Holds an ask that is under way once the app has left the front (D44). Android gives an app no time to
  * finish otherwise. It asks nobody: it keeps the app running until the answer lands, and is gone then.
  */
+/**
+ * Whether opening the app has Android ask to send notifications (D46). Android 12 starts with them on.
+ * `refused` is Android's own memory of a No: nothing here is kept.
+ */
+internal fun asksToNotify(sdk: Int, allowed: Boolean, refused: Boolean) = sdk >= 33 && !allowed && !refused
+
 class Hold : Service() {
     private val app get() = application as EngineApp
 

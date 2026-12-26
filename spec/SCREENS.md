@@ -235,5 +235,6 @@ two buttons and the talk are not shown:
 Android only, while an ask is held after the app has left the front ([ENGINE.md](ENGINE.md), Held on
 Android). One silent notice under the app's name: `Asking…`. Tapping it opens the app. It goes when the
 answer lands, the app is opened, or its three minutes are up. Android may hold it back for some seconds, so a quick answer shows none.
-In Android's settings its kind is named `Asking`. With notifications off for Force Engine, which is how
-Android 13 and later start out, there is no notice, and nothing asks to turn them on.
+In Android's settings its kind is named `Asking`. With notifications off for Force Engine there is no
+notice. Android 13 and later start out that way, so on opening the app Android's own question is shown
+(D46): its words are Android's, and Force Engine adds none. After a No it is not shown again.

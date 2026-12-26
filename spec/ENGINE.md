@@ -524,9 +524,14 @@ asked twice, 60 seconds each. Android 14 and later end such a service then. Andr
 have no limit, so there Force Engine keeps the same three minutes itself. If Android will not
 start it, or its time runs out, the ask goes on unheld as it did before, and a call cut then ends
 as the record's own words. One hold is enough: while it stands, leaving again starts no second.
-Android shows a notice for it ([SCREENS.md](SCREENS.md), The notice). Force Engine never asks to
-send notifications: with them off the ask is held just the same, and Android 13 and later list
-the app as running.
+Android shows a notice for it ([SCREENS.md](SCREENS.md), The notice). With notifications off the
+ask is held just the same, and Android 13 and later list the app as running.
+
+**Asking to send notifications (D46).** Android 13 and later start an app with notifications off.
+So on opening, Force Engine has Android ask, when all three hold: the phone runs Android 13 or
+later, notifications are not allowed, and the person has not said No before. Android remembers a
+No, and Force Engine reads that and keeps no note of its own. A question closed without an answer
+is no answer, so it comes again at the next opening. Nothing else depends on the answer.
 
 **The `why`, in words.** Under words that are not a model's the app says why, in the words of
 [SCREENS.md](SCREENS.md), The note. The cases are the group `notes` in `engine/cases.json`: an

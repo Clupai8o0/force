@@ -7,7 +7,7 @@ on the phones, **Force Engine** (D43), and a command on the Mac. Force itself ne
 
 ## What wins
 
-1. [`FORCE-V2.md`](FORCE-V2.md): the decision record. Section 0b (D25 to D45) is what Force is now. New
+1. [`FORCE-V2.md`](FORCE-V2.md): the decision record. Section 0b (D25 to D47) is what Force is now. New
    decisions go there, numbered, with the reasoning.
 2. [`spec/CORE.md`](spec/CORE.md) and [`spec/SCREENS.md`](spec/SCREENS.md): the rules, files, screens and every
    word on them. [`spec/vectors.json`](spec/vectors.json) is the shared test cases.
@@ -131,11 +131,8 @@ Not decided? Ask, or write it under "Open" below. Don't build it quietly.
   screens ever show the line is not decided.
 - **Force Engine, taken as the plain choice and not asked (D43):** its name, and that opening it asks for the
   line.
-- **Force Engine, whose key.** Asked on 26 Dec 2026, the owner ticked both the person's own key and a server.
-  The own key stays as built, and which was meant is asked again. A server would mean an account and
-  somewhere to keep the key.
-- **Force Engine on Android never asks to send notifications (D44).** An ask is held either way. The
-  `Asking…` notice shows only where the person has turned notifications on. Whether to ask is not decided.
+- **Force Engine, a server for the key (D47).** Planned, and nothing of it is built: the person's own key
+  stays. Before any of it is built: what the account is, where the key is kept, and who pays for each ask.
 - **The engine for anyone but the owner.** Habit names go to Anthropic and OpenAI (D38). What another person
   is told and asked before theirs do is not decided.
 - **The engine with a real model.** Tested with made-up answers only, on the Mac and on the phones. The

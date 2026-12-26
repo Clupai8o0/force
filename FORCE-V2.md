@@ -434,6 +434,31 @@ the app has left the front by then, one more paid call for an answer nobody is l
   model is paid for an answer nobody is looking at.
 - **On Android, D44 holds the app through both tries.**
 
+### D46 — On Android, Force Engine asks once to send notifications
+The owner's call (26 Dec 2026), asked whether Force Engine should ask so that `Asking…` shows: *"Yes, ask
+once: one system prompt on first open, so Asking… shows."* This replaces the bullet of D44 that said it
+does not ask. The rest of D44 stands.
+
+- **Android's own question, on opening the app.** No screen of Force Engine's comes before it and none
+  after. Android 13 and later only: Android 12 starts an app with notifications on.
+- **Once.** After a No it is never asked again. Force Engine keeps no note that it asked (D8): Android
+  remembers the answer, and that is what is read. A question closed without an answer is no answer, so it
+  comes again at the next opening.
+- **A No changes nothing else.** The ask is held just the same (D44), with no notice. Settings on the phone
+  can still turn it on.
+- **Force is not touched,** and the iPhone has no such notice to ask for.
+
+### D47 — The person's own key now, a server later
+The owner's call (26 Dec 2026), asked again after both choices were ticked under D43: *"Own key now, a
+server later: I record it as planned and build nothing yet."*
+
+- **Now: the person's own key,** typed in Settings and kept on the phone, as built (D43). No account and no
+  server.
+- **Later: a server that holds the key,** so a person need not bring their own. It is planned and nothing of
+  it is built. It needs an account, somewhere to keep the key, and an answer to who pays for each ask. Those
+  are decided before any of it is built, each with its own number here.
+- **Force stays off the network either way** (D37). A server would be Force Engine's.
+
 ---
 
 ## 1. Locked decisions

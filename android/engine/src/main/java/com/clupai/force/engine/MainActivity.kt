@@ -1,8 +1,10 @@
 package com.clupai.force.engine
 
+import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.Context
+import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
 import android.text.InputType
@@ -81,6 +83,27 @@ class MainActivity : Activity() {
         show()
     }
 
+    // Android's own question, so that `Asking…` can show (D46). Its answer changes nothing here. `asking` is
+    // only that the question is on screen now, so a second is not put over it. It is no note of having asked.
+    private var asking = false
+
+    private fun askToNotify() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU || asking) {
+            return
+        }
+        val name = Manifest.permission.POST_NOTIFICATIONS
+        val allowed = checkSelfPermission(name) == PackageManager.PERMISSION_GRANTED
+        if (asksToNotify(Build.VERSION.SDK_INT, allowed, shouldShowRequestPermissionRationale(name))) {
+            asking = true
+            requestPermissions(arrayOf(name), 1)
+        }
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        asking = false
+    }
+
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putString("screen", screen.name)
@@ -92,6 +115,8 @@ class MainActivity : Activity() {
         app.desk.onChange = changed
         app.came()
         settle()
+        // Each opening, not each new screen: one sent to the back unanswered is asked again when it returns.
+        askToNotify()
     }
 
     override fun onResume() {
