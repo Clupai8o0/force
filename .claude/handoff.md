@@ -1,6 +1,6 @@
-# Handoff: Force 2, Force Engine on the phones (D43 to D45), 26 Dec 2026
+# Handoff: Force 2, Force Engine on the phones (D43 to D47), 26 Dec 2026
 
-Branch `mc/force-habit-tracker-core`, last code commit `3504a24`. The owner said "Merge to main and push" on
+Branch `mc/force-habit-tracker-core`, last code commit `62c623c` (D46 and D47), which is on `main` and pushed. The owner said "Merge to main and push" on
 26 Dec 2026: see "Merge and push" below for how far that got. The repo is public.
 
 ## Done
@@ -8,6 +8,9 @@ Branch `mc/force-habit-tracker-core`, last code commit `3504a24`. The owner said
 |---|---|---|
 | D44 | On Android an ask under way is held once the app has left: a short foreground service (`Hold.kt`) from the moment it leaves until the last answer lands, the app is back, or three minutes are up. It asks nobody. `Desk.busy` and `Desk.onRest` say when | `2692a8d`, `3504a24`, `spec/ENGINE.md` (Held on Android), `spec/SCREENS.md` (The notice) |
 | D45 | A second try goes on after the app has left. No code change | `03672b9` |
+| D46 | On Android 13 and later, opening Force Engine has Android ask to send notifications, unless they are allowed or the person said No before. No flag of ours: Android's memory of a No is read (`asksToNotify` in `Hold.kt`, called from `MainActivity.onStart`) | `62c623c`, `spec/ENGINE.md` (Asking to send notifications) |
+| D47 | The person's own key now, a server later. A record only: nothing of a server is built | `62c623c` |
+| Android phone | Force Engine 2.0 is installed on the owner's phone (Android 17) with `install -r`, beside Force. It was opened by the install command, so Android's notification question was left on screen for the owner. No key typed | 26 Dec 2026 |
 | iPhone | Force Engine 2.0 (1) is installed on the owner's iPhone, beside Force. Not opened, no key typed | 26 Dec 2026 |
 | D43 | The engine runs on the phones as its own app, **Force Engine** (`com.clupai.force.engine`): today's line, a review of 7 or 28 days, a talk, on the person's own Claude or GPT key. Force itself still has no network | `FORCE-V2.md`, `spec/ENGINE.md` (On the phones), `spec/SCREENS.md` (Force Engine) |
 | iPhone | `apple/Engine` (the app), `apple/Sources/ForceEngine` (the engine in Swift, and `Desk`, which decides when a model is asked). Reads `<app group>/Force` through `Store.shared()` | scheme `ForceEngineApp` |
@@ -59,15 +62,23 @@ commit. Before it, everything to be published was searched for keys, key files, 
 addresses: nothing but the Apple team id in `apple/project.yml`, which every signed app carries anyway. That
 word covered this one push. Ask again before the next.
 
+`62c623c` (D46, D47) and this handoff came after it. The owner's word for those, 26 Dec 2026: "Merge and push:
+two commits go to the public repo". `main` was fast-forwarded again and pushed, after the same search (no
+hits). That word covered that push only. Ask again before the next.
+
+**D46, checks and review:** `./force check` exit 0 (Android engine 530 tests), then the Gradle set again after
+the fix, exit 0. Codex at high effort found one thing (asked only when a screen was made, so a question sent
+to the back unanswered never came again); fixed by asking in `onStart`. Codex on the fixed tree: "No defects
+found." Tried on the Android 14 emulator: asked on opening, asked again after it was closed unanswered, not
+asked after a No (also after a fresh start), no service while the question was up, no crash. Opus wrote it:
+one function and a ten-line call, too small to hand off.
+
 ## Left, in order
-1. **Android phone.** It is plugged in (26 Dec 2026), but the owner has not said to install there. On their word:
-   `./force android`, then `./force android engine` (queue `phone:owner-android`; never uninstall, never
-   another signing key).
+1. Owner: on the Android phone, answer Android's notification question for Force Engine (left on screen).
 2. Owner: type a key in Force Engine's Settings on each phone and read the first real answers (each ask costs
    money). On Android, press Home during one and look for `Asking…`: the hold has only run on the emulator.
-3. Owner decides (also under "Open" in `CLAUDE.md`): **whose key**, since both "own key" and "a server" were
-   ticked (own key stays as built, a server is not built); whether Force Engine on Android asks to send
-   notifications (it does not); the name; whether opening it asks for the line; what anyone but the owner is told.
+3. Owner decides (also under "Open" in `CLAUDE.md`): for the server of D47, before
+   any of it is built: what the account is, where the key is kept, who pays for each ask; the name; whether opening it asks for the line; what anyone but the owner is told.
 4. **iPhone simulator, the two things not tried** (queue `sim:ios`): a talk with no key, and a made-up key
    (should say `Claude: the key was refused.`). Build with signing left on, or the app cannot read the list:
    `xcodebuild -scheme ForceEngineApp -destination 'platform=iOS Simulator,id=<UDID>' -derivedDataPath /tmp/force-dd-engine build`.
