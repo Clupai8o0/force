@@ -20,7 +20,7 @@ class VectorTest {
         val expected = setOf(
             "moments", "weekdays", "lines", "edits", "applies", "order", "ticks",
             "takeover", "next", "settings", "reminders", "leftOpen", "habitLines", "counts", "marks",
-            "listed",
+            "listed", "records",
         )
         assertEquals(expected, vectors.keys().asSequence().toSet())
     }
@@ -265,6 +265,22 @@ class VectorTest {
                 case.getInt("dayStart"), keep,
             ) { it in done }.map { it.id }
             assertEquals(case.getString("name"), case.getJSONArray("ids").strings().toList(), actual)
+        }
+    }
+
+    @Test
+    fun records() {
+        val cases = group("records")
+        assertTrue("records has no cases", cases.length() > 0)
+        for (case in cases.objects()) {
+            val done = case.getJSONArray("done").objects().map { it.getString("id") to it.getString("day") }.toSet()
+            val actual = Habit.record(case.getJSONArray("habits").objects().map(::habit), case.getString("today"), case.getInt("count")) { id, day ->
+                (id to day) in done
+            }
+            val expected = case.getJSONArray("rows").objects().map {
+                RecordRow(it.getString("id"), it.getString("name"), it.getString("marks"), nullableString(it, "since"), nullableString(it, "ended"))
+            }
+            assertEquals(case.getString("name"), expected, actual)
         }
     }
 

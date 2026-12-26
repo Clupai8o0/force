@@ -95,6 +95,18 @@ public final class Store
         }
     }
 
+    public func record(today: String, count: Int = 35) throws -> [RecordRow]
+    {
+        try Habit.record(habits, today: today, count: count) { id, day in
+            try isDone(id, on: day)
+        }
+    }
+
+    public static func hasList(in folder: URL) -> Bool
+    {
+        FileManager.default.fileExists(atPath: folder.appendingPathComponent("habits.tsv").path)
+    }
+
     public func tick(_ id: String, on day: String, done: Bool, at epoch: Int) throws
     {
         let ticks = try month(of: day)

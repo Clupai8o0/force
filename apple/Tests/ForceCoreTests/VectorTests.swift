@@ -23,6 +23,7 @@ struct VectorTests
         let counts: [CountsCase]
         let marks: [MarksCase]
         let listed: [ListedCase]
+        let records: [RecordCase]
     }
 
     private struct MomentCase: Decodable
@@ -150,6 +151,13 @@ struct VectorTests
         let ids: [String]
     }
 
+    private struct RecordCase: Decodable
+    {
+        struct Done: Decodable, Hashable { let id: String, day: String }
+        struct Row: Decodable, Equatable { let id: String, name: String, marks: String, since: String?, ended: String? }
+        let name: String, habits: [HabitCase], done: Set<Done>, today: String, count: Int, rows: [Row]
+    }
+
     private static let data = try! Data(contentsOf: URL(filePath: #filePath)
         .appending(path: "../../../../spec/vectors.json").standardized)
     private let all = try! JSONDecoder().decode(Vectors.self, from: data)
@@ -159,7 +167,7 @@ struct VectorTests
         let groups = try #require(JSONSerialization.jsonObject(with: Self.data) as? [String: Any]).keys
         #expect(Set(groups) == [
             "moments", "weekdays", "lines", "edits", "applies", "order", "ticks", "takeover", "next", "settings",
-            "reminders", "leftOpen", "habitLines", "counts", "marks", "listed",
+            "reminders", "leftOpen", "habitLines", "counts", "marks", "listed", "records",
         ])
     }
 
@@ -329,6 +337,17 @@ struct VectorTests
                 keep: Set(item.keep ?? []), isDone: { item.done.contains($0) }
             ).map(\.id)
             #expect(found == item.ids, "\(item.name)")
+        }
+    }
+
+    @Test func records()
+    {
+        #expect(!all.records.isEmpty)
+        for item in all.records {
+            let rows = Habit.record(item.habits.map { $0.habit() }, today: item.today, count: item.count) { id, day in
+                item.done.contains(.init(id: id, day: day))
+            }.map { RecordCase.Row(id: $0.id, name: $0.name, marks: $0.marks, since: $0.since, ended: $0.ended) }
+            #expect(rows == item.rows, "\(item.name)")
         }
     }
 }

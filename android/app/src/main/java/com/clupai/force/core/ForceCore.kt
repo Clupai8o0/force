@@ -35,6 +35,8 @@ object Day {
     fun dayMinute(clock: Int, dayStart: Int): Int = Math.floorMod(clock - dayStart, 1440)
 }
 
+data class RecordRow(val id: String, val name: String, val marks: String, val since: String?, val ended: String?)
+
 data class Habit(
     val id: String,
     val name: String,
@@ -63,6 +65,17 @@ data class Habit(
         }
 
     companion object {
+        fun record(
+            habits: List<Habit>, today: String, count: Int, isDone: (id: String, day: String) -> Boolean,
+        ): List<RecordRow> = habits.mapNotNull { habit ->
+            val marks = habit.marks(today, count) { day -> isDone(habit.id, day) }
+            if (habit.ended != null && habit.ended <= today && marks.all { it == '-' }) {
+                null
+            } else {
+                RecordRow(habit.id, habit.name, marks, habit.since, habit.ended)
+            }
+        }
+
         fun ordered(habits: List<Habit>, dayStart: Int): List<Habit> = habits.withIndex()
             .sortedWith(compareBy<IndexedValue<Habit>> { it.value.minute == null }
                 .thenBy { it.value.minute?.let { minute -> Day.dayMinute(minute, dayStart) } ?: 0 }
@@ -525,6 +538,8 @@ class Store(private val folder: File) {
     fun marks(habit: Habit, today: String, count: Int, until: String = today): String =
         habit.marks(today, count, until) { day -> isDone(habit.id, day) }
 
+    fun record(today: String, count: Int = 35): List<RecordRow> = Habit.record(habits, today, count, ::isDone)
+
     fun tick(id: String, day: String, done: Boolean, epoch: Long) {
         val ticks = month(day)
         val key = "$day\t$id"
@@ -662,9 +677,11 @@ class Store(private val folder: File) {
 
     private fun ticksName(day: String): String = "ticks-${day.take(7)}.tsv"
 
-    private companion object {
-        const val HABITS = "habits.tsv"
-        const val SETTINGS = "settings.tsv"
-        const val STATE = "state.tsv"
+    companion object {
+        fun hasList(folder: File): Boolean = File(folder, HABITS).exists()
+
+        private const val HABITS = "habits.tsv"
+        private const val SETTINGS = "settings.tsv"
+        private const val STATE = "state.tsv"
     }
 }

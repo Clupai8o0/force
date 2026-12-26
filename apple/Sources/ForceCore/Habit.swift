@@ -1,3 +1,9 @@
+public struct RecordRow: Equatable, Sendable, Encodable
+{
+    public let id: String, name: String, marks: String
+    public let since: String?, ended: String?
+}
+
 public struct Habit: Identifiable, Equatable, Sendable
 {
     public let id: String
@@ -108,6 +114,22 @@ public struct Habit: Identifiable, Equatable, Sendable
             }
         }
         return ordered(left, dayStart: dayStart)
+    }
+
+    public static func record(
+        _ habits: [Habit], today: String, count: Int,
+        isDone: (_ id: String, _ day: String) throws -> Bool
+    ) rethrows -> [RecordRow]
+    {
+        try habits.compactMap { habit in
+            let marks = try habit.marks(today: today, count: count) { day in
+                try isDone(habit.id, day)
+            }
+            if let ended = habit.ended, ended <= today, marks.allSatisfy({ $0 == "-" }) {
+                return nil
+            }
+            return RecordRow(id: habit.id, name: habit.name, marks: marks, since: habit.since, ended: habit.ended)
+        }
     }
 
     // MARK: File line

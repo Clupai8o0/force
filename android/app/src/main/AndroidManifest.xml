@@ -15,6 +15,10 @@
         android:name="android.hardware.telephony"
         android:required="false" />
 
+    <permission
+        android:name="com.clupai.force.permission.READ_RECORD"
+        android:protectionLevel="signature" />
+
     <application
         android:name=".ForceApp"
         android:enableOnBackInvokedCallback="true"
@@ -24,6 +28,12 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.Force"
         tools:targetApi="33">
+
+        <provider
+            android:name=".RecordProvider"
+            android:authorities="com.clupai.force.record"
+            android:exported="true"
+            android:permission="com.clupai.force.permission.READ_RECORD" />
 
         <activity
             android:name=".MainActivity"

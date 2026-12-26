@@ -4,21 +4,10 @@
 import ForceCore
 import Foundation
 
-struct Row: Encodable
-{
-    let id: String
-    let name: String
-    let marks: String
-    // The day its days were last changed (D35). Left out when they never were.
-    let since: String?
-    // The first day it was off the list (D40), left out while it is on it.
-    let ended: String?
-}
-
 struct Record: Encodable
 {
     let today: String
-    let habits: [Row]
+    let habits: [RecordRow]
     let models: [String: String]?
 }
 
@@ -66,19 +55,14 @@ guard FileManager.default.fileExists(atPath: path, isDirectory: &isFolder), isFo
     stop("no folder at \(path)")
 }
 // Nor is a folder that Force never wrote a list in.
-guard FileManager.default.fileExists(atPath: URL(fileURLWithPath: path, isDirectory: true).appendingPathComponent("habits.tsv").path) else {
+guard Store.hasList(in: URL(fileURLWithPath: path, isDirectory: true)) else {
     stop("no list in \(path)")
 }
 
 do {
     let store = try Store(folder: URL(fileURLWithPath: path, isDirectory: true))
     let day = today ?? Moment(Date(), timeZone: .current, dayStart: store.settings.dayStart).day
-    let rows = try store.habits.map {
-        Row(id: $0.id, name: $0.name, marks: try store.marks(for: $0, today: day, count: count), since: $0.since, ended: $0.ended)
-    }.filter { row in
-        // Taken off the list, today or earlier, with no day on it in these marks: nothing to say.
-        !((row.ended.map { $0 <= day } ?? false) && row.marks.allSatisfy { $0 == "-" })
-    }
+    let rows = try store.record(today: day, count: count)
     var models: [String: String] = [:]
     for key in Settings.ModelKey.allCases {
         let name = store.settings.model(key)
