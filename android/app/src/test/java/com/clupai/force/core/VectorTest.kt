@@ -20,7 +20,7 @@ class VectorTest {
         val expected = setOf(
             "moments", "weekdays", "lines", "edits", "applies", "order", "ticks",
             "takeover", "next", "settings", "reminders", "leftOpen", "habitLines", "counts", "marks",
-            "listed", "records",
+            "listed", "records", "wordFiles", "wordEdits",
         )
         assertEquals(expected, vectors.keys().asSequence().toSet())
     }
@@ -97,7 +97,40 @@ class VectorTest {
                 assertEquals(case.getString("name"), wanted.getString("created"), got.created)
                 assertEquals(case.getString("name"), nullableString(wanted, "ended"), got.ended)
                 assertEquals(case.getString("name"), nullableString(wanted, "since"), got.since)
+                assertEquals(case.getString("name"), nullableString(wanted, "why"), got.why)
             }
+        }
+    }
+
+    @Test
+    fun wordFiles() {
+        val cases = group("wordFiles")
+        assertTrue("wordFiles has no cases", cases.length() > 0)
+        for (case in cases.objects()) {
+            val folder = Files.createTempDirectory("force-vector-words").toFile()
+            try {
+                File(folder, "habits.tsv").writeText(case.getString("file"), StandardCharsets.UTF_8)
+                val store = Store(folder)
+                val name = case.getString("name")
+                assertEquals(name, nullableString(case, "goal"), store.goal)
+                assertEquals(name, case.getJSONArray("habits").objects().map(::habit), store.habits)
+                assertEquals(name, case.getString("written"), HabitFile(store.habits, store.goal).text)
+                assertEquals(name, case.getString("text"), store.text)
+            } finally {
+                folder.deleteRecursively()
+            }
+        }
+    }
+
+    @Test
+    fun wordEdits() {
+        val cases = group("wordEdits")
+        assertTrue("wordEdits has no cases", cases.length() > 0)
+        for (case in cases.objects()) {
+            val list = ListText.readList(case.getString("text"))
+            val actual = ListText.apply(list, case.getJSONArray("before").objects().map(::habit), case.getString("today"))
+            assertEquals(case.getString("name"), nullableString(case, "goal"), list.goal)
+            assertEquals(case.getString("name"), case.getJSONArray("after").objects().map(::habit), actual)
         }
     }
 
@@ -292,6 +325,7 @@ class VectorTest {
     private fun habit(value: JSONObject): Habit = Habit(
         nullableString(value, "id") ?: "", value.getString("name"), value.getString("days"),
         nullableInt(value, "minute"), value.getString("created"), nullableString(value, "ended"), nullableString(value, "since"),
+        nullableString(value, "why"),
     )
 
     private fun moment(value: JSONObject): Moment = Moment(

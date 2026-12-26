@@ -233,6 +233,39 @@ struct StoreTests
         #expect(try store.items(on: day).map(\.done) == [false])
     }
 
+    @Test func failedSaveKeepsGoalAndWhys() throws
+    {
+        let store = try folder.store()
+        let text = "# Hike in March\nGym\n> My back\nFloss\n> Teeth"
+        try store.save(text: text, today: day)
+        let habits = store.habits
+        let file = try folder.read("habits.tsv")
+        #expect(try folder.store().text == text)
+        try FileManager.default.setAttributes([.posixPermissions: 0o500], ofItemAtPath: folder.url.path)
+        defer {
+            try? FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: folder.url.path)
+        }
+        #expect(throws: (any Error).self) {
+            try store.save(text: "# New goal\nGym\n> New why\nFloss", today: day)
+        }
+        #expect(store.goal == "Hike in March")
+        #expect(store.habits == habits)
+        #expect(store.text == text)
+        #expect(try folder.read("habits.tsv") == file)
+    }
+
+    @Test func recordContainsNoGoalOrWhy() throws
+    {
+        let store = try folder.store()
+        try store.save(text: "Gym", today: day)
+        let before = try store.record(today: day)
+        try store.save(text: "# Hike in March\nGym\n> My back", today: day)
+        #expect(try store.record(today: day) == before)
+        let data = try JSONEncoder().encode(store.record(today: day))
+        let rows = try #require(JSONSerialization.jsonObject(with: data) as? [[String: Any]])
+        #expect(Set(try #require(rows.first).keys) == ["id", "name", "marks"])
+    }
+
     @Test func unknownSettingsAreKept() throws
     {
         try folder.write("settings.tsv", "first\t0\nsound\tbell\t3\n")

@@ -14,6 +14,7 @@ public struct Item: Identifiable, Equatable, Sendable
 public final class Store
 {
     public private(set) var habits: [Habit]
+    public private(set) var goal: String?
     public private(set) var settings: Settings
     /// When the takeover was last closed.
     public private(set) var closed: Int?
@@ -34,7 +35,9 @@ public final class Store
     public init(folder: URL) throws
     {
         self.folder = folder
-        habits = try Self.read(folder, "habits.tsv").split(separator: "\n").compactMap(Habit.init(line:))
+        let list = try HabitFile(reading: Self.read(folder, "habits.tsv"))
+        habits = list.habits
+        goal = list.goal
         settings = try Settings(reading: Self.read(folder, "settings.tsv"))
         for line in try Self.read(folder, "state.tsv").split(separator: "\n") {
             let parts = line.split(separator: "\t")
@@ -53,16 +56,16 @@ public final class Store
 
     /// The running habits as text, ready to edit.
     public var text: String {
-        habits.filter { $0.ended == nil }
-            .map { ListText.write(ListText.Line(name: $0.name, days: $0.days, minute: $0.minute)) }
-            .joined(separator: "\n")
+        ListText.write(habits: habits, goal: goal)
     }
 
     public func save(text: String, today: String) throws
     {
-        let next = ListText.apply(text, to: habits, today: today)
-        try write("habits.tsv", next.map(\.line).joined())
+        let list = ListText.readList(text)
+        let next = ListText.apply(list, to: habits, today: today)
+        try write("habits.tsv", HabitFile(habits: next, goal: list.goal).text)
         habits = next
+        goal = list.goal
     }
 
     public func save(_ settings: Settings) throws

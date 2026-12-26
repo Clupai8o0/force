@@ -35,7 +35,7 @@ class EditScreen(context: Context, private val app: ForceApp, private val finish
 
     init {
         add(context.label(context.getText(R.string.edit_title), TITLE, bold = true).apply { isAccessibilityHeading = true })
-        val isFirst = app.store?.text?.isEmpty() == true
+        val isFirst = app.store?.habits?.none { it.ended == null } == true
         val how = if (isFirst) R.string.edit_subtitle_first else R.string.edit_subtitle
         add(context.label(context.getText(how), color = Ash.INK2), top = 4)
         add(box, top = 16, weight = 1f)

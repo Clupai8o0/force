@@ -60,6 +60,12 @@ class ListScreen(
     private val rows = LinearLayout(context).apply { orientation = VERTICAL }
     private val message = messageLine()
 
+    private val goal = context.label("").apply {
+        visibility = GONE
+        setLineSpacing(dp(3).toFloat(), 1f)
+        setPadding(0, 0, 0, dp(20))
+    }
+
     /** Names what was left open the last time it was on the list (D32). Takes no room until then. */
     private val left = context.label("", color = Ash.INK2).apply {
         visibility = GONE
@@ -91,6 +97,7 @@ class ListScreen(
         add(dateLine)
         // The two lines scroll with the rows, so at a large text size they can't push the list off the screen.
         val column = LinearLayout(context).apply { orientation = VERTICAL }
+        column.addView(goal, MATCH_PARENT, WRAP_CONTENT)
         column.addView(left, MATCH_PARENT, WRAP_CONTENT)
         blocked?.let { column.addView(it, MATCH_PARENT, WRAP_CONTENT) }
         column.addView(rows, MATCH_PARENT, WRAP_CONTENT)
@@ -165,6 +172,8 @@ class ListScreen(
     fun refresh(cameUp: Boolean = false) {
         // Before the early return: the permission can change while the list stays the same.
         showBlocked()
+        goal.text = app.store?.goal
+        goal.visibility = if (app.store?.goal == null) GONE else VISIBLE
         val current = app.now().day
         if (current == today && read() == habitRows().map { Item(it.habit, it.done) }) {
             if (cameUp) {
@@ -320,6 +329,7 @@ private class HabitRow(context: Context, item: Item, marks: List<Boolean?>?) : L
     val habit = item.habit
     private val mark = Mark(context, item.done)
     private val name = context.label(habit.name)
+    private val why = habit.why?.let { context.label(it, SMALL, Ash.INK2) }
     private val dots = marks?.let { WeekDots(context, it) }
 
     var done = item.done
@@ -343,7 +353,12 @@ private class HabitRow(context: Context, item: Item, marks: List<Boolean?>?) : L
         minimumHeight = dp(48)
         setPadding(0, dp(8), 0, dp(8))
         addView(mark, LayoutParams(dp(22), dp(22)))
-        addView(name, LayoutParams(0, WRAP_CONTENT, 1f).apply { marginStart = dp(14) })
+        val words = if (why == null) name else LinearLayout(context).apply {
+            orientation = VERTICAL
+            addView(name, LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+            addView(why, LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(2) })
+        }
+        addView(words, LayoutParams(0, WRAP_CONTENT, 1f).apply { marginStart = dp(14) })
         val minute = habit.minute
         if (dots != null) {
             addView(dots, LayoutParams(dp(7 * 8 + 6 * 5), dp(8)).apply { marginStart = dp(12) })
@@ -352,7 +367,7 @@ private class HabitRow(context: Context, item: Item, marks: List<Boolean?>?) : L
             addView(time, LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply { marginStart = dp(12) })
         }
         for (index in 0 until childCount) {
-            getChildAt(index).importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
+            getChildAt(index).importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
         }
         color()
         describe()
@@ -360,13 +375,15 @@ private class HabitRow(context: Context, item: Item, marks: List<Boolean?>?) : L
 
     private fun color() {
         name.setTextColor(if (done) Ash.INK3 else Ash.INK)
+        why?.setTextColor(if (done) Ash.INK3 else Ash.INK2)
     }
 
     private fun describe() {
         val second = dots?.let { context.getString(R.string.cd_seven_day_marks, it.marks.count { mark -> mark == true }) }
             ?: habit.minute?.let { ListText.clock(it) }
+        val words = listOfNotNull(habit.name, habit.why).joinToString(", ")
         contentDescription =
-            if (second == null) habit.name else context.getString(R.string.cd_row_with_time, habit.name, second)
+            if (second == null) words else context.getString(R.string.cd_row_with_time, words, second)
     }
 
     override fun onInitializeAccessibilityNodeInfo(info: AccessibilityNodeInfo) {

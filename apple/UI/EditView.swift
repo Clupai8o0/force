@@ -16,12 +16,14 @@ struct EditView: View
     #endif
 
     private static let example = """
+    # Hike the coast track in March
     Vitamins after breakfast
     Gym @ mon-fri 18:00
+    > So my back stops hurting
     Floss after brushing @ 21:45
     """
 
-    private static let how = "One habit a line. Add a time or days after @."
+    private static let how = "One habit a line. Add a time or days after @. Under a habit, > and why you do it. # and your goal, if you want one."
 
     var body: some View {
         scroller

@@ -22,6 +22,7 @@ final class ForceModel
     private(set) var today = ""
     private(set) var day = ""
     private(set) var items: [Item] = []
+    private(set) var goal: String?
     /// Today's open habits that were not ticked the last time they were on the list (D32).
     private(set) var leftOpen: [String] = []
     @ObservationIgnored private var isTicking = false
@@ -78,12 +79,14 @@ final class ForceModel
         do {
             let store = try Store(folder: folder)
             self.store = store
+            goal = store.goal
             settings = store.settings
             if message == unreadable {
                 message = nil
             }
         } catch {
             items = []
+            goal = nil
             isRead = false
             leftOpen = []
             message = unreadable
@@ -104,7 +107,7 @@ final class ForceModel
     }
 
     var hasHabits: Bool {
-        !(store?.text.isEmpty ?? true)
+        store?.habits.contains { $0.ended == nil } ?? false
     }
 
     /// Reads the clock again. Someone looking at today moves on with it; someone looking back stays put.
@@ -272,6 +275,7 @@ final class ForceModel
             return false
         }
         message = nil
+        goal = store.goal
         goHome()
         goToToday()
         if isFirst, hasHabits {

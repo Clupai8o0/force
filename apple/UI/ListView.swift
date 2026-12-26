@@ -101,12 +101,19 @@ struct ListView: View
     }
 
     private var hasNotes: Bool {
-        model.leftOpenLine != nil || mayAsk
+        model.goal != nil || model.leftOpenLine != nil || mayAsk
     }
 
     /// What was left open last time (D32), and the way to let Force cover other apps (D33). They scroll
     /// with the list, so at a large text size they can't push it off the screen.
     @ViewBuilder private var notes: some View {
+        if let goal = model.goal {
+            Text(goal)
+                .font(Face.body)
+                .foregroundStyle(Ash.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.bottom, 20)
+        }
         if let line = model.leftOpenLine {
             Text(line)
                 .font(Face.body)
@@ -153,12 +160,19 @@ struct ListView: View
                 TickMark(done: item.done)
                     .alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + 6 }
                 nameAndTime {
-                    Text(item.habit.name)
-                        .font(Face.body)
-                        .foregroundStyle(item.done ? Ash.ink3 : Ash.ink)
-                        .multilineTextAlignment(.leading)
-                        .fixedSize(horizontal: false, vertical: true)
+                    if let why = item.habit.why {
+                        VStack(alignment: .leading, spacing: 2) {
+                            name(item)
+                            Text(why)
+                                .font(Face.small)
+                                .foregroundStyle(item.done ? Ash.ink3 : Ash.ink2)
+                                .multilineTextAlignment(.leading)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
                         .frame(maxWidth: .infinity, alignment: .leading)
+                    } else {
+                        name(item)
+                    }
                     if model.showsWeek, notNow == nil {
                         WeekMarks(marks: model.week(for: item.habit))
                     } else if let minute = item.habit.minute {
@@ -180,6 +194,16 @@ struct ListView: View
         .accessibilityAction { model.toggle(item) }
     }
 
+    private func name(_ item: Item) -> some View
+    {
+        Text(item.habit.name)
+            .font(Face.body)
+            .foregroundStyle(item.done ? Ash.ink3 : Ash.ink)
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
     /// Side by side, or the time under the name when the text is so large that short words would break.
     private var nameAndTime: AnyLayout {
         textSize.isAccessibilitySize
@@ -190,6 +214,9 @@ struct ListView: View
     private func spoken(_ item: Item) -> String
     {
         var text = item.habit.name
+        if let why = item.habit.why {
+            text += ", \(why)"
+        }
         if let minute = item.habit.minute {
             text += ", \(ListText.clock(minute))"
         }

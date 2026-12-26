@@ -256,6 +256,36 @@ class StoreTest {
     }
 
     @Test
+    fun failedSaveKeepsGoalAndWhys() {
+        val folder = temporaryFolder.newFolder("failed-words")
+        val store = Store(folder)
+        val text = "# Hike in March\nGym\n> My back\nFloss\n> Teeth"
+        store.save(text, "2026-12-25")
+        val habits = store.habits
+        val file = File(folder, "habits.tsv").readText(StandardCharsets.UTF_8)
+        assertEquals(text, Store(folder).text)
+        // Prevent the temporary file being opened, so the atomic write cannot start.
+        assertTrue(File(folder, "habits.tsv.new").mkdir())
+        assertThrows(IOException::class.java) {
+            store.save("# New goal\nGym\n> New why\nFloss", "2026-12-25")
+        }
+        assertEquals("Hike in March", store.goal)
+        assertEquals(habits, store.habits)
+        assertEquals(text, store.text)
+        assertEquals(file, File(folder, "habits.tsv").readText(StandardCharsets.UTF_8))
+    }
+
+    @Test
+    fun recordContainsNoGoalOrWhy() {
+        val store = Store(temporaryFolder.newFolder("record-words"))
+        store.save("Gym", "2026-12-25")
+        val before = store.record("2026-12-25")
+        store.save("# Hike in March\nGym\n> My back", "2026-12-25")
+        assertEquals(before, store.record("2026-12-25"))
+        assertEquals(setOf("id", "name", "marks", "since", "ended"), RecordRow::class.java.declaredFields.map { it.name }.toSet())
+    }
+
+    @Test
     fun wakeKeepsTheLatestAndDropsOneFromTheFuture() {
         val folder = temporaryFolder.newFolder("wake")
         val store = Store(folder)

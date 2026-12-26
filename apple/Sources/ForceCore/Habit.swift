@@ -17,8 +17,9 @@ public struct Habit: Identifiable, Equatable, Sendable
     public var ended: String?
     /// The day its days were last changed.
     public var since: String?
+    public var why: String?
 
-    public init(id: String, name: String, days: String, minute: Int?, created: String, ended: String?, since: String? = nil)
+    public init(id: String, name: String, days: String, minute: Int?, created: String, ended: String?, since: String? = nil, why: String? = nil)
     {
         self.id = id
         self.name = name
@@ -27,6 +28,7 @@ public struct Habit: Identifiable, Equatable, Sendable
         self.created = created
         self.ended = ended
         self.since = since
+        self.why = why
     }
 
     public func applies(on day: String) -> Bool
@@ -158,10 +160,58 @@ public struct Habit: Identifiable, Equatable, Sendable
         ended = parts[4] == "-" ? nil : parts[4]
         since = hasSince && parts[5] != "-" ? parts[5] : nil
         name = habitName
+        why = nil
     }
 
     var line: String {
         [id, days, minute.map(String.init) ?? "-", created, ended ?? "-", since ?? "-", ListText.tidy(name)]
             .joined(separator: "\t") + "\n"
+    }
+}
+
+/// The goal and whys share the habits' one atomic file write.
+struct HabitFile
+{
+    let habits: [Habit]
+    let goal: String?
+
+    init(habits: [Habit], goal: String?)
+    {
+        self.habits = habits
+        self.goal = goal
+    }
+
+    init(reading text: String)
+    {
+        var habits: [Habit] = []
+        var goal: String?
+        var whys: [String: String] = [:]
+        for line in text.split(separator: "\n") {
+            let parts = line.split(separator: "\t", maxSplits: 2, omittingEmptySubsequences: false)
+            if parts.first == "goal" {
+                let text = parts.dropFirst().joined(separator: "\t")
+                if !text.isEmpty {
+                    goal = text
+                }
+            } else if parts.first == "why" {
+                if parts.count == 3, !parts[2].isEmpty {
+                    whys[String(parts[1])] = String(parts[2])
+                }
+            } else if let habit = Habit(line: line) {
+                habits.append(habit)
+            }
+        }
+        self.habits = habits.map { habit in
+            var habit = habit
+            habit.why = whys[habit.id]
+            return habit
+        }
+        self.goal = goal
+    }
+
+    var text: String {
+        (goal.map { "goal\t\(ListText.tidy($0))\n" } ?? "") + habits.map { habit in
+            habit.line + (habit.why.map { "why\t\(habit.id)\t\(ListText.tidy($0))\n" } ?? "")
+        }.joined()
     }
 }

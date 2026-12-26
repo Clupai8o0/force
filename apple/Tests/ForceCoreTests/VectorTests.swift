@@ -24,6 +24,8 @@ struct VectorTests
         let marks: [MarksCase]
         let listed: [ListedCase]
         let records: [RecordCase]
+        let wordFiles: [WordFileCase]
+        let wordEdits: [WordEditCase]
     }
 
     private struct MomentCase: Decodable
@@ -43,17 +45,27 @@ struct VectorTests
 
     private struct HabitCase: Decodable
     {
-        let id: String?, name: String, days: String, minute: Int?, created: String, ended: String?, since: String?
+        let id: String?, name: String, days: String, minute: Int?, created: String, ended: String?, since: String?, why: String?
 
         func habit(_ spare: String = "") -> Habit
         {
-            Habit(id: id ?? spare, name: name, days: days, minute: minute, created: created, ended: ended, since: since)
+            Habit(id: id ?? spare, name: name, days: days, minute: minute, created: created, ended: ended, since: since, why: why)
         }
     }
 
     private struct EditCase: Decodable
     {
         let name: String, today: String, before: [HabitCase], text: String, after: [HabitCase]
+    }
+
+    private struct WordFileCase: Decodable
+    {
+        let name: String, file: String, goal: String?, habits: [HabitCase], written: String, text: String
+    }
+
+    private struct WordEditCase: Decodable
+    {
+        let name: String, today: String, before: [HabitCase], text: String, goal: String?, after: [HabitCase]
     }
 
     private struct AppliesCase: Decodable
@@ -167,7 +179,7 @@ struct VectorTests
         let groups = try #require(JSONSerialization.jsonObject(with: Self.data) as? [String: Any]).keys
         #expect(Set(groups) == [
             "moments", "weekdays", "lines", "edits", "applies", "order", "ticks", "takeover", "next", "settings",
-            "reminders", "leftOpen", "habitLines", "counts", "marks", "listed", "records",
+            "reminders", "leftOpen", "habitLines", "counts", "marks", "listed", "records", "wordFiles", "wordEdits",
         ])
     }
 
@@ -213,6 +225,34 @@ struct VectorTests
                 }
             }
             #expect(Set(after.map(\.id)).count == after.count, "\(item.name)")
+        }
+    }
+
+    @Test func wordFiles() throws
+    {
+        #expect(!all.wordFiles.isEmpty)
+        for item in all.wordFiles {
+            let folder = try TestFolder()
+            try folder.write("habits.tsv", item.file)
+            let store = try folder.store()
+            #expect(store.goal == item.goal, "\(item.name)")
+            #expect(store.habits == item.habits.map { $0.habit() }, "\(item.name)")
+            #expect(HabitFile(habits: store.habits, goal: store.goal).text == item.written, "\(item.name)")
+            #expect(store.text == item.text, "\(item.name)")
+        }
+    }
+
+    @Test func wordEdits()
+    {
+        #expect(!all.wordEdits.isEmpty)
+        for item in all.wordEdits {
+            let list = ListText.readList(item.text)
+            let after = ListText.apply(list, to: item.before.map { $0.habit() }, today: item.today)
+            #expect(list.goal == item.goal, "\(item.name)")
+            #expect(after.count == item.after.count, "\(item.name)")
+            for (habit, expected) in zip(after, item.after) {
+                #expect(habit == expected.habit(habit.id), "\(item.name)")
+            }
         }
     }
 

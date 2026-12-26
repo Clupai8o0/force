@@ -109,6 +109,8 @@ Study block @ mon,wed,fri 18:30
 Water, 3 litres
 ```
 
+The text is cut at every line break Unicode names (`\n`, `\r`, `\r\n`, U+000B, U+000C, U+0085, U+2028, U+2029).
+
 **The goal and the whys (D48).** After step 1's spaces are tidied and the line trimmed, and before any mark is
 dropped, a line that starts with `>` is a why, and one that is `#` or starts with `# ` is the goal. What follows
 the sign, trimmed, is its text; with no text the line is skipped. A why belongs to the nearest habit line above

@@ -45,6 +45,7 @@ data class Habit(
     val created: String,
     val ended: String?,
     val since: String? = null,
+    val why: String? = null,
 ) {
     fun applies(day: String): Boolean {
         val weekday = Day.weekday(day) ?: return false
@@ -137,8 +138,36 @@ internal fun habitLine(habit: Habit): String =
     "${habit.id}\t${habit.days}\t${habit.minute ?: "-"}\t${habit.created}\t${habit.ended ?: "-"}\t" +
         "${habit.since ?: "-"}\t${ListText.collapse(habit.name)}\n"
 
+/** The goal and whys share the habits' one atomic file write. */
+internal data class HabitFile(val habits: List<Habit>, val goal: String?) {
+    val text: String
+        get() = (goal?.let { "goal\t${ListText.collapse(it)}\n" } ?: "") + habits.joinToString("") { habit ->
+            habitLine(habit) + (habit.why?.let { "why\t${habit.id}\t${ListText.collapse(it)}\n" } ?: "")
+        }
+
+    companion object {
+        fun read(text: String): HabitFile {
+            var goal: String? = null
+            val whys = mutableMapOf<String, String>()
+            val habits = mutableListOf<Habit>()
+            for (line in text.split('\n')) {
+                val fields = line.split('\t', limit = 3)
+                when (fields[0]) {
+                    "goal" -> fields.drop(1).joinToString("\t").takeIf { it.isNotEmpty() }?.let { goal = it }
+                    "why" -> if (fields.size == 3 && fields[2].isNotEmpty()) {
+                        whys[fields[1]] = fields[2]
+                    }
+                    else -> parseHabitLine(line)?.let { habits += it }
+                }
+            }
+            return HabitFile(habits.map { it.copy(why = whys[it.id]) }, goal)
+        }
+    }
+}
+
 object ListText {
-    data class Line(val name: String, val days: String, val minute: Int?)
+    data class Line(val name: String, val days: String, val minute: Int?, val why: String? = null)
+    data class Document(val goal: String?, val lines: List<Line>)
 
     private val dayNames = listOf(
         listOf("mon", "monday"), listOf("tue", "tues", "tuesday"), listOf("wed", "weds", "wednesday"),
@@ -152,9 +181,41 @@ object ListText {
     /** Null when there is no name on the line. */
     fun read(line: String): Line? {
         var value = collapse(line)
+        if (isWord(value)) {
+            return null
+        }
         value = drop(value, *bullets)
         value = drop(value, *boxes)
         return split(value) ?: if (value.isEmpty()) null else Line(value, EVERY_DAY, null)
+    }
+
+    /** Every line break Unicode names. `lines()` knows only three, and text pasted from Notes can hold others. */
+    private val lineBreak = Regex("\r\n|[\n\u000B\u000C\r\u0085\u2028\u2029]")
+
+    private fun isWord(text: String): Boolean = text.startsWith(">") || text == "#" || text.startsWith("# ")
+
+    /** Recognise the goal and whys before dropping a habit's leading mark. */
+    fun readList(text: String): Document {
+        val lines = mutableListOf<Line>()
+        val goals = mutableListOf<String>()
+        for (raw in text.split(lineBreak)) {
+            val value = collapse(raw)
+            if (isWord(value)) {
+                val words = value.drop(1).trim()
+                if (words.isEmpty()) {
+                    continue
+                }
+                if (value.startsWith(">") && lines.isNotEmpty()) {
+                    val prior = lines.last()
+                    lines[lines.lastIndex] = prior.copy(why = listOfNotNull(prior.why, words).joinToString(" "))
+                } else {
+                    goals += words
+                }
+            } else {
+                read(value)?.let { lines += it }
+            }
+        }
+        return Document(goals.takeIf { it.isNotEmpty() }?.joinToString(" "), lines)
     }
 
     private val bullets = arrayOf("-", "*", "•")
@@ -232,14 +293,24 @@ object ListText {
         }
         val text = if (parts.isEmpty()) name else "$name @ ${parts.joinToString(" ")}"
         // Reading drops one mark, then one box, so a box in front keeps a name that starts with either.
-        val isMarked = (bullets + boxes).any { name == it || name.startsWith("$it ") }
-        return if (isMarked) "[ ] $text" else text
+        val isMarked = (bullets + boxes).any { name == it || name.startsWith("$it ") } || isWord(name)
+        val habit = if (isMarked) "[ ] $text" else text
+        return habit + (line.why?.let { "\n> ${collapse(it)}" } ?: "")
+    }
+
+    fun write(habits: List<Habit>, goal: String?): String {
+        val lines = habits.filter { it.ended == null }.map { write(Line(it.name, it.days, it.minute, it.why)) }
+        return (listOfNotNull(goal?.let { "# ${collapse(it)}" }) + lines).joinToString("\n")
     }
 
     fun clock(minute: Int): String = String.format(Locale.ROOT, "%02d:%02d", minute / 60, minute % 60)
 
     fun apply(text: String, habits: List<Habit>, today: String): List<Habit> {
-        val uniqueLines = text.lines().mapNotNull(::read).distinct()
+        return apply(readList(text), habits, today)
+    }
+
+    fun apply(list: Document, habits: List<Habit>, today: String): List<Habit> {
+        val uniqueLines = list.lines.distinctBy { it.copy(why = null) }
         val candidates = habits.filter { it.ended == null }
         val matches = arrayOfNulls<Habit>(uniqueLines.size)
         val used = mutableSetOf<String>()
@@ -275,7 +346,7 @@ object ListText {
                 prior == null || prior.days == line.days || prior.created >= today -> prior?.since
                 else -> today
             }
-            Habit(prior?.id ?: newId(ids), line.name, line.days, line.minute, prior?.created ?: today, null, since)
+            Habit(prior?.id ?: newId(ids), line.name, line.days, line.minute, prior?.created ?: today, null, since, line.why)
         }
         val ended = habits.mapNotNull { habit ->
             when {
@@ -475,7 +546,9 @@ class Store(private val folder: File) {
     private val months = mutableMapOf<String, MutableMap<String, Tick>>()
     private var unknownSettings = emptyMap<String, String>()
 
-    var habits: List<Habit> = records(HABITS).mapNotNull(::readHabit)
+    var habits: List<Habit>
+        private set
+    var goal: String?
         private set
     var settings: Settings = readSettings()
         private set
@@ -489,6 +562,9 @@ class Store(private val folder: File) {
         private set
 
     init {
+        val list = HabitFile.read(records(HABITS).joinToString("\n") { it.joinToString("\t") })
+        habits = list.habits
+        goal = list.goal
         for (fields in records(STATE).filter { it.size == 2 }) {
             when (fields[0]) {
                 "closed" -> closed = fields[1].toLongOrNull() ?: closed
@@ -499,13 +575,14 @@ class Store(private val folder: File) {
 
     /** The running habits as text, ready to edit. */
     val text: String
-        get() = habits.filter { it.ended == null }
-            .joinToString("\n") { ListText.write(ListText.Line(it.name, it.days, it.minute)) }
+        get() = ListText.write(habits, goal)
 
     fun save(text: String, today: String) {
-        val updated = ListText.apply(text, habits, today)
-        write(HABITS, updated.joinToString("") { habitLine(it) })
+        val list = ListText.readList(text)
+        val updated = ListText.apply(list, habits, today)
+        write(HABITS, HabitFile(updated, list.goal).text)
         habits = updated
+        goal = list.goal
     }
 
     fun save(settings: Settings) {
@@ -590,10 +667,6 @@ class Store(private val folder: File) {
             }
         }
         ticks
-    }
-
-    private fun readHabit(fields: List<String>): Habit? {
-        return parseHabitLine(fields.joinToString("\t"))
     }
 
     private fun readSettings(): Settings {

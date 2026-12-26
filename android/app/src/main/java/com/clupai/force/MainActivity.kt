@@ -88,7 +88,7 @@ class MainActivity : Activity() {
     }
 
     /** With no habits yet, the edit box is the first screen. */
-    private fun home() = if (app.store?.text?.isEmpty() == true) Screen.EDIT else Screen.LIST
+    private fun home() = if (app.store?.habits?.none { it.ended == null } == true) Screen.EDIT else Screen.LIST
 
     private fun go(next: Screen) {
         screen = next

@@ -6,13 +6,21 @@ public enum ListText
         public var name: String
         public var days: String
         public var minute: Int?
+        public var why: String?
 
-        public init(name: String, days: String, minute: Int?)
+        public init(name: String, days: String, minute: Int?, why: String? = nil)
         {
             self.name = name
             self.days = days
             self.minute = minute
+            self.why = why
         }
+    }
+
+    public struct Document: Sendable
+    {
+        public var goal: String?
+        public var lines: [Line]
     }
 
     // MARK: Reading
@@ -21,6 +29,9 @@ public enum ListText
     public static func read(_ line: String) -> Line?
     {
         var text = Substring(tidy(line))
+        guard !isWord(text) else {
+            return nil
+        }
         for bullet in bullets where drop(bullet, from: &text) {
             break
         }
@@ -31,6 +42,37 @@ public enum ListText
             return Line(name: name, days: days, minute: minute)
         }
         return text.isEmpty ? nil : Line(name: String(text), days: everyDay, minute: nil)
+    }
+
+    /// Looks at scalars, not characters: an accent typed after the sign would join it into one character.
+    private static func isWord(_ text: Substring) -> Bool
+    {
+        let start = text.unicodeScalars.prefix(2)
+        return start.first == ">" || start.elementsEqual(["#"]) || start.elementsEqual(["#", " "])
+    }
+
+    /// Recognise the goal and whys before dropping a habit's leading mark.
+    public static func readList(_ text: String) -> Document
+    {
+        var lines: [Line] = []
+        var goals: [String] = []
+        for raw in text.split(whereSeparator: \.isNewline) {
+            let text = Substring(tidy(raw))
+            if isWord(text) {
+                let words = tidy(Substring(text.unicodeScalars.dropFirst()))
+                guard !words.isEmpty else {
+                    continue
+                }
+                if text.unicodeScalars.first == ">", let index = lines.indices.last {
+                    lines[index].why = [lines[index].why, words].compactMap { $0 }.joined(separator: " ")
+                } else {
+                    goals.append(words)
+                }
+            } else if let line = read(String(text)) {
+                lines.append(line)
+            }
+        }
+        return Document(goal: goals.isEmpty ? nil : goals.joined(separator: " "), lines: lines)
     }
 
     private static let bullets = ["-", "*", "•"]
@@ -161,6 +203,7 @@ public enum ListText
 
     public static func write(_ line: Line) -> String
     {
+        let name = tidy(line.name)
         let on = (0 ..< 7).filter { Array(line.days.utf8)[$0] == UInt8(ascii: "1") }
         var parts: [String] = []
         if on.count >= 3, on.count < 7, on.last! - on.first! == on.count - 1 {
@@ -172,13 +215,23 @@ public enum ListText
             parts.append(clock(minute))
         }
         // A name that would read as a name and a schedule gets a schedule of its own.
-        if parts.isEmpty, split(Substring(line.name)) != nil {
+        if parts.isEmpty, split(Substring(name)) != nil {
             parts.append("daily")
         }
-        let text = parts.isEmpty ? line.name : "\(line.name) @ \(parts.joined(separator: " "))"
+        let text = parts.isEmpty ? name : "\(name) @ \(parts.joined(separator: " "))"
         // Reading drops one mark, then one box, so a box in front keeps a name that starts with either.
-        let isMarked = (bullets + boxes).contains { line.name == $0 || line.name.hasPrefix($0 + " ") }
-        return isMarked ? "[ ] \(text)" : text
+        let isMarked = (bullets + boxes).contains { name == $0 || name.hasPrefix($0 + " ") }
+            || isWord(Substring(name))
+        let habit = isMarked ? "[ ] \(text)" : text
+        return habit + (line.why.map { "\n> \(tidy($0))" } ?? "")
+    }
+
+    public static func write(habits: [Habit], goal: String?) -> String
+    {
+        let lines = habits.filter { $0.ended == nil }.map {
+            write(Line(name: $0.name, days: $0.days, minute: $0.minute, why: $0.why))
+        }
+        return ((goal.map { ["# \(tidy($0))"] } ?? []) + lines).joined(separator: "\n")
     }
 
     /// `07:00`
@@ -190,9 +243,9 @@ public enum ListText
     /// Tabs, new lines and control characters become spaces, and runs of space become one.
     static func tidy(_ text: some StringProtocol) -> String
     {
-        text.split { character in
-            character.isWhitespace || character.unicodeScalars.allSatisfy { $0.properties.generalCategory == .control }
-        }.joined(separator: " ")
+        // By scalar: a space and an accent after it are one character, and dropping that would lose the accent.
+        text.unicodeScalars.split { $0.properties.isWhitespace || $0.properties.generalCategory == .control }
+            .map { String(String.UnicodeScalarView($0)) }.joined(separator: " ")
     }
 
     // MARK: Saving an edit
@@ -201,9 +254,15 @@ public enum ListText
     /// name, days or time changed.
     public static func apply(_ text: String, to habits: [Habit], today: String) -> [Habit]
     {
+        apply(readList(text), to: habits, today: today)
+    }
+
+    public static func apply(_ list: Document, to habits: [Habit], today: String) -> [Habit]
+    {
         var seen = Set<Line>()
-        let lines = text.split(whereSeparator: \.isNewline).compactMap { read(String($0)) }
-            .filter { seen.insert($0).inserted }
+        let lines = list.lines.filter {
+            seen.insert(Line(name: $0.name, days: $0.days, minute: $0.minute)).inserted
+        }
         var left = habits.filter { $0.ended == nil }
         var matches = [Habit?](repeating: nil, count: lines.count)
 
@@ -232,6 +291,7 @@ public enum ListText
             }
             habit.days = line.days
             habit.minute = line.minute
+            habit.why = line.why
             return habit
         }
         let dropped = Set(left.map(\.id))

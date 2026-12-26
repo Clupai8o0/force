@@ -40,9 +40,9 @@
     <string name="cd_remove_time">Remove %1$s</string>
 
     <string name="edit_title">Your list</string>
-    <string name="edit_subtitle">One habit a line. Add a time or days after @.</string>
-    <string name="edit_subtitle_first">One habit a line. Add a time or days after @. Start with a few, each tied to something you already do.</string>
-    <string name="edit_hint">Vitamins after breakfast\nGym @ mon-fri 18:00\nFloss after brushing @ 21:45</string>
+    <string name="edit_subtitle">One habit a line. Add a time or days after @. Under a habit, &gt; and why you do it. # and your goal, if you want one.</string>
+    <string name="edit_subtitle_first">One habit a line. Add a time or days after @. Under a habit, &gt; and why you do it. # and your goal, if you want one. Start with a few, each tied to something you already do.</string>
+    <string name="edit_hint"># Hike the coast track in March\nVitamins after breakfast\nGym @ mon-fri 18:00\n&gt; So my back stops hurting\nFloss after brushing @ 21:45</string>
 
     <string name="settings_title">When it takes over</string>
     <string name="settings_subtitle">Only while something on today\'s list is still open.</string>

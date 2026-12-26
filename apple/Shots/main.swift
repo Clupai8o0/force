@@ -12,11 +12,14 @@ defer {
 }
 
 let list = """
+# Hike the coast track in March
 Weigh-in @ 7:00
 Brush teeth @ 7:05
 Gym @ mon-fri 18:00
+> So my back stops hurting
 Brush and floss @ 21:45
 Water, 3 litres
+> So I have the energy for a long walk after work and at the weekend
 Ten-minute walk after every meal, including the ones eaten standing up in the kitchen
 Read
 """
@@ -62,3 +65,11 @@ try shoot("mac-settings", small, RootView(model: model) {
     Toggle("Open when I log in", isOn: .constant(true))
 })
 try shoot("mac-takeover", NSSize(width: 1512, height: 982), ListView(model: model) {}.padding(.vertical, 56).background(Ash.bg))
+try shoot("mac-takeover-small", NSSize(width: 640, height: 480), ListView(model: model) {}.padding(.vertical, 56).background(Ash.bg))
+
+// With no optional words, the list keeps its original layout.
+let plain = list.split(separator: "\n").filter { !$0.hasPrefix("# ") && !$0.hasPrefix(">") }.joined(separator: "\n")
+try Store(folder: data).save(text: plain, today: model.today)
+model.reopen()
+model.screen = .list
+try shoot("mac-plain", small, RootView(model: model) {})

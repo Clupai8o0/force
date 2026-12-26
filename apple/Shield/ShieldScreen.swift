@@ -7,19 +7,21 @@ import UIKit
 final class ShieldScreen: ShieldConfigurationDataSource
 {
     private var screen: ShieldConfiguration {
-        ShieldConfiguration(
+        let store = try? Store(folder: Shield.folder)
+        return ShieldConfiguration(
             backgroundColor: Self.bg,
             icon: UIImage(systemName: "circle")?.withTintColor(Self.ink3, renderingMode: .alwaysOriginal),
-            title: ShieldConfiguration.Label(text: Self.title, color: Self.ink),
-            subtitle: ShieldConfiguration.Label(text: "Tick them off, or carry on.", color: Self.ink2),
+            title: ShieldConfiguration.Label(text: Self.title(store), color: Self.ink),
+            subtitle: ShieldConfiguration.Label(text: store?.goal ?? "Tick them off, or carry on.", color: Self.ink2),
             primaryButtonLabel: ShieldConfiguration.Label(text: "Open the list", color: Self.bg),
             primaryButtonBackgroundColor: Self.ink,
             secondaryButtonLabel: ShieldConfiguration.Label(text: "Not now", color: Self.ink)
         )
     }
 
-    private static var title: String {
-        guard let store = try? Store(folder: Shield.folder) else {
+    private static func title(_ store: Store?) -> String
+    {
+        guard let store else {
             return "Your list is open"
         }
         let now = Moment(Date(), timeZone: .current, dayStart: store.settings.dayStart)
