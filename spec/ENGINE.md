@@ -507,11 +507,23 @@ changes while it is open asks nobody. Its screen is there only while it has a re
 that finds no list stays on Today, which says why, and a review screen the phone brings back after
 closing the app is Today.
 
-An ask under way when the app leaves the front goes on, and on the iPhone it is given time to land.
-But a model that fails once the app has left the front is the last one asked. A call the phone cut
-short looks like a model that is down, and the next model would be paid for an answer nobody is
-looking at. The answer is then the record's own, and its `why` names the models that were asked
-and no other. An ask starts at the tap: leaving while its list is still being read counts the same.
+An ask under way when the app leaves the front goes on, and it is given time to land: the iPhone
+gives the app a while of its own, and on Android the app holds itself (below). A second try, after
+a reply that failed the check, is part of the ask and goes on too (D45). But a model that fails
+once the app has left the front is the last one asked. A call the phone cut short looks like a
+model that is down, and the next model would be paid for an answer nobody is looking at. The
+answer is then the record's own, and its `why` names the models that were asked and no other. An
+ask starts at the tap: leaving while its list is still being read counts the same.
+
+**Held on Android (D44).** Android gives an app no time once it has left the front. So when Force
+Engine leaves with an ask under way, from its tap to its answer, it starts a foreground service of
+Android's short kind (`shortService`), which keeps the app running. The service asks nobody and
+reads nothing. It stops when the last answer has landed, when the app is back at the front, or
+when Android says its time is up, which is after about three minutes: an ask is by then at most
+one model asked twice, 60 seconds each. If Android will not start it, or its time runs out, the
+ask goes on unheld as it did before, and a call cut then ends as the record's own words. Android
+shows a notice for it ([SCREENS.md](SCREENS.md), The notice). Force Engine never asks to send
+notifications: with them off the ask is held just the same, and Android lists the app as running.
 
 **The `why`, in words.** Under words that are not a model's the app says why, in the words of
 [SCREENS.md](SCREENS.md), The note. The cases are the group `notes` in `engine/cases.json`: an

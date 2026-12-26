@@ -7,7 +7,7 @@ on the phones, **Force Engine** (D43), and a command on the Mac. Force itself ne
 
 ## What wins
 
-1. [`FORCE-V2.md`](FORCE-V2.md): the decision record. Section 0b (D25 to D42) is what Force is now. New
+1. [`FORCE-V2.md`](FORCE-V2.md): the decision record. Section 0b (D25 to D45) is what Force is now. New
    decisions go there, numbered, with the reasoning.
 2. [`spec/CORE.md`](spec/CORE.md) and [`spec/SCREENS.md`](spec/SCREENS.md): the rules, files, screens and every
    word on them. [`spec/vectors.json`](spec/vectors.json) is the shared test cases.
@@ -79,7 +79,8 @@ Not decided? Ask, or write it under "Open" below. Don't build it quietly.
   names, their days and what was said in a talk, and nothing else (D38).
 - **Force Engine asks a model only when the rules say so** (`spec/ENGINE.md`, On the phones): never without
   a key, never when nothing is earned, never twice for the same message while its answer is in hand. Each
-  ask spends the person's money. `Desk` decides, and it is tested on both phones.
+  ask spends the person's money. `Desk` decides, and it is tested on both phones. The Android service that
+  holds an ask once the app has left (D44) starts none.
 - Words on screen: short and plain. No dividers where space does the job.
 - A failed read is never shown as an empty list, and never written over.
 
@@ -123,17 +124,15 @@ Not decided? Ask, or write it under "Open" below. Don't build it quietly.
 - **The engine's words in Force itself.** On the Mac it stays a command until the owner has read real
   answers (D39). On the phones it has its own app (D43), built before that reading. Whether Force's own
   screens ever show the line is not decided.
-- **Force Engine, taken as the plain choice and not asked (D43):** its name; that opening it asks for the
-  line; and the person's own key in place of a server. A server would mean an account and somewhere to
-  keep the key.
+- **Force Engine, taken as the plain choice and not asked (D43):** its name, and that opening it asks for the
+  line.
+- **Force Engine, whose key.** Asked on 26 Dec 2026, the owner ticked both the person's own key and a server.
+  The own key stays as built, and which was meant is asked again. A server would mean an account and
+  somewhere to keep the key.
+- **Force Engine on Android never asks to send notifications (D44).** An ask is held either way. The
+  `Asking…` notice shows only where the person has turned notifications on. Whether to ask is not decided.
 - **The engine for anyone but the owner.** Habit names go to Anthropic and OpenAI (D38). What another person
   is told and asked before theirs do is not decided.
-- **Force Engine on Android, an ask the phone cuts short.** Android gives an app no time to finish once it
-  leaves the front. A call cut then ends as the record's own words, and `Ask again` has to be tapped. The
-  iPhone is given time to land it. Whether Android should hold on to it (a foreground service) is not decided.
-- **Force Engine, a second try after the app has left.** A model whose reply fails the check is asked once
-  more, even when the app has left the front by then: the ask under way goes on, its second try included.
-  That is one more paid call for an answer nobody is looking at. Whether it should stop too is not decided.
 - **The engine with a real model.** Tested with made-up answers only, on the Mac and on the phones. The
   first run on real keys should be read by a person: `./force engine line --json`, and the first line on
   each phone.

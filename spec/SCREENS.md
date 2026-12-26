@@ -229,3 +229,11 @@ two buttons and the talk are not shown:
   words go.
 - Last, `With every message`, and under it the fixed rules a model is given. They are shown with or
   without a list.
+
+### The notice
+
+Android only, while an ask is held after the app has left the front ([ENGINE.md](ENGINE.md), Held on
+Android). One silent notice under the app's name: `Asking…`. Tapping it opens the app. It goes when the
+answer lands or the app is opened. Android may hold it back for some seconds, so a quick answer shows none.
+In Android's settings its kind is named `Asking`. With notifications off for Force Engine, which is how
+Android 13 and later start out, there is no notice, and nothing asks to turn them on.

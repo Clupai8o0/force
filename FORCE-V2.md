@@ -391,6 +391,47 @@ Taken as the plain choice, not asked: the name `Force Engine`; that opening the 
 model is called at most once each time the app is started on a day that earns one); and the person's own key
 in place of a server. Each is under Open in `CLAUDE.md`.
 
+Asked later the same day, the owner kept it a separate app: *"Its own app, Force Engine (recommended): Force
+keeps no internet access."* On the key the owner ticked both choices, the person's own key and a server. The
+own key stays as built, and which was meant is asked again. The name, and that opening the app asks for the
+line, are still not asked.
+
+### D44 — On Android, an ask under way is held until it lands
+The owner's call (26 Dec 2026), told that Android gives an app no time once it leaves the front, so a call
+cut then ends as the record's own words and `Ask again` has to be tapped: *"Keep it running: needs a
+background service and a notification."*
+
+When Force Engine leaves the front on Android with an ask under way, a foreground service keeps the app
+running until the answer lands. The iPhone already gives the app that time. The rule is in
+[`spec/ENGINE.md`](spec/ENGINE.md), Held on Android.
+
+- **It asks nobody.** It holds what is already under way and starts nothing. When a model is asked does not
+  change, and neither does what leaves the phone (D38).
+- **It is there only while there is something to hold.** It starts as the app leaves, and stops when the last
+  answer has landed or the app is opened again. With nothing under way it never starts.
+- **Android's short kind of service.** It may run for about three minutes and needs no permission beyond the
+  plain one for such a service. An ask is by then at most one model asked twice, 60 seconds each, so the time
+  is enough. If Android ends it first, the ask goes on as it did before this decision.
+- **The notice says `Asking…` and nothing else.** Android requires one for such a service. It promises no
+  answer: a phone short of memory can still end the app, and nothing is saved (D8).
+- **Force Engine does not ask to send notifications.** Taken as the plain choice, not asked. Android 13 and
+  later start an app with them off, and the hold works the same without them: Android lists the app as
+  running. A question on first opening, for a notice a quick answer never shows, costs more than it gives.
+  Under Open in `CLAUDE.md`.
+- **Force is not touched.** The service is Force Engine's, which already has the network. Force gains no
+  permission and no service.
+
+### D45 — A second try goes on after the app has left
+The owner's call (26 Dec 2026), told that a model whose reply fails the check is asked once more even when
+the app has left the front by then, one more paid call for an answer nobody is looking at: *"Let it finish
+(recommended): the first call is already paid for."*
+
+- **The ask under way goes on, its second try included.** Stopping would throw the first call away. The
+  answer is in hand when the app is opened again.
+- **The limit stays where it was.** A model that fails once the app has left is the last one asked: no second
+  model is paid for an answer nobody is looking at.
+- **On Android, D44 holds the app through both tries.**
+
 ---
 
 ## 1. Locked decisions
