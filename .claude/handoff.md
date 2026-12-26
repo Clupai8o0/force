@@ -15,7 +15,7 @@ Branch `mc/ec1cd744`, ahead of `main`, **not merged and not pushed** (the repo i
   four taken, one turned down (that "no account, a code per phone" leaves the account undefined: it is the pick to decide).
 
 **Left, in order**
-1. Android phone: install Force Engine with the fix (queue `phone:owner-android`): `./force android engine`.
+1. ~~Android phone: install Force Engine with the fix.~~ Done 27 Dec, 01:25 (`install -r`): `Saturday 26 December`, no crash.
 2. iPhone simulator (queue `sim:ios`): D48 on screen, a talk with no key, a made-up key. The Maestro flows are in
    `/tmp/force-phones/ios` (`d48`, `talk`, `badkey`, `removekey`), the builds in `/tmp/force-dd-ForcePhone` and `/tmp/force-dd-ForceEngineApp`.
 3. Owner: the four decisions in `plans/engine-server.md`; merge and push; a real list on each phone.
