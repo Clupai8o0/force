@@ -17,6 +17,8 @@ import javax.crypto.spec.GCMParameterSpec
 internal fun canNeverOpen(error: Exception): Boolean =
     error is AEADBadTagException || error is KeyPermanentlyInvalidatedException
 
+// A key the phone has ended for good is made again at once: what it locked is already lost. Any other
+// fault may pass, so it is left to `Keys`, which knows whether a saved key still needs this one.
 internal fun lockWithRenewal(lock: () -> ByteArray?, renew: () -> Unit): ByteArray? {
     return try {
         lock()
