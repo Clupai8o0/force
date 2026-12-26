@@ -411,7 +411,9 @@ running until the answer lands. The iPhone already gives the app that time. The 
   answer has landed or the app is opened again. With nothing under way it never starts.
 - **Android's short kind of service.** It may run for about three minutes and needs no permission beyond the
   plain one for such a service. An ask is by then at most one model asked twice, 60 seconds each, so the time
-  is enough. If Android ends it first, the ask goes on as it did before this decision.
+  is enough. If Android ends it first, the ask goes on as it did before this decision. Android 12 and 13 have
+  no such kind and no limit, so there Force Engine ends it itself after the same three minutes: a service
+  that could stay for good is the thing this kind exists to rule out.
 - **The notice says `Asking…` and nothing else.** Android requires one for such a service. It promises no
   answer: a phone short of memory can still end the app, and nothing is saved (D8).
 - **Force Engine does not ask to send notifications.** Taken as the plain choice, not asked. Android 13 and

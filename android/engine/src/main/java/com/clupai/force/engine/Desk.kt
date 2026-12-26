@@ -29,8 +29,10 @@ class Desk(
     private val main: Executor,
 ) {
     var onChange: () -> Unit = {}
+    var onRest: () -> Unit = {}
     var listed: Listed? = null
         private set
+    private var reading = 0
     private val answers = mutableMapOf<String, Answer>()
     private val pending = mutableSetOf<String>()
     private var generation = 0L
@@ -45,6 +47,9 @@ class Desk(
     val talk: List<Entry> get() = entries
     var talking = false
         private set
+
+    // From the tap to the answer, the read of the list included.
+    val busy: Boolean get() = reading > 0 || pending.isNotEmpty() || talking
 
     val line: Place get() = place((listed as? Listed.Has)?.record?.message(null))
 
@@ -81,13 +86,16 @@ class Desk(
     // Every ask reads first. The list in hand may have changed since, and asking about it would be paid for twice.
     // An ask starts here, so this is where leaving is counted from: the app can leave while the list is read.
     private fun fresh(then: (Record?, Long) -> Unit) {
+        reading++
         val left = aways.get()
         reads.execute {
             val now = read()
             main.execute {
+                reading--
                 listed = now
                 then((now as? Listed.Has)?.record, left)
                 onChange()
+                rest()
             }
         }
     }
@@ -160,6 +168,7 @@ class Desk(
                     answers[sent] = answer
                     onChange()
                 }
+                rest()
             }
         }
     }
@@ -187,6 +196,7 @@ class Desk(
                     entries.add(Entry.Back(answer))
                     talking = false
                     onChange()
+                    rest()
                 }
             }
             // Today is showing, so a list that changed gets its line as it would on coming to the front.
@@ -229,5 +239,12 @@ class Desk(
         pending.clear()
         reviews.clear()
         onChange()
+        rest()
+    }
+
+    private fun rest() {
+        if (!busy) {
+            onRest()
+        }
     }
 }

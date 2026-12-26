@@ -122,6 +122,147 @@ class DeskTest {
     }
 
     @Test
+    fun anAskIsBusyFromTheTapUntilItsAnswerLands() {
+        val reads = Held()
+        val asks = Held()
+        val main = Held()
+        val desk = desk(reads, asks, main)
+        var rests = 0
+        desk.onRest = { rests++ }
+        desk.front()
+        assertTrue(desk.busy)
+        assertEquals(0, rests)
+        reads.next()
+        assertTrue(desk.busy)
+        assertEquals(0, rests)
+        main.next()
+        assertTrue(desk.busy)
+        assertEquals(0, rests)
+        assertEquals(1, asks.size)
+        asks.next()
+        assertTrue(desk.busy)
+        assertEquals(0, rests)
+        main.next()
+        assertFalse(desk.busy)
+        assertEquals(1, rests)
+        assertEquals(reply, desk.line.answer().text)
+    }
+
+    @Test
+    fun aListThatEarnsNothingRestsOnceItIsRead() {
+        source = quiet
+        val reads = Held()
+        val asks = Held()
+        val main = Held()
+        val desk = desk(reads, asks, main)
+        var rests = 0
+        desk.onRest = { rests++ }
+        desk.front()
+        assertTrue(desk.busy)
+        assertEquals(0, rests)
+        reads.next()
+        assertTrue(desk.busy)
+        assertEquals(0, rests)
+        main.next()
+        assertFalse(desk.busy)
+        assertEquals(1, rests)
+        assertEquals(0, asks.size)
+        assertEquals(0, loads)
+        assertTrue(calls.isEmpty())
+    }
+
+    @Test
+    fun aTalkIsBusyUntilItIsAnswered() {
+        source = quiet
+        val asks = Held()
+        val main = Held()
+        val desk = desk(asks = asks, main = main)
+        desk.front()
+        main.next()
+        assertFalse(desk.busy)
+        var rests = 0
+        desk.onRest = { rests++ }
+        assertTrue(desk.ask("why"))
+        assertTrue(desk.busy)
+        assertEquals(0, rests)
+        main.next()
+        assertTrue(desk.busy)
+        assertEquals(0, rests)
+        asks.next()
+        assertTrue(desk.busy)
+        assertEquals(0, rests)
+        main.next()
+        assertFalse(desk.busy)
+        assertEquals(1, rests)
+        assertEquals(2, desk.talk.size)
+    }
+
+    @Test
+    fun aSettingsChangeLeavesNothingToHold() {
+        val asks = Held()
+        val main = Held()
+        val desk = desk(asks = asks, main = main)
+        var rests = 0
+        desk.onRest = { rests++ }
+        desk.front()
+        main.next()
+        assertTrue(desk.busy)
+        assertEquals(0, rests)
+        desk.forget()
+        assertFalse(desk.busy)
+        assertEquals(1, rests)
+        val shown = desk.line
+        asks.next()
+        main.next()
+        assertFalse(desk.busy)
+        assertEquals(2, rests)
+        assertEquals(shown, desk.line)
+        assertTrue(desk.talk.isEmpty())
+    }
+
+    @Test
+    fun everyListReadMustLandBeforeTheDeskRests() {
+        source = quiet
+        val reads = Held()
+        val main = Held()
+        val desk = desk(reads = reads, main = main)
+        var rests = 0
+        desk.onRest = { rests++ }
+        desk.front()
+        desk.front()
+        reads.next()
+        main.next()
+        assertTrue(desk.busy)
+        assertEquals(0, rests)
+        reads.next()
+        main.next()
+        assertFalse(desk.busy)
+        assertEquals(1, rests)
+    }
+
+    @Test
+    fun theLastOfSeveralAsksLetsTheDeskRest() {
+        val asks = Held()
+        val main = Held()
+        val desk = desk(asks = asks, main = main)
+        var rests = 0
+        desk.onRest = { rests++ }
+        desk.front()
+        main.next()
+        desk.open(7)
+        main.next()
+        assertEquals(2, asks.size)
+        asks.next()
+        main.next()
+        assertTrue(desk.busy)
+        assertEquals(0, rests)
+        asks.next()
+        main.next()
+        assertFalse(desk.busy)
+        assertEquals(1, rests)
+    }
+
+    @Test
     fun differentFactsForTheSameHabitAndDayGetTheirOwnAnswer() {
         val desk = desk()
         desk.front()

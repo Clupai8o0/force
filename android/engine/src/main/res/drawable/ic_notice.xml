@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Force Engine's mark for the status bar: Force's ring, with two lines of words where the tick is. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:tint="?android:attr/colorControlNormal"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:pathData="M12,3.5a8.5,8.5 0,1 1,0 17a8.5,8.5 0,1 1,0 -17z"
+        android:strokeWidth="2"
+        android:strokeColor="#FFFFFFFF" />
+    <path
+        android:pathData="M8.3,10.25L15.7,10.25M8.3,13.75L13.2,13.75"
+        android:strokeLineCap="round"
+        android:strokeWidth="1.75"
+        android:strokeColor="#FFFFFFFF" />
+</vector>

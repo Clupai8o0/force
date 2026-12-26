@@ -90,6 +90,7 @@ class MainActivity : Activity() {
     override fun onStart() {
         super.onStart()
         app.desk.onChange = changed
+        app.came()
         settle()
     }
 
@@ -105,7 +106,7 @@ class MainActivity : Activity() {
         }
         (page as? SettingsScreen)?.saveNames()
         if (!isChangingConfigurations) {
-            app.desk.away()
+            app.left()
         }
         super.onStop()
     }

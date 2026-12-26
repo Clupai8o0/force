@@ -42,6 +42,12 @@ xcodebuild -project apple/Force.xcodeproj -scheme ForcePhone -destination 'gener
 - `adb shell am force-stop` turns the Accessibility permission off. `install -r` doesn't.
 - Pictures: `adb exec-out screencap -p > shot.png`.
 - Put the clock, font size, density and navigation mode back after changing them.
+- Lease it first (`stacks.py up android-lite "why"`). Unleased, it is switched off in the middle of a try.
+- **Force Engine, an ask that hangs** (to try the hold, D44): on the test image `adb shell` is root, so cut only
+  the app's network: `iptables -I OUTPUT -m owner --uid-owner UID -j DROP`, the same with `ip6tables`
+  (`pm list packages -U com.clupai.force.engine` gives the UID). With a made-up key the line then says
+  `Asking…` for 60 seconds. Press Home and look in `dumpsys activity services com.clupai.force.engine`. A
+  restart of the emulator clears the rule. Remove the made-up key after.
 
 ## Measuring
 

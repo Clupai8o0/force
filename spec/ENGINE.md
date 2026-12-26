@@ -519,10 +519,11 @@ ask starts at the tap: leaving while its list is still being read counts the sam
 Engine leaves with an ask under way, from its tap to its answer, it starts a foreground service of
 Android's short kind (`shortService`), which keeps the app running. The service asks nobody and
 reads nothing. It stops when the last answer has landed, when the app is back at the front, or
-when Android says its time is up, which is after about three minutes: an ask is by then at most
-one model asked twice, 60 seconds each. If Android will not start it, or its time runs out, the
-ask goes on unheld as it did before, and a call cut then ends as the record's own words. Android
-shows a notice for it ([SCREENS.md](SCREENS.md), The notice). Force Engine never asks to send
+when its time is up, which is after about three minutes: an ask is by then at most one model
+asked twice, 60 seconds each. Android 14 and later end such a service then. Android 12 and 13
+have no limit, so there Force Engine keeps the same three minutes itself. If Android will not
+start it, or its time runs out, the ask goes on unheld as it did before, and a call cut then ends
+as the record's own words. Android shows a notice for it ([SCREENS.md](SCREENS.md), The notice). Force Engine never asks to send
 notifications: with them off the ask is held just the same, and Android lists the app as running.
 
 **The `why`, in words.** Under words that are not a model's the app says why, in the words of

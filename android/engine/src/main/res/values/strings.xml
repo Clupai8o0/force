@@ -3,6 +3,7 @@
     <string name="app_name">Force Engine</string>
 
     <string name="asking">Asking…</string>
+    <string name="channel_asking">Asking</string>
     <string name="nothing_today">Nothing to say today.</string>
     <string name="no_days">No days to read yet.</string>
     <string name="last_7_days">Last 7 days</string>
