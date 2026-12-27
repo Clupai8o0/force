@@ -25,3 +25,18 @@ CREATE TABLE IF NOT EXISTS asks (
     count INTEGER NOT NULL,
     PRIMARY KEY (day, mail)
 );
+
+CREATE TABLE IF NOT EXISTS paid (
+    mail TEXT PRIMARY KEY,
+    purchase TEXT,
+    until INTEGER NOT NULL,
+    month INTEGER NOT NULL,
+    pack INTEGER NOT NULL,
+    looked INTEGER NOT NULL,
+    day INTEGER NOT NULL,
+    today INTEGER NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS packs (
+    number TEXT PRIMARY KEY
+);

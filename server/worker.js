@@ -1,5 +1,6 @@
 import { address, leave, sendCode, signedIn, signIn, terms } from "./door.js";
 import { ask } from "./asks.js";
+import { paid } from "./paid.js";
 
 function clock(env)
 {
@@ -15,7 +16,7 @@ function settings(env)
         || (env.fetch !== undefined && typeof env.fetch !== "function")) {
         throw new Error("settings: down");
     }
-    for (const name of ["ANTHROPIC_API_KEY", "OPENAI_API_KEY", "CLAUDE_MODEL", "GPT_MODEL"]) {
+    for (const name of ["ANTHROPIC_API_KEY", "OPENAI_API_KEY", "CLAUDE_MODEL", "GPT_MODEL", "FREE", "TESTERS", "APPLE_KEY", "APPLE_KEY_ID", "APPLE_ISSUER"]) {
         if (env[name] !== undefined && typeof env[name] !== "string") {
             throw new Error("settings: down");
         }
@@ -84,7 +85,7 @@ export default {
             settings(env);
             const path = new URL(request.url).pathname;
             const door = path === "/v1/code" || path === "/v1/session";
-            if (request.method !== "POST" || !(door || ["/v1/ask", "/v1/leave", "/v1/forget"].includes(path))) {
+            if (request.method !== "POST" || !(door || ["/v1/ask", "/v1/paid", "/v1/leave", "/v1/forget"].includes(path))) {
                 return reply(404, { why: "bad" });
             }
             if (door) {
@@ -95,7 +96,7 @@ export default {
             }
             // Signing out and deleting the account need nothing sent.
             const leaving = path === "/v1/leave" || path === "/v1/forget";
-            const body = leaving ? null : await readBody(request);
+            const body = leaving ? null : path === "/v1/paid" && !request.body ? {} : await readBody(request);
             // What was sent can take a while to arrive, past midnight or past signing out. So the time, and who is
             // signed in, are looked at once it is all here.
             const now = clock(env);
@@ -106,6 +107,14 @@ export default {
             if (leaving) {
                 await leave(session, env, path === "/v1/forget");
                 return reply(200, {});
+            }
+            if (path === "/v1/paid") {
+                const allowed = await env.DOOR.limit({ key: `paid:${session.mail}` });
+                if (!allowed.success) {
+                    return reply(429, { why: "wait" });
+                }
+                const result = await paid(body, session, env, clock(env));
+                return reply(result.status, result.body);
             }
             if (body === null) {
                 return reply(400, { why: "bad" });
@@ -141,7 +150,11 @@ export default {
             await env.DB.batch([
                 env.DB.prepare("DELETE FROM codes WHERE day < ? AND expires <= ?").bind(day, now),
                 env.DB.prepare("DELETE FROM sessions WHERE expires <= ? OR terms <> ?").bind(now, terms),
-                env.DB.prepare("DELETE FROM asks WHERE day < ?").bind(day)
+                env.DB.prepare("DELETE FROM asks WHERE day < ?").bind(day),
+                env.DB.prepare(`DELETE FROM paid WHERE pack = 0 AND until <= ?
+                    AND (purchase IS NULL OR until <= ?) AND (day < ? OR today = 0)`)
+                    .bind(now, now - 90 * 86400000, day),
+                env.DB.prepare("UPDATE paid SET day = ?, today = 0 WHERE day < ?").bind(day, day)
             ]);
         }).catch(() => { console.error("server: down"); }));
     }

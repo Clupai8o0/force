@@ -10,10 +10,12 @@
         "FROM": "codes@example.com",
         "ASKS_EACH": "15",
         "ASKS_ALL": "50",
+        "MONTH_ASKS": "0",
+        "PACK_ASKS": "0",
         "CLAUDE_MODEL": "",
         "GPT_MODEL": ""
     },
-    // Secrets: SECRET, GUESTS, ANTHROPIC_API_KEY, OPENAI_API_KEY.
+    // Secrets: SECRET, GUESTS, FREE, TESTERS, APPLE_KEY, APPLE_KEY_ID, APPLE_ISSUER, ANTHROPIC_API_KEY, OPENAI_API_KEY.
     "d1_databases": [{ "binding": "DB", "database_name": "force-engine", "database_id": "00000000-0000-0000-0000-000000000000" }],
     "send_email": [{ "name": "EMAIL" }],
     "ratelimits": [{ "name": "DOOR", "namespace_id": "1001", "simple": { "limit": 10, "period": 60 } }],
