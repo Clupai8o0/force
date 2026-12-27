@@ -1,18 +1,29 @@
 package com.clupai.force.engine.core
 
 object Notes {
-    fun words(ask: String, why: String?): String? {
+    fun words(ask: String, why: String?, server: Boolean = false): String? {
         if (why == null || why == "nothing") {
             return null
         }
         val start = if (ask == "talk") "No answer." else "From your record."
         if (why == "no key") {
-            return "$start No key yet. Add one in Settings."
+            return if (server) "$start Sign in, or add a key, in Settings." else "$start No key yet. Add one in Settings."
         }
         return buildString {
             append(start)
             for (part in why.split(", ")) {
                 if (": " !in part) {
+                    continue
+                }
+                if (part.substringBefore(": ") == "server") {
+                    val words = when (part.substringAfter(": ")) {
+                        "out" -> "You're signed out. Sign in again in Settings."
+                        "day" -> "No more asks for now. There will be more by this time tomorrow."
+                        "down" -> "Couldn't reach Force's server."
+                        "timeout" -> "Force's server took too long."
+                        else -> "Force's server didn't take the request."
+                    }
+                    append(" $words")
                     continue
                 }
                 val name = when (val provider = part.substringBefore(": ")) {

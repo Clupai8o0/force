@@ -28,7 +28,7 @@ import com.clupai.force.label
 import com.clupai.force.round
 
 class MainActivity : Activity() {
-    private enum class Screen { TODAY, REVIEW_7, REVIEW_28, SETTINGS, SENT }
+    private enum class Screen { TODAY, REVIEW_7, REVIEW_28, SETTINGS, SIGN_IN, SENT }
 
     private val app get() = application as EngineApp
     private var screen = Screen.TODAY
@@ -48,10 +48,18 @@ class MainActivity : Activity() {
     }
     private val week by lazy { ReviewScreen(this, app, 7) }
     private val month by lazy { ReviewScreen(this, app, 28) }
-    private val settings by lazy { SettingsScreen(this, app) { go(Screen.SENT) } }
+    private val settings by lazy { SettingsScreen(this, app, sent = { go(Screen.SENT) }, signIn = { go(Screen.SIGN_IN) }) }
+    private var signIn: SignInScreen? = null
     private val sent by lazy { SentScreen(this, app.desk) }
     private lateinit var page: EnginePage
     private val changed: () -> Unit = { settle() }
+
+    // It can land once its screen is left. Today would stand at `Asking…` then, with nobody asked.
+    private val account: () -> Unit = {
+        if (screen == Screen.TODAY) {
+            app.desk.front()
+        }
+    }
 
     private val Screen.span
         get() = when (this) {
@@ -76,6 +84,9 @@ class MainActivity : Activity() {
         window.setDecorFitsSystemWindows(false)
         screen = savedInstanceState?.getString("screen")?.let { Screen.valueOf(it) } ?: Screen.TODAY
         sentFrom = savedInstanceState?.getString("sentFrom")?.let { Screen.valueOf(it) } ?: Screen.TODAY
+        if (screen == Screen.SIGN_IN) {
+            screen = Screen.SETTINGS
+        }
         // The phone closed the app with a review open. Nobody tapped it this time, so nobody is asked.
         if (reviewGone()) {
             screen = Screen.TODAY
@@ -106,13 +117,14 @@ class MainActivity : Activity() {
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
-        outState.putString("screen", screen.name)
+        outState.putString("screen", if (screen == Screen.SIGN_IN) Screen.SETTINGS.name else screen.name)
         outState.putString("sentFrom", sentFrom.name)
     }
 
     override fun onStart() {
         super.onStart()
         app.desk.onChange = changed
+        app.onAccount = account
         app.came()
         settle()
         // Each opening, not each new screen: one sent to the back unanswered is asked again when it returns.
@@ -129,8 +141,9 @@ class MainActivity : Activity() {
         val showing = app.desk.onChange === changed
         if (showing) {
             app.desk.onChange = {}
+            app.onAccount = {}
         }
-        (page as? SettingsScreen)?.saveNames()
+        (page as? SettingsScreen)?.left()
         if (showing && !isChangingConfigurations) {
             app.left()
         }
@@ -139,7 +152,11 @@ class MainActivity : Activity() {
 
     private fun go(next: Screen) {
         if (screen == Screen.SETTINGS) {
-            settings.saveNames()
+            settings.left()
+        }
+        if (screen == Screen.SIGN_IN) {
+            signIn?.left()
+            signIn = null
         }
         if (next == Screen.SENT) {
             sentFrom = screen
@@ -158,6 +175,7 @@ class MainActivity : Activity() {
             Screen.REVIEW_7 -> week
             Screen.REVIEW_28 -> month
             Screen.SETTINGS -> settings
+            Screen.SIGN_IN -> signIn ?: SignInScreen(this, requireNotNull(app.account).door()) { go(Screen.SETTINGS) }.also { signIn = it }
             Screen.SENT -> sent
         }
         setContentView(page)
@@ -166,7 +184,17 @@ class MainActivity : Activity() {
     }
 
     private fun stepBack() {
-        go(if (screen == Screen.SENT) sentFrom else Screen.TODAY)
+        go(when (screen) {
+            Screen.SENT -> sentFrom
+            Screen.SIGN_IN -> Screen.SETTINGS
+            else -> Screen.TODAY
+        })
+    }
+
+    override fun onDestroy() {
+        signIn?.left()
+        signIn = null
+        super.onDestroy()
     }
 
     private fun catchBack(on: Boolean) {

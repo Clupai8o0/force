@@ -45,7 +45,17 @@ interface Locker {
 }
 
 class Keys(private val folder: File, private val locker: Locker) {
-    fun has(name: String): Boolean = File(folder, name).isFile
+    /** A key of the person's own is saved. */
+    val own: Boolean get() = has("claude") || has("gpt")
+
+    // If the phone cannot tell, treat it as saved.
+    fun has(name: String): Boolean {
+        return try {
+            !Files.notExists(File(folder, name).toPath())
+        } catch (_: Exception) {
+            true
+        }
+    }
 
     // A failed read must never remove a newer key saved in the meantime.
     @Synchronized

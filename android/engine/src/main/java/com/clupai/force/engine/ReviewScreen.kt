@@ -56,13 +56,13 @@ internal class AnswerView(
         words.setTextColor(if (answer == null) Ash.INK2 else Ash.INK)
         val model = answer?.from == "model"
         note.text = if (model) {
-            context.getText(if (answer?.by == "claude") R.string.claude else R.string.gpt)
+            context.getText(if (answer.by == "claude") R.string.claude else R.string.gpt)
         } else {
-            Notes.words(ask, answer?.why)
+            Notes.words(ask, answer?.why, server = app.account != null)
         }
         note.setTextColor(if (model) Ash.INK3 else Ash.INK2)
         note.visibility = if (note.text.isEmpty()) GONE else VISIBLE
-        val canRetry = answer?.from == "record" && (app.keys.has("claude") || app.keys.has("gpt"))
+        val canRetry = answer?.from == "record" && (app.keys.own || app.account?.signedIn == true)
         again?.visibility = if (canRetry) VISIBLE else GONE
     }
 }

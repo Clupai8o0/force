@@ -35,6 +35,7 @@ class Desk(
     private var reading = 0
     private val answers = mutableMapOf<String, Answer>()
     private val pending = mutableSetOf<String>()
+    @Volatile
     private var generation = 0L
 
     // The list each open review is about, by its span, and the reviews whose list is being read.
@@ -46,6 +47,10 @@ class Desk(
     private val entries = mutableListOf<Entry>()
     val talk: List<Entry> get() = entries
     var talking = false
+        private set
+
+    /** The server's last word was that nobody is signed in. Only for as long as this is open (D49). */
+    var signedOut = false
         private set
 
     // From the tap to the answer, the read of the list included.
@@ -154,6 +159,11 @@ class Desk(
         }
         val started = generation
         asks.execute {
+            // The settings changed before this ask began. Its answer would be dropped, so nobody is asked.
+            if (started != generation) {
+                main.execute { rest() }
+                return@execute
+            }
             val answer = calledOffAfter(left) { available ->
                 if (span == null) {
                     Engine.line(about, available)
@@ -166,6 +176,7 @@ class Desk(
                 if (started == generation) {
                     pending.remove(sent)
                     answers[sent] = answer
+                    heard(answer)
                     onChange()
                 }
                 rest()
@@ -190,11 +201,16 @@ class Desk(
             val earlier = said
             entries.add(Entry.Yours(message))
             sent()
+            val started = generation
             asks.execute {
                 val answer = calledOffAfter(left) { available -> Engine.talk(now, message, earlier, available) }
                 main.execute {
                     entries.add(Entry.Back(answer))
                     talking = false
+                    // Signed in again since, an old no is not about this sign-in.
+                    if (started == generation) {
+                        heard(answer)
+                    }
                     onChange()
                     rest()
                 }
@@ -203,6 +219,14 @@ class Desk(
             want(now, null, left)
         }
         return true
+    }
+
+    private fun heard(answer: Answer) {
+        if (answer.from == "model") {
+            signedOut = false
+        } else if (answer.why.orEmpty().split(", ").contains("server: out")) {
+            signedOut = true
+        }
     }
 
     /** The app left the front. An ask under way goes on, but a model that fails from now is the last one asked. */
@@ -233,11 +257,15 @@ class Desk(
         }
     }
 
-    fun forget() {
+    /** The settings changed. What the server last said of the sign-in stands, unless that is what changed. */
+    fun forget(account: Boolean = false) {
         generation++
         answers.clear()
         pending.clear()
         reviews.clear()
+        if (account) {
+            signedOut = false
+        }
         onChange()
         rest()
     }

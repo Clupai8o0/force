@@ -1,9 +1,12 @@
 package com.clupai.force.engine
 
 import com.clupai.force.engine.core.Engine
+import com.clupai.force.engine.core.Fetcher
 import com.clupai.force.engine.core.Model
 import com.clupai.force.engine.core.ModelException
 import com.clupai.force.engine.core.Record
+import com.clupai.force.engine.core.Reply
+import com.clupai.force.engine.core.Server
 import com.clupai.force.engine.core.Turn
 import java.util.concurrent.Executor
 import org.json.JSONObject
@@ -481,18 +484,24 @@ class DeskTest {
     @Test
     fun aForgottenAnswerCannotReplaceOrUnmarkTheNewAsk() {
         val asks = Held()
-        val desk = desk(asks = asks)
+        val main = Held()
+        val desk = desk(asks = asks, main = main)
         desk.front()
-        desk.forget()
-        assertEquals(1, asks.size)
-        desk.front()
-        assertEquals(2, asks.size)
+        main.next()
         asks.next()
+        desk.forget()
+        desk.front()
+        main.last()
+        assertEquals(1, asks.size)
+        // The first answer was already on its way.
+        main.next()
         assertEquals(Place.Asking, desk.line)
         desk.front()
+        main.next()
         assertEquals(1, asks.size)
         reply = "Floss was left open."
         asks.next()
+        main.next()
         assertEquals(reply, desk.line.answer().text)
         assertEquals(2, calls.size)
     }
@@ -654,17 +663,20 @@ class DeskTest {
 
     @Test
     fun aForgottenAnswerThatLandsLastDoesNotReplaceTheNewOne() {
-        val asks = Held()
-        val desk = desk(asks = asks)
-        desk.front()
-        desk.forget()
-        desk.front()
-        assertEquals(2, asks.size)
-        asks.last()
-        assertEquals(reply, desk.line.answer().text)
+        val main = Held()
+        val desk = desk(main = main)
         reply = "Floss was left open."
-        asks.next()
-        assertEquals("Floss was left open on Wednesday and Thursday.", desk.line.answer().text)
+        desk.front()
+        main.next()
+        desk.forget()
+        reply = "Floss was left open on Wednesday and Thursday."
+        desk.front()
+        main.last()
+        assertEquals(2, main.size)
+        main.last()
+        assertEquals(reply, desk.line.answer().text)
+        main.next()
+        assertEquals(reply, desk.line.answer().text)
         assertEquals(2, calls.size)
     }
 
@@ -701,6 +713,124 @@ class DeskTest {
         assertEquals(listOf("claude", "claude", "gpt"), asked)
         assertEquals("model", desk.line.answer().from)
         assertEquals("gpt", desk.line.answer().by)
+    }
+
+    @Test
+    fun aServerAskStillRetriesAfterLeavingAndStaysBusyUntilItLands() {
+        val messages = mutableListOf<String>()
+        val server = requireNotNull(Server.at("https://example.invalid", Fetcher { _, _, body, _ ->
+            val sent = JSONObject(body)
+            assertEquals("claude", sent.getString("by"))
+            messages.add(sent.getString("message"))
+            Reply(200, JSONObject().put("text", if (messages.size == 1) "Floss was open on Monday." else reply).toString())
+        }))
+        available = server.models("made-up-token")
+        val asks = Held()
+        val main = Held()
+        val desk = desk(asks = asks, main = main)
+        desk.front()
+        main.next()
+        desk.away()
+        assertTrue(desk.busy)
+        asks.next()
+        assertEquals(2, messages.size)
+        assertTrue(messages.last().startsWith(messages.first()))
+        assertTrue(desk.busy)
+        main.next()
+        assertFalse(desk.busy)
+        assertEquals("claude", desk.line.answer().by)
+        assertFalse(Thread.currentThread().isInterrupted)
+    }
+
+    // What the server answers next: a status, or the words.
+    private fun viaServer(answer: () -> Reply) {
+        available = requireNotNull(Server.at("https://example.invalid", Fetcher { _, _, _, _ -> answer() })).models("made-up-token")
+    }
+
+    @Test
+    fun theServersNoIsKnownUntilItAnswersAgain() {
+        var status = 401
+        viaServer { if (status == 200) Reply(200, JSONObject().put("text", reply).toString()) else Reply(status, "{}") }
+        val desk = desk()
+        assertFalse(desk.signedOut)
+        desk.front()
+        assertEquals("server: out", desk.line.answer().why)
+        assertTrue(desk.signedOut)
+        // Not getting through says nothing about the sign-in.
+        status = 500
+        desk.again(null)
+        assertEquals("server: down", desk.line.answer().why)
+        assertTrue(desk.signedOut)
+        status = 200
+        desk.again(null)
+        assertEquals("model", desk.line.answer().from)
+        assertFalse(desk.signedOut)
+        // A talk hears it as well, and signing in again forgets it, though the talk still stands.
+        status = 401
+        assertTrue(desk.ask("Why?"))
+        assertTrue(desk.signedOut)
+        // A key or a model's name is not the sign-in.
+        desk.forget()
+        assertTrue(desk.signedOut)
+        desk.forget(account = true)
+        assertFalse(desk.signedOut)
+        assertEquals(2, desk.talk.size)
+    }
+
+    @Test
+    fun aNoFromBeforeSigningInAgainIsNotAboutThisSignIn() {
+        viaServer { Reply(401, "{}") }
+        val main = Held()
+        val desk = desk(main = main)
+        desk.front()
+        main.next()
+        assertTrue(desk.ask("Why?"))
+        // The talk's list lands first, so both answers are waiting when the sign-in changes.
+        main.last()
+        assertEquals(2, main.size)
+        desk.forget(account = true)
+        main.next()
+        main.next()
+        assertFalse(desk.signedOut)
+        assertFalse(desk.busy)
+    }
+
+    @Test
+    fun anAskFromBeforeASettingsChangeIsNotSentAfterIt() {
+        val asks = Held()
+        val desk = desk(asks = asks)
+        var rests = 0
+        desk.onRest = { rests++ }
+        desk.front()
+        desk.forget()
+        assertEquals(1, rests)
+        asks.next()
+        assertEquals(0, loads)
+        assertTrue(calls.isEmpty())
+        assertEquals(2, rests)
+        desk.front()
+        asks.next()
+        assertEquals(1, calls.size)
+        assertEquals("model", desk.line.answer().from)
+    }
+
+    @Test
+    fun aModelFailureThroughTheServerAfterLeavingDoesNotTryGpt() {
+        val requested = mutableListOf<String>()
+        val server = requireNotNull(Server.at("https://example.invalid", Fetcher { _, _, body, _ ->
+            requested.add(JSONObject(body).getString("by"))
+            Reply(200, """{"why":"down"}""")
+        }))
+        available = server.models("made-up-token")
+        val asks = Held()
+        val desk = desk(asks = asks)
+        desk.front()
+        desk.away()
+        asks.next()
+        assertEquals(listOf("claude"), requested)
+        assertEquals("claude: down", desk.line.answer().why)
+        assertFalse(desk.busy)
+        assertFalse(Thread.currentThread().isInterrupted)
     }
 
     @Test

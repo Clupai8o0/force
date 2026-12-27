@@ -129,6 +129,46 @@ class EngineTest {
     }
 
     @Test
+    fun aServerFailureStopsEveryAskWithoutNamingTheModel() {
+        for (word in listOf("out", "day", "down", "timeout", "bad", "auth", "private input")) {
+            for (ask in listOf("line", "review", "talk")) {
+                val first = Fake(ModelException(word, server = true))
+                val next = Fake(valid, name = "gpt")
+                val models = listOf(first.model, next.model)
+                val answer = when (ask) {
+                    "line" -> Engine.line(record, models)
+                    "review" -> Engine.review(record, 7, models)
+                    else -> Engine.talk(record, "why", emptyList(), models)
+                }
+                val why = if (word == "auth" || word == "private input") "bad" else word
+                assertEquals("server: $why", answer.why)
+                assertEquals(1, first.calls.size)
+                assertTrue(next.calls.isEmpty())
+                assertFalse(answer.toString().contains("private input"))
+            }
+        }
+    }
+
+    @Test
+    fun aServerFailureKeepsTheEarlierModelsNote() {
+        val first = Fake(ModelException("timeout"))
+        val next = Fake(ModelException("day", server = true), name = "gpt")
+        val third = Fake(valid, name = "unused")
+        val answer = Engine.line(record, listOf(first.model, next.model, third.model))
+        assertEquals("claude: timeout, server: day", answer.why)
+        assertTrue(third.calls.isEmpty())
+    }
+
+    @Test
+    fun aServerFailureOnTheSecondTryStillEndsTheAsk() {
+        val first = Fake(monday, ModelException("out", server = true))
+        val next = Fake(valid, name = "gpt")
+        assertEquals("server: out", Engine.line(record, listOf(first.model, next.model)).why)
+        assertEquals(2, first.calls.size)
+        assertTrue(next.calls.isEmpty())
+    }
+
+    @Test
     fun lineWithNoModelsReportsNoKey() {
         val answer = Engine.line(record, emptyList())
         assertEquals("record", answer.from)

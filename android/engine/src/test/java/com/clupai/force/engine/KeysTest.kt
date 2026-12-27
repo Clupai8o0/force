@@ -257,7 +257,7 @@ class KeysTest {
             writer?.join(3000)
         }
         assertFalse(reader.isAlive)
-        assertFalse(writer?.isAlive ?: false)
+        assertFalse(writer.isAlive)
         assertNull(read)
         assertTrue(didSave)
         assertEquals("newer", keys.read("claude"))

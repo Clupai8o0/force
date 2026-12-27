@@ -13,14 +13,21 @@ import com.clupai.force.label
 import com.clupai.force.quietButton
 import com.clupai.force.wideButton
 
-internal class SettingsScreen(context: Context, private val app: EngineApp, sent: () -> Unit) : EnginePage(context) {
+internal class SettingsScreen(
+    context: Context,
+    private val app: EngineApp,
+    sent: () -> Unit,
+    signIn: () -> Unit,
+) : EnginePage(context) {
     private val claude: KeyRow
     private val gpt: KeyRow
     private val claudeName: EditText
     private val gptName: EditText
+    private val session: Session?
 
     init {
-        title(R.string.keys)
+        session = app.account?.let { Session(it, signIn) }
+        title(R.string.keys, top = if (session == null) 0 else 28)
         put(context.label(context.getText(R.string.keys_help), color = Ash.INK2), top = 4)
         claude = KeyRow("claude", R.string.claude_key)
         gpt = KeyRow("gpt", R.string.gpt_key)
@@ -28,16 +35,74 @@ internal class SettingsScreen(context: Context, private val app: EngineApp, sent
         title(R.string.models, top = 28)
         claudeName = nameBox("claude", R.string.claude, ModelName.CLAUDE)
         gptName = nameBox("gpt", R.string.gpt, ModelName.GPT)
+        if (session != null) {
+            put(context.label(context.getText(R.string.models_with_key), color = Ash.INK2), top = 12)
+        }
         put(context.label(context.getText(R.string.models_help), color = Ash.INK2), top = 12)
 
         title(R.string.what_leaves, top = 28)
-        put(context.label(context.getText(R.string.what_leaves_help), color = Ash.INK2), top = 4)
+        put(context.label(context.getText(if (session == null) R.string.what_leaves_help else R.string.what_leaves_server), color = Ash.INK2), top = 4)
         put(context.quietButton(context.getText(R.string.what_is_sent), sent), top = 4)
     }
 
     override fun refresh() {
         claude.refresh()
         gpt.refresh()
+        session?.refresh()
+    }
+
+    // Built once: a press or the screen reader's place would be lost if an answer landing made it again.
+    private inner class Session(private val account: Account, signIn: () -> Unit) {
+        private val state = context.label("", color = Ash.INK2)
+        private val own = context.label(context.getText(R.string.own_key_used), color = Ash.INK2)
+        private val open = context.wideButton(context.getText(R.string.sign_in), press = signIn)
+        private val out = context.quietButton(context.getText(R.string.sign_out)) { account.end(deleting = false) }
+        private val warning = messageLine().apply { setTextColor(Ash.INK2) }
+        private val delete = context.quietButton("") {
+            if (confirming) {
+                account.end(deleting = true)
+            } else {
+                confirming = true
+                refresh()
+            }
+        }
+        private val error = messageLine().apply { setTextColor(Ash.INK2) }
+        private var confirming = false
+
+        init {
+            title(R.string.sign_in)
+            put(state, top = 4)
+            put(own, top = 4)
+            put(open, top = 12)
+            put(out)
+            put(warning, top = 4)
+            put(delete)
+            put(error, top = 6)
+        }
+
+        fun refresh() {
+            val here = account.signedIn && !app.desk.signedOut
+            state.setText(if (here) R.string.signed_in else if (account.signedIn) R.string.signed_out else R.string.sign_in_help)
+            own.visibility = if (here && app.keys.own) VISIBLE else GONE
+            open.visibility = if (here) GONE else VISIBLE
+            warning.say(if (here && confirming) R.string.delete_account_help else null)
+            delete.setText(if (confirming) R.string.delete_for_good else R.string.delete_account)
+            for (button in listOf(out, delete)) {
+                button.visibility = if (here) VISIBLE else GONE
+                button.isEnabled = !account.ending
+            }
+            error.say(if (here && account.failed) R.string.server_unreachable else null)
+        }
+
+        fun left() {
+            confirming = false
+            account.left()
+        }
+    }
+
+    fun left() {
+        session?.left()
+        saveNames()
     }
 
     private inner class KeyRow(private val name: String, label: Int) {

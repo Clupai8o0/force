@@ -32,6 +32,11 @@ object Engine {
                 notes.add("${model.name}: check ${result.why}")
                 break
             } catch (error: Exception) {
+                if (error is ModelException && error.server) {
+                    val why = error.why.takeIf { it in setOf("out", "day", "down", "timeout", "bad") } ?: "bad"
+                    notes.add("server: $why")
+                    break
+                }
                 val why = (error as? ModelException)?.why?.takeIf { it in wrongs } ?: "bad"
                 notes.add("${model.name}: $why")
                 // Called off: nobody else is asked, and the why names only the models that were.
