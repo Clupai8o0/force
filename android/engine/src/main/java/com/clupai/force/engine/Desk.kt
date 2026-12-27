@@ -193,6 +193,8 @@ class Desk(
         }
         talking = true
         onChange()
+        // From the tap: words written for one key or sign-in never go by another.
+        val started = generation
         fresh { now, left ->
             if (now == null) {
                 // The list went while they wrote. Today says why, and nothing was sent.
@@ -202,7 +204,6 @@ class Desk(
             val earlier = said
             entries.add(Entry.Yours(message))
             sent()
-            val started = generation
             asks.execute {
                 val (answer, server) = calledOffAfter(left, started) { available -> Engine.talk(now, message, earlier, available) }
                 main.execute {

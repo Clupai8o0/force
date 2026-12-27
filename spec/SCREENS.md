@@ -296,7 +296,8 @@ Under the button, in `ink2`, what went wrong:
 - Four parts, each a name in `ink` and under it the exact message in `ink2`, 15, every line break kept:
   `The line`, `Last 7 days`, `Last 28 days`, `A talk`. A part with nothing to send says `Nothing.` The talk
   is shown with what was said so far, since that is sent again, and `(what you write)` where your next
-  words go.
+  words go. A very long talk is sent without its oldest words ([ENGINE.md](ENGINE.md), Three things to ask).
+  How many fit goes by the length of your next words, so there the oldest shown can be one off.
 - Last, `With every message`, and under it the fixed rules a model is given. They are shown with or
   without a list.
 

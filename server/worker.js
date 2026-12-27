@@ -125,7 +125,8 @@ export default {
                 const token = /^[0-9]{6}$/.test(body.code) && await signIn(mail, body.code, env, now);
                 return token ? reply(200, { token }) : reply(401, { why: "code" });
             }
-            const result = await ask(body, session, env, now);
+            // Finding who is signed in takes a moment as well, so the day is read once more.
+            const result = await ask(body, session, env, clock(env));
             return reply(result.status, result.body);
         } catch {
             console.error("server: down");

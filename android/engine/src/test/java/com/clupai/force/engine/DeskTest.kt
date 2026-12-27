@@ -1038,6 +1038,22 @@ class DeskTest {
     }
 
     @Test
+    fun aTalkGoesByTheSettingsOfItsTap() {
+        val reads = Held()
+        val desk = desk(reads = reads)
+        source = quiet
+        desk.front()
+        reads.next()
+        assertTrue(desk.ask("Why?"))
+        // The key goes while the list is still being read.
+        desk.forget()
+        reads.next()
+        assertTrue(calls.isEmpty())
+        assertEquals("claude: timeout", (desk.talk.last() as Entry.Back).answer.why)
+        assertFalse(desk.busy)
+    }
+
+    @Test
     fun aRefusedKeyDoesNotSpendAnotherRequestOnResume() {
         available = listOf(Model("claude") { _, message ->
             calls.add(message)

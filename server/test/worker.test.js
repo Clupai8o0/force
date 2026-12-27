@@ -480,6 +480,23 @@ test("a request that is still arriving at midnight belongs to the day it is all 
     answer(await v.request("/v1/session", {}, null, slowly({ mail: "two@example.test", code: digits, terms: 1 }, 600000)), 401, { why: "code" });
 });
 
+test("midnight while the sign-in is looked up belongs to the new day", async t => {
+    const v = visit(t, { ASKS_EACH: "1", ASKS_ALL: "1" });
+    const token = await v.session();
+    v.advance(12 * 3600000 - 1000);
+    const prepare = v.env.DB.prepare;
+    v.env.DB.prepare = sql => {
+        if (sql.startsWith("SELECT token, mail FROM sessions")) {
+            v.advance(2000);
+        }
+        return prepare(sql);
+    };
+    const words = { by: "claude", message: "The message." };
+    answer(await v.request("/v1/ask", words, token), 200, { text: "A sentence." });
+    answer(await v.request("/v1/ask", words, token), 429, { why: "day" });
+    assert.equal(v.calls.length, 1);
+});
+
 test("a request that is still arriving when the account goes is not asked", async t => {
     for (const path of ["/v1/leave", "/v1/forget"]) {
         const v = visit(t);

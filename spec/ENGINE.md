@@ -176,7 +176,8 @@ said so far, and the new message. The words of the rules are in `engine/prompt.j
 
 A talk's message is at most 16,000 characters, counted as JavaScript counts them. While it is longer, the
 oldest thing said is left out, whoever said it. The new message always goes, however long. So a talk can go on
-all day, and Force's server, which takes 20,000, has room for the second try. The cases are the group `long`.
+all day, and Force's server, which takes 20,000, has room for a second try unless the first reply was far
+longer than it was asked to be. The cases are the group `long`.
 
 1. Not earned: the answer is nothing, and no model is asked.
 2. Ask the first model that has a key. If it can't answer (no access, limit, down, too slow,
