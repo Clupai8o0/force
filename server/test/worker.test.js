@@ -252,13 +252,50 @@ test("concurrent code requests cannot pass one a minute", async t => {
     assert.equal(v.mail.length, 1);
 });
 
-test("one hundred codes a day includes addresses that cannot sign in", async t => {
-    const v = visit(t, { GUESTS: "" });
+test("the minute is counted from the last code, not the first", async t => {
+    const v = visit(t);
+    await v.code();
+    v.advance(60000);
+    await v.code();
+    v.advance(1000);
+    answer(await v.request("/v1/code", { mail: "one@example.test" }), 429, { why: "wait" });
+});
+
+test("strangers cannot use up the codes of the people on the list", async t => {
+    const v = visit(t, { GUESTS: "one@example.test" });
+    for (let i = 0; i < 150; i += 1) {
+        answer(await v.request("/v1/code", { mail: `stranger${i}@example.test` }), 200, {});
+    }
+    assert.equal(v.mail.length, 0);
+    await v.session();
+    assert.equal(v.mail.length, 1);
+    // The table still has an end.
+    await v.db.prepare("UPDATE codes SET count = 9849 WHERE mail = (SELECT mail FROM codes LIMIT 1)").run();
+    assert.equal(await v.count("codes"), 9999);
+    answer(await v.request("/v1/code", { mail: "last@example.test" }), 200, {});
+    answer(await v.request("/v1/code", { mail: "over@example.test" }), 429, { why: "wait" });
+});
+
+test("when anyone can sign in, one hundred codes a day is the most", async t => {
+    const v = visit(t);
     const results = await Promise.all(Array.from({ length: 120 }, (_, i) => v.request("/v1/code", { mail: `guest${i}@example.test` })));
     assert.equal(results.filter(result => result.status === 200).length, 100);
     assert.equal(results.filter(result => result.status === 429).length, 20);
     assert.equal(await v.count("codes"), 100);
-    assert.equal(v.mail.length, 0);
+    assert.equal(v.mail.length, 100);
+    // Yesterday's are not today's.
+    v.advance(86400000);
+    await v.code("tomorrow@example.test");
+});
+
+test("an IPv6 address counts by its first half", async t => {
+    const v = visit(t);
+    const seen = [];
+    v.env.DOOR.limit = async ({ key }) => { seen.push(key); return { success: true }; };
+    for (const ip of ["2001:db8:1:2:3:4:5:6", "2001:0DB8:0001:0002::9", "2001:db8:1:3::", "2001:db8::1", "::1", "192.0.2.10"]) {
+        await v.request("/v1/code", {}, undefined, { headers: { "cf-connecting-ip": ip } });
+    }
+    assert.deepEqual(seen, ["2001:db8:1:2", "2001:db8:1:2", "2001:db8:1:3", "2001:db8:0:0", "0:0:0:0", "192.0.2.10"]);
 });
 
 test("DOOR is shared by code and session, with the network address only there", async t => {
@@ -474,12 +511,28 @@ test("GET, OPTIONS, wrong paths and missing bodies have no web behaviour", async
     assert.equal(result.status, 400);
 });
 
+test("who is asking comes before what was sent, and signing out needs nothing sent", async t => {
+    const v = visit(t);
+    for (const path of ["/v1/ask", "/v1/leave", "/v1/forget"]) {
+        answer(await v.request(path, {}, undefined, { raw: "{broken" }), 401, { why: "out" });
+    }
+    for (const path of ["/v1/leave", "/v1/forget"]) {
+        const token = await v.session();
+        const sent = new Request(`https://force.example${path}`, { method: "POST", headers: { authorization: `Bearer ${token}` } });
+        assert.equal((await worker.fetch(sent, v.env, {})).status, 200);
+        assert.equal((await v.rows("sessions")).length, 0);
+        v.advance(60000);
+    }
+});
+
 test("no key does not count, while a failed model does", async t => {
     const v = visit(t);
     const token = await v.session();
     for (const [by, setting] of [["claude", "ANTHROPIC_API_KEY"], ["gpt", "OPENAI_API_KEY"]]) {
-        v.env[setting] = "";
-        answer(await v.request("/v1/ask", { by, message: "Words." }, token), 200, { why: "down" });
+        for (const none of ["", " \n"]) {
+            v.env[setting] = none;
+            answer(await v.request("/v1/ask", { by, message: "Words." }, token), 200, { why: "down" });
+        }
     }
     assert.equal(await v.count("asks"), 0);
     v.env.OPENAI_API_KEY = "made-up";
@@ -565,7 +618,7 @@ test("the default fetch is called with its global receiver", async t => {
 
 test("bad settings and missing bindings are 500 down, even on a wrong path", async t => {
     const v = visit(t);
-    for (const [name, value] of [["SECRET", undefined], ["SECRET", "short"], ["DB", undefined], ["EMAIL", undefined], ["DOOR", undefined], ["FROM", undefined], ["FROM", "not an address"], ["GUESTS", 1], ["GPT_MODEL", {}], ["fetch", 1]]) {
+    for (const [name, value] of [["SECRET", undefined], ["SECRET", "short"], ["SECRET", "x".repeat(31)], ["DB", undefined], ["EMAIL", undefined], ["DOOR", undefined], ["FROM", undefined], ["FROM", "not an address"], ["GUESTS", 1], ["GPT_MODEL", {}], ["fetch", 1]]) {
         const previous = v.env[name];
         v.env[name] = value;
         answer(await v.request("/v1/code", { mail: "one@example.test" }), 500, { why: "down" });
@@ -606,6 +659,18 @@ test("the daily clearing removes old counts, expired codes and sessions", async 
     assert.equal((await v.rows("sessions")).length, 1);
     assert.equal((await v.rows("asks")).length, 1);
     assert.equal(await v.count("asks"), 1);
+    // A code used today is gone, but it was still sent today.
+    await v.session("three@example.test");
+    v.env.EMAIL = undefined;
+    v.env.SECRET = "";
+    worker.scheduled({}, v.env, { waitUntil(work) { waiting.push(work); } });
+    await Promise.all(waiting);
+    assert.equal(await v.count("codes"), 2);
+    v.advance(86400000);
+    worker.scheduled({}, v.env, { waitUntil(work) { waiting.push(work); } });
+    await Promise.all(waiting);
+    assert.equal((await v.rows("codes")).length, 0);
+    assert.deepEqual(v.logs, []);
     v.env.DB.batch = async () => { throw new Error("private scheduled text"); };
     worker.scheduled({}, v.env, { waitUntil(work) { waiting.push(work); } });
     await Promise.all(waiting);
@@ -643,8 +708,10 @@ test("a whole marked visit leaves no private marks in logs or any stored row", a
     await v.request("/v1/forget", {}, token);
     await keep();
     const kept = JSON.stringify({ logs, snapshots });
-    for (const mark of [habit, mail, code, token, key]) {
+    for (const mark of [habit, mail, token, key]) {
         assert.equal(kept.includes(mark), false);
     }
+    // Six digits can stand inside a time or a scramble by chance, so a code is looked for as a whole value.
+    assert.equal([...logs, ...snapshots.flatMap(row => Object.values(row))].map(String).includes(code), false);
     assert.deepEqual(logs, ["claude: down"]);
 });

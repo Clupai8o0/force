@@ -14,7 +14,7 @@ export async function ask(body, session, env, now)
         return { status: 400, body: { why: "bad" } };
     }
     const key = by === "claude" ? env.ANTHROPIC_API_KEY : env.OPENAI_API_KEY;
-    if (!key) {
+    if (!key?.trim()) {
         return { status: 200, body: { why: "down" } };
     }
     const day = Math.floor(now / 86400000);

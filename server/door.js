@@ -40,14 +40,19 @@ function guests(env)
     return (env.GUESTS ?? "").split(",").map(address).filter(Boolean);
 }
 
+function anyone(env)
+{
+    return env.GUESTS?.trim() === "*";
+}
+
 function allows(mail, env)
 {
-    return env.GUESTS?.trim() === "*" || guests(env).includes(mail);
+    return anyone(env) || guests(env).includes(mail);
 }
 
 async function allowsHash(mail, env)
 {
-    if (env.GUESTS?.trim() === "*") {
+    if (anyone(env)) {
         return true;
     }
     const state = secretState(env.SECRET);
@@ -76,14 +81,14 @@ export async function sendCode(mail, env, ctx, now)
     const sent = await env.DB.prepare(`
         INSERT INTO codes (mail, code, expires, tries, sent, day, count)
         SELECT ?, ?, ?, 0, ?, ?, 1
-        WHERE (SELECT COALESCE(SUM(count), 0) FROM codes WHERE day = ?) < 100
+        WHERE (SELECT COALESCE(SUM(count), 0) FROM codes WHERE day = ?) < ?
         ON CONFLICT(mail) DO UPDATE SET
             code = excluded.code, expires = excluded.expires, tries = 0,
             sent = excluded.sent, day = excluded.day,
             count = CASE WHEN codes.day = excluded.day THEN codes.count + 1 ELSE 1 END
         WHERE codes.sent <= excluded.sent - 60000 AND (codes.day <> excluded.day OR codes.count < 5)
         RETURNING mail
-    `).bind(hash, scrambled, now + 600000, now, day, day).first();
+    `).bind(hash, scrambled, now + 600000, now, day, day, anyone(env) ? 100 : 10000).first();
     if (!sent) {
         return false;
     }

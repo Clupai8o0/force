@@ -22,6 +22,17 @@ function settings(env)
     return now;
 }
 
+// One home on IPv6 has a whole /64 of addresses, so that much of one counts as one.
+function network(address)
+{
+    if (!address.includes(":")) {
+        return address;
+    }
+    const [front, back] = address.split("::").map(part => part.split(":").filter(Boolean));
+    const zeros = back ? Array(Math.max(0, 8 - front.length - back.length)).fill("0") : [];
+    return [...front, ...zeros, ...(back ?? [])].slice(0, 4).map(group => parseInt(group, 16).toString(16)).join(":");
+}
+
 function reply(status, body)
 {
     return Response.json(body, { status, headers: { "cache-control": "no-store" } });
@@ -68,20 +79,32 @@ export default {
         try {
             const now = settings(env);
             const path = new URL(request.url).pathname;
-            if (request.method !== "POST" || !["/v1/code", "/v1/session", "/v1/ask", "/v1/leave", "/v1/forget"].includes(path)) {
+            const door = path === "/v1/code" || path === "/v1/session";
+            if (request.method !== "POST" || !(door || ["/v1/ask", "/v1/leave", "/v1/forget"].includes(path))) {
                 return reply(404, { why: "bad" });
             }
-            if (path === "/v1/code" || path === "/v1/session") {
-                const door = await env.DOOR.limit({ key: request.headers.get("cf-connecting-ip") ?? "local" });
-                if (!door.success) {
+            let session;
+            if (door) {
+                const asked = await env.DOOR.limit({ key: network(request.headers.get("cf-connecting-ip") ?? "local") });
+                if (!asked.success) {
                     return reply(429, { why: "wait" });
+                }
+            } else {
+                session = await signedIn(request, env, now);
+                if (!session) {
+                    return reply(401, { why: "out" });
+                }
+                // Signing out and deleting the account need nothing sent.
+                if (path !== "/v1/ask") {
+                    await leave(session, env, path === "/v1/forget");
+                    return reply(200, {});
                 }
             }
             const body = await readBody(request);
             if (body === null) {
                 return reply(400, { why: "bad" });
             }
-            if (path === "/v1/code" || path === "/v1/session") {
+            if (door) {
                 const mail = address(body.mail);
                 if (!mail || (path === "/v1/session" && (typeof body.code !== "string" || !Number.isSafeInteger(body.terms)))) {
                     return reply(400, { why: "bad" });
@@ -96,16 +119,8 @@ export default {
                 const token = /^[0-9]{6}$/.test(body.code) && await signIn(mail, body.code, env, now);
                 return token ? reply(200, { token }) : reply(401, { why: "code" });
             }
-            const session = await signedIn(request, env, now);
-            if (!session) {
-                return reply(401, { why: "out" });
-            }
-            if (path === "/v1/ask") {
-                const result = await ask(body, session, env, now);
-                return reply(result.status, result.body);
-            }
-            await leave(session, env, path === "/v1/forget");
-            return reply(200, {});
+            const result = await ask(body, session, env, now);
+            return reply(result.status, result.body);
         } catch {
             console.error("server: down");
             return reply(500, { why: "down" });
@@ -113,7 +128,8 @@ export default {
     },
     scheduled(event, env, ctx) {
         ctx.waitUntil(Promise.resolve().then(async () => {
-            const now = settings(env);
+            // The clearing needs the database and nothing else, so another setting that is wrong can't stop it.
+            const now = env.now?.() ?? Date.now();
             const day = Math.floor(now / 86400000);
             await env.DB.batch([
                 env.DB.prepare("DELETE FROM codes WHERE day < ? AND expires <= ?").bind(day, now),

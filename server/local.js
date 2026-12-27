@@ -71,6 +71,8 @@ export function serve(args)
             const response = await worker.fetch(request, env, { waitUntil(work) { waiting.push(work); } });
             outgoing.writeHead(response.status, Object.fromEntries(response.headers));
             outgoing.end(new Uint8Array(await response.arrayBuffer()));
+            // What nobody read is let go, so the connection is free for the next request.
+            body?.destroy();
             await Promise.all(waiting);
         } catch {
             console.error("server: down");
