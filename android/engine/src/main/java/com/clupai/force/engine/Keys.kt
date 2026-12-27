@@ -45,6 +45,9 @@ interface Locker {
 }
 
 class Keys(private val folder: File, private val locker: Locker) {
+    /** A key of the person's own is saved. */
+    val own: Boolean get() = has("claude") || has("gpt")
+
     // If the phone cannot tell, treat it as saved.
     fun has(name: String): Boolean {
         return try {

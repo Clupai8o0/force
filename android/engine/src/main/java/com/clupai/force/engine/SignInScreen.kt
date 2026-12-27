@@ -13,7 +13,12 @@ internal class SignInScreen(context: Context, private val door: Door, private va
     private val before = mutableListOf<View>()
     private val address = mutableListOf<View>()
     private val code = mutableListOf<View>()
-    private val heading = context.label("", TITLE, bold = true).apply { isAccessibilityHeading = true }
+    // Each step takes the last one's button away, so the screen reader is told what stands there now.
+    private val heading = context.label("", TITLE, bold = true).apply {
+        isAccessibilityHeading = true
+        accessibilityLiveRegion = ACCESSIBILITY_LIVE_REGION_POLITE
+    }
+    private val help = messageLine().apply { setTextColor(Ash.INK2) }
     private val mail = box(InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS).apply {
         setHint(R.string.email_address)
         contentDescription = context.getText(R.string.email_address)
@@ -65,14 +70,13 @@ internal class SignInScreen(context: Context, private val door: Door, private va
         put(mail, top = 20)
         put(send, top = 12)
         address.addAll(listOf(mail, send))
-        val help = context.label(context.getText(R.string.code_help), color = Ash.INK2)
         put(help, top = 20)
         put(digits, top = 16)
         put(enter, top = 12)
         put(problem, top = 6)
         put(another, top = 8)
         put(back)
-        code.addAll(listOf(help, digits, enter, another, back))
+        code.addAll(listOf(digits, enter, another, back))
         door.onChange = { refresh() }
     }
 
@@ -81,7 +85,6 @@ internal class SignInScreen(context: Context, private val door: Door, private va
             done()
             return
         }
-        heading.setText(if (door.step == Door.Step.TERMS) R.string.before_sign_in else R.string.sign_in)
         for ((views, step) in listOf(before to Door.Step.TERMS, address to Door.Step.MAIL, code to Door.Step.CODE)) {
             for (view in views) {
                 view.visibility = if (door.step == step) VISIBLE else GONE
@@ -89,6 +92,8 @@ internal class SignInScreen(context: Context, private val door: Door, private va
             }
         }
         if (shown != door.step) {
+            heading.setText(if (door.step == Door.Step.TERMS) R.string.before_sign_in else R.string.sign_in)
+            help.say(if (door.step == Door.Step.CODE) R.string.code_help else null)
             digits.text.clear()
             mail.setText(door.mail)
             shown = door.step

@@ -484,18 +484,24 @@ class DeskTest {
     @Test
     fun aForgottenAnswerCannotReplaceOrUnmarkTheNewAsk() {
         val asks = Held()
-        val desk = desk(asks = asks)
+        val main = Held()
+        val desk = desk(asks = asks, main = main)
         desk.front()
-        desk.forget()
-        assertEquals(1, asks.size)
-        desk.front()
-        assertEquals(2, asks.size)
+        main.next()
         asks.next()
+        desk.forget()
+        desk.front()
+        main.last()
+        assertEquals(1, asks.size)
+        // The first answer was already on its way.
+        main.next()
         assertEquals(Place.Asking, desk.line)
         desk.front()
+        main.next()
         assertEquals(1, asks.size)
         reply = "Floss was left open."
         asks.next()
+        main.next()
         assertEquals(reply, desk.line.answer().text)
         assertEquals(2, calls.size)
     }
@@ -657,17 +663,20 @@ class DeskTest {
 
     @Test
     fun aForgottenAnswerThatLandsLastDoesNotReplaceTheNewOne() {
-        val asks = Held()
-        val desk = desk(asks = asks)
-        desk.front()
-        desk.forget()
-        desk.front()
-        assertEquals(2, asks.size)
-        asks.last()
-        assertEquals(reply, desk.line.answer().text)
+        val main = Held()
+        val desk = desk(main = main)
         reply = "Floss was left open."
-        asks.next()
-        assertEquals("Floss was left open on Wednesday and Thursday.", desk.line.answer().text)
+        desk.front()
+        main.next()
+        desk.forget()
+        reply = "Floss was left open on Wednesday and Thursday."
+        desk.front()
+        main.last()
+        assertEquals(2, main.size)
+        main.last()
+        assertEquals(reply, desk.line.answer().text)
+        main.next()
+        assertEquals(reply, desk.line.answer().text)
         assertEquals(2, calls.size)
     }
 
@@ -760,7 +769,10 @@ class DeskTest {
         status = 401
         assertTrue(desk.ask("Why?"))
         assertTrue(desk.signedOut)
+        // A key or a model's name is not the sign-in.
         desk.forget()
+        assertTrue(desk.signedOut)
+        desk.forget(account = true)
         assertFalse(desk.signedOut)
         assertEquals(2, desk.talk.size)
     }
@@ -768,16 +780,38 @@ class DeskTest {
     @Test
     fun aNoFromBeforeSigningInAgainIsNotAboutThisSignIn() {
         viaServer { Reply(401, "{}") }
-        val asks = Held()
-        val desk = desk(asks = asks)
+        val main = Held()
+        val desk = desk(main = main)
         desk.front()
+        main.next()
         assertTrue(desk.ask("Why?"))
-        assertEquals(2, asks.size)
-        desk.forget()
-        asks.next()
-        asks.next()
+        // The talk's list lands first, so both answers are waiting when the sign-in changes.
+        main.last()
+        assertEquals(2, main.size)
+        desk.forget(account = true)
+        main.next()
+        main.next()
         assertFalse(desk.signedOut)
         assertFalse(desk.busy)
+    }
+
+    @Test
+    fun anAskFromBeforeASettingsChangeIsNotSentAfterIt() {
+        val asks = Held()
+        val desk = desk(asks = asks)
+        var rests = 0
+        desk.onRest = { rests++ }
+        desk.front()
+        desk.forget()
+        assertEquals(1, rests)
+        asks.next()
+        assertEquals(0, loads)
+        assertTrue(calls.isEmpty())
+        assertEquals(2, rests)
+        desk.front()
+        asks.next()
+        assertEquals(1, calls.size)
+        assertEquals("model", desk.line.answer().from)
     }
 
     @Test

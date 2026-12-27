@@ -31,17 +31,19 @@ class AvailableTest {
         Reply(200, """{"text":"answer"}""")
     }))
 
+    private fun account(keys: Keys) = Account(server, keys, { it.run() }, { it.run() }) { }
+
     @Test
     fun noKeysOrSignInMeansNoModels() {
-        assertTrue(availableModels(keys, server) { "" }.isEmpty())
+        assertTrue(availableModels(keys, account(keys)) { "" }.isEmpty())
         assertTrue(availableModels(keys, null) { "" }.isEmpty())
         assertEquals(0, requests)
     }
 
     @Test
     fun aSignInUsesBothServerModelsAndNeverTheModelNames() {
-        assertTrue(keys.save("server", "made-up-token"))
-        val models = availableModels(keys, server) { throw AssertionError("Names go with own keys") }
+        assertTrue(keys.save("server", "https://example.invalid made-up-token"))
+        val models = availableModels(keys, account(keys)) { throw AssertionError("Names go with own keys") }
         assertEquals(listOf("claude", "gpt"), models.map { it.name })
         assertEquals("answer", models.first().ask("rules", "message"))
         assertEquals(1, requests)
@@ -50,11 +52,11 @@ class AvailableTest {
 
     @Test
     fun eitherOwnKeyWinsOverASignIn() {
-        assertTrue(keys.save("server", "made-up-token"))
+        assertTrue(keys.save("server", "https://example.invalid made-up-token"))
         for (name in listOf("claude", "gpt")) {
             assertTrue(keys.save(name, "made-up-key"))
             val names = mutableListOf<String>()
-            assertEquals(listOf(name), availableModels(keys, server) {
+            assertEquals(listOf(name), availableModels(keys, account(keys)) {
                 names.add(it)
                 "custom-model"
             }.map { it.name })
@@ -66,35 +68,35 @@ class AvailableTest {
 
     @Test
     fun aSavedKeyThatCannotBeReadDoesNotAllowTheServer() {
-        assertTrue(keys.save("server", "made-up-token"))
+        assertTrue(keys.save("server", "https://example.invalid made-up-token"))
         assertTrue(keys.save("claude", "made-up-key"))
         val unreadable = Keys(folder, object : Plain() {
             override fun open(locked: ByteArray): ByteArray? = throw IOException("private input")
         })
-        assertTrue(availableModels(unreadable, server) { "" }.isEmpty())
+        assertTrue(availableModels(unreadable, account(unreadable)) { "" }.isEmpty())
         assertTrue(keys.has("claude"))
         assertEquals(0, requests)
     }
 
     @Test
     fun aPermanentlyLostOwnKeyDoesNotFallThroughDuringTheSameAsk() {
-        assertTrue(keys.save("server", "made-up-token"))
+        assertTrue(keys.save("server", "https://example.invalid made-up-token"))
         assertTrue(keys.save("claude", "made-up-key"))
         val lost = Keys(folder, object : Plain() {
             override fun open(locked: ByteArray): ByteArray? = null
         })
-        assertTrue(availableModels(lost, server) { "" }.isEmpty())
+        assertTrue(availableModels(lost, account(lost)) { "" }.isEmpty())
         assertFalse(keys.has("claude"))
         assertEquals(0, requests)
     }
 
     @Test
     fun anUnreadableTokenMeansNobodyIsAsked() {
-        assertTrue(keys.save("server", "made-up-token"))
+        assertTrue(keys.save("server", "https://example.invalid made-up-token"))
         val unreadable = Keys(folder, object : Plain() {
             override fun open(locked: ByteArray): ByteArray? = throw IOException()
         })
-        assertTrue(availableModels(unreadable, server) { "" }.isEmpty())
+        assertTrue(availableModels(unreadable, account(unreadable)) { "" }.isEmpty())
         assertTrue(keys.has("server"))
     }
 }

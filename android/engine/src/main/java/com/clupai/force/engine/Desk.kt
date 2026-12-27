@@ -35,6 +35,7 @@ class Desk(
     private var reading = 0
     private val answers = mutableMapOf<String, Answer>()
     private val pending = mutableSetOf<String>()
+    @Volatile
     private var generation = 0L
 
     // The list each open review is about, by its span, and the reviews whose list is being read.
@@ -158,6 +159,11 @@ class Desk(
         }
         val started = generation
         asks.execute {
+            // The settings changed before this ask began. Its answer would be dropped, so nobody is asked.
+            if (started != generation) {
+                main.execute { rest() }
+                return@execute
+            }
             val answer = calledOffAfter(left) { available ->
                 if (span == null) {
                     Engine.line(about, available)
@@ -251,12 +257,15 @@ class Desk(
         }
     }
 
-    fun forget() {
+    /** The settings changed. What the server last said of the sign-in stands, unless that is what changed. */
+    fun forget(account: Boolean = false) {
         generation++
         answers.clear()
         pending.clear()
         reviews.clear()
-        signedOut = false
+        if (account) {
+            signedOut = false
+        }
         onChange()
         rest()
     }

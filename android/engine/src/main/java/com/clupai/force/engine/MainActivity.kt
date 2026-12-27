@@ -175,7 +175,7 @@ class MainActivity : Activity() {
             Screen.REVIEW_7 -> week
             Screen.REVIEW_28 -> month
             Screen.SETTINGS -> settings
-            Screen.SIGN_IN -> signIn ?: SignInScreen(this, requireNotNull(app.door())) { go(Screen.SETTINGS) }.also { signIn = it }
+            Screen.SIGN_IN -> signIn ?: SignInScreen(this, requireNotNull(app.account).door()) { go(Screen.SETTINGS) }.also { signIn = it }
             Screen.SENT -> sent
         }
         setContentView(page)

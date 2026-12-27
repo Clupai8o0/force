@@ -161,19 +161,23 @@ class ServerAnswersTest {
 
     @Test
     fun modelFailuresRemainTheModelsOwn() {
-        for (why in listOf("auth", "pay", "limit", "down", "bad", "timeout", "refused", "cut", "empty", "out", "day", "private input")) {
+        for (why in listOf("auth", "pay", "limit", "down", "bad", "timeout", "refused", "cut", "empty")) {
             val model = server(JSONObject().put("why", why).toString()).models(TOKEN).first()
             val error = assertThrows(ModelException::class.java) { model.ask("rules", "message") }
-            assertEquals(if (why in listOf("out", "day", "private input")) "bad" else why, error.why)
+            assertEquals(why, error.why)
             assertFalse(error.server)
             assertNull(error.cause)
         }
-        for (why in listOf("null", "12", "{}", "[]", "true")) {
+    }
+
+    @Test
+    fun aWordTheServerNeverSaysOfAModelIsTheServersFailure() {
+        for (why in listOf(""""out"""", """"day"""", """"private input"""", "null", "12", "{}", "[]", "true")) {
             val error = assertThrows(ModelException::class.java) {
                 server("""{"why":$why}""").models(TOKEN).first().ask("rules", "message")
             }
             assertEquals("bad", error.why)
-            assertFalse(error.server)
+            assertTrue(error.server)
         }
     }
 

@@ -11,7 +11,7 @@ import org.json.JSONObject
 
 class ServerException(val status: Int) : Exception("bad")
 
-class Server private constructor(private val address: String, private val fetcher: Fetcher) {
+class Server private constructor(val address: String, private val fetcher: Fetcher) {
     companion object {
         const val TERMS = 1
 
@@ -101,13 +101,18 @@ class Server private constructor(private val address: String, private val fetche
         }
     }
 
-    fun models(token: String): List<Model> = listOf("claude", "gpt").map { name ->
+    /** `current` is looked at before each request. Once it says no, the ask is called off and nothing is sent. */
+    fun models(token: String, current: () -> Boolean = { true }): List<Model> = listOf("claude", "gpt").map { name ->
         Model(name) { _, user ->
+            if (!current()) {
+                throw ModelException("timeout", server = true)
+            }
             val answer = answer("ask", JSONObject().put("by", name).put("message", user), token)
             if (answer.has("why")) {
                 val why = answer.opt("why") as? String
                 val known = setOf("auth", "pay", "limit", "down", "bad", "timeout", "refused", "cut", "empty")
-                throw ModelException(why?.takeIf { it in known } ?: "bad")
+                // A word that is not one of these says nothing about a model. The answer can't be read.
+                throw if (why in known) ModelException(why!!) else ModelException("bad", server = true)
             }
             (answer.opt("text") as? String)?.jsTrim()?.takeIf { it.isNotEmpty() }
                 ?: throw ModelException("bad", server = true)

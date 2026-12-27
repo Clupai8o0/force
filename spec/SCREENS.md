@@ -226,7 +226,7 @@ two buttons and the talk are not shown:
     account off Force's server and signs out every phone. Your list stays on this phone.` in `ink2` over it. Leaving
     Settings puts it back.
   - While either is under way both do nothing. If it can't be done: `Couldn't reach Force's server.` in `ink2`, and
-    the phone stays signed in.
+    the phone stays signed in. Leaving Settings takes the line away.
   - The server has answered an ask with `out`, and no ask since has had a model's answer: `Force's server signed
     this phone out.` in `ink2` and the button `Sign in`, in place of all of that. The person can sign in again from
     there without signing out first. It is known only while the app is open.

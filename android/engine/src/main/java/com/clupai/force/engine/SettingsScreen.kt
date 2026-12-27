@@ -3,7 +3,6 @@ package com.clupai.force.engine
 import android.content.Context
 import android.text.InputType
 import android.view.Gravity
-import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.widget.EditText
 import android.widget.LinearLayout
@@ -18,23 +17,17 @@ internal class SettingsScreen(
     context: Context,
     private val app: EngineApp,
     sent: () -> Unit,
-    private val signIn: () -> Unit,
+    signIn: () -> Unit,
 ) : EnginePage(context) {
     private val claude: KeyRow
     private val gpt: KeyRow
     private val claudeName: EditText
     private val gptName: EditText
-    private val session = LinearLayout(context).apply { orientation = VERTICAL }
-    private val sessionError = messageLine().apply { setTextColor(Ash.INK2) }
-    private var confirming = false
+    private val session: Session?
 
     init {
-        if (app.server != null) {
-            title(R.string.sign_in)
-            put(session, top = 4)
-            put(sessionError, top = 6)
-        }
-        title(R.string.keys, top = if (app.server == null) 0 else 28)
+        session = app.account?.let { Session(it, signIn) }
+        title(R.string.keys, top = if (session == null) 0 else 28)
         put(context.label(context.getText(R.string.keys_help), color = Ash.INK2), top = 4)
         claude = KeyRow("claude", R.string.claude_key)
         gpt = KeyRow("gpt", R.string.gpt_key)
@@ -42,56 +35,73 @@ internal class SettingsScreen(
         title(R.string.models, top = 28)
         claudeName = nameBox("claude", R.string.claude, ModelName.CLAUDE)
         gptName = nameBox("gpt", R.string.gpt, ModelName.GPT)
-        if (app.server != null) {
+        if (session != null) {
             put(context.label(context.getText(R.string.models_with_key), color = Ash.INK2), top = 12)
         }
         put(context.label(context.getText(R.string.models_help), color = Ash.INK2), top = 12)
 
         title(R.string.what_leaves, top = 28)
-        put(context.label(context.getText(if (app.server == null) R.string.what_leaves_help else R.string.what_leaves_server), color = Ash.INK2), top = 4)
+        put(context.label(context.getText(if (session == null) R.string.what_leaves_help else R.string.what_leaves_server), color = Ash.INK2), top = 4)
         put(context.quietButton(context.getText(R.string.what_is_sent), sent), top = 4)
     }
 
     override fun refresh() {
         claude.refresh()
         gpt.refresh()
-        if (app.server != null) {
-            showSession()
-        }
+        session?.refresh()
     }
 
-    private fun showSession() {
-        sessionError.say(if (app.signedIn() && !app.desk.signedOut && app.endFailed) R.string.server_unreachable else null)
-        session.removeAllViews()
-        fun put(view: android.view.View, top: Int = 0) {
-            session.addView(view, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(top) })
-        }
-        if (!app.signedIn() || app.desk.signedOut) {
-            val words = if (app.signedIn()) R.string.signed_out else R.string.sign_in_help
-            put(context.label(context.getText(words), color = Ash.INK2))
-            put(context.wideButton(context.getText(R.string.sign_in), press = signIn), top = 12)
-            return
-        }
-        put(context.label(context.getText(R.string.signed_in), color = Ash.INK2))
-        if (app.ownKey()) {
-            put(context.label(context.getText(R.string.own_key_used), color = Ash.INK2), top = 4)
-        }
-        put(context.quietButton(context.getText(R.string.sign_out)) { app.endSession(false) }.apply { isEnabled = !app.ending })
-        if (confirming) {
-            put(context.label(context.getText(R.string.delete_account_help), color = Ash.INK2), top = 4)
-        }
-        put(context.quietButton(context.getText(if (confirming) R.string.delete_for_good else R.string.delete_account)) {
+    // Built once: a press or the screen reader's place would be lost if an answer landing made it again.
+    private inner class Session(private val account: Account, signIn: () -> Unit) {
+        private val state = context.label("", color = Ash.INK2)
+        private val own = context.label(context.getText(R.string.own_key_used), color = Ash.INK2)
+        private val open = context.wideButton(context.getText(R.string.sign_in), press = signIn)
+        private val out = context.quietButton(context.getText(R.string.sign_out)) { account.end(deleting = false) }
+        private val warning = messageLine().apply { setTextColor(Ash.INK2) }
+        private val delete = context.quietButton("") {
             if (confirming) {
-                app.endSession(true)
+                account.end(deleting = true)
             } else {
                 confirming = true
-                showSession()
+                refresh()
             }
-        }.apply { isEnabled = !app.ending })
+        }
+        private val error = messageLine().apply { setTextColor(Ash.INK2) }
+        private var confirming = false
+
+        init {
+            title(R.string.sign_in)
+            put(state, top = 4)
+            put(own, top = 4)
+            put(open, top = 12)
+            put(out)
+            put(warning, top = 4)
+            put(delete)
+            put(error, top = 6)
+        }
+
+        fun refresh() {
+            val here = account.signedIn && !app.desk.signedOut
+            state.setText(if (here) R.string.signed_in else if (account.signedIn) R.string.signed_out else R.string.sign_in_help)
+            own.visibility = if (here && app.keys.own) VISIBLE else GONE
+            open.visibility = if (here) GONE else VISIBLE
+            warning.say(if (here && confirming) R.string.delete_account_help else null)
+            delete.setText(if (confirming) R.string.delete_for_good else R.string.delete_account)
+            for (button in listOf(out, delete)) {
+                button.visibility = if (here) VISIBLE else GONE
+                button.isEnabled = !account.ending
+            }
+            error.say(if (here && account.failed) R.string.server_unreachable else null)
+        }
+
+        fun left() {
+            confirming = false
+            account.left()
+        }
     }
 
     fun left() {
-        confirming = false
+        session?.left()
         saveNames()
     }
 
