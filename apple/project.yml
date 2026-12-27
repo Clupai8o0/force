@@ -75,6 +75,26 @@ targets:
       properties:
         com.apple.security.application-groups: [group.com.clupai.force]
 
+  ForceEngineAppTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: EngineTests
+        excludes: [Force.storekit]
+      - path: EngineTests/Force.storekit
+        buildPhase: resources
+    dependencies:
+      - target: ForceEngineApp
+      - package: ForceCore
+        product: ForceEngine
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: com.clupai.force.engine.tests
+      SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
+      GENERATE_INFOPLIST_FILE: YES
+      TEST_HOST: "$(BUILT_PRODUCTS_DIR)/Force Engine.app/Force Engine"
+      BUNDLE_LOADER: "$(TEST_HOST)"
+      OTHER_SWIFT_FLAGS: "$(inherited) -Fsystem $(SDKROOT)/Developer/Library/Frameworks"
+
   ForceMac:
     type: application
     platform: macOS
@@ -209,3 +229,11 @@ targets:
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
+
+schemes:
+  ForceEngineApp:
+    build:
+      targets:
+        ForceEngineApp: all
+    test:
+      targets: [ForceEngineAppTests]

@@ -1,8 +1,9 @@
 import Foundation
+import CoreFoundation
 
 public struct Server: Sendable
 {
-    public static let terms = 1
+    public static let terms = 2
     private let address: URL
     private let fetch: Fetcher
 
@@ -19,8 +20,8 @@ public struct Server: Sendable
         self.fetch = fetch
     }
 
-    private func call(_ path: String, body: [String: Any], token: String? = nil,
-                      read: @escaping @Sendable ([String: Any]) throws -> String) async throws -> String
+    private func call<Value: Sendable>(_ path: String, body: [String: Any], token: String? = nil,
+                      read: @escaping @Sendable ([String: Any]) throws -> Value) async throws -> Value
     {
         var headers = ["content-type": "application/json"]
         if let token {
@@ -39,13 +40,18 @@ public struct Server: Sendable
             case ("session", 401): return "code"
             case ("session", 426): return "old"
             case (_, 401) where path != "code": return "out"
+            case ("ask", 402): return "pay"
             case ("ask", 429): return "day"
+            case ("paid", 403): return "other"
+            case ("paid", 409): return "none"
+            case ("paid", 410): return "over"
+            case ("paid", 429): return "wait"
             case (_, 500...): return "down"
             default: return "bad"
             }
         }) { data in
             if path == "leave" || path == "forget" {
-                return ""
+                return try read([:])
             }
             let object: [String: Any]
             do {
@@ -93,6 +99,59 @@ public struct Server: Sendable
     public func forget(_ token: String) async -> Bool
     {
         await end("forget", token)
+    }
+
+    public struct Paid: Equatable, Sendable
+    {
+        public let free: Bool
+        public let buyer: UUID?
+        public let until: Int?
+        public let month: Int
+        public let pack: Int
+        public let monthSize: Int
+        public let packSize: Int
+
+        public init(free: Bool, buyer: UUID? = nil, until: Int? = nil, month: Int = 0,
+                    pack: Int = 0, monthSize: Int = 0, packSize: Int = 0)
+        {
+            self.free = free
+            self.buyer = buyer
+            self.until = until
+            self.month = month
+            self.pack = pack
+            self.monthSize = monthSize
+            self.packSize = packSize
+        }
+    }
+
+    private static func whole(_ value: Any?) throws -> Int
+    {
+        guard let number = value as? NSNumber, CFGetTypeID(number) != CFBooleanGetTypeID(),
+              number.doubleValue.isFinite, number.doubleValue >= 0,
+              let whole = Int(exactly: number.doubleValue) else {
+            throw ModelError("bad", server: true)
+        }
+        return whole
+    }
+
+    public func paid(_ token: String, _ purchase: Till.Purchase? = nil) async throws -> Paid
+    {
+        let body: [String: Any] = purchase.map { ["product": $0.product.rawValue, "purchase": $0.number] } ?? [:]
+        return try await call("paid", body: body, token: token) { answer in
+            guard let free = answer["free"] as? NSNumber, CFGetTypeID(free) == CFBooleanGetTypeID() else {
+                throw ModelError("bad", server: true)
+            }
+            if free.boolValue {
+                return Paid(free: true)
+            }
+            guard let text = answer["buyer"] as? String, let buyer = UUID(uuidString: text),
+                  let sizes = answer["sizes"] as? [String: Any], let end = answer["until"] else {
+                throw ModelError("bad", server: true)
+            }
+            return try Paid(free: false, buyer: buyer, until: end is NSNull ? nil : Self.whole(end),
+                month: Self.whole(answer["month"]), pack: Self.whole(answer["pack"]),
+                monthSize: Self.whole(sizes["month"]), packSize: Self.whole(sizes["pack"]))
+        }
     }
 
     public func models(_ token: String) -> [EngineModel]

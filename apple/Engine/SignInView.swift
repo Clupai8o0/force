@@ -136,9 +136,9 @@ struct SignInView: View
     private var terms: some View {
         Group {
             part("What is sent", "Your habit names, the days each was ticked or left open, and what you write to Force Engine. A habit's name can say something private, such as a medicine. Change it in Force first if you'd rather not send it.")
-            part("Where it goes", "To Force's server, which runs at Cloudflare. From there to Anthropic, for Claude, or OpenAI, for GPT. They write the answer, and may keep what they are sent for a time under their own rules.")
-            part("What is kept", "Force's server keeps a scrambled copy of your email address, that you are signed in, the day you agreed, and how many times you asked today. It doesn't keep your habits, what you write or the answers. Cloudflare sends you the code, so it sees your address. Its backups can hold what was deleted for up to 30 days.")
-            part("Stopping", "You can sign out or delete the account in Settings, whenever you like.")
+            part("Where it goes", "To Force's server, which runs at Cloudflare. From there to Anthropic, for Claude, or OpenAI, for GPT. They write the answer, and may keep what they are sent for a time under their own rules. If you buy asks, Apple sells them, and Force's server asks Apple about the purchase.")
+            part("What is kept", "Force's server keeps a scrambled copy of your email address, that you are signed in, the day you agreed, and how many times you asked today. If you buy asks, it also keeps how many are left, when the month ends and the number of the subscription, locked. It doesn't keep your habits, what you write or the answers. Cloudflare sends you the code, so it sees your address. Its backups can hold what was deleted for up to 30 days.")
+            part("Stopping", "You can sign out or delete the account in Settings, whenever you like. A subscription is stopped with Apple. After deleting, how many asks were left this month stays until the month ends, and a scrambled number of each pack stays for good, so nothing is counted twice.")
         }
     }
 

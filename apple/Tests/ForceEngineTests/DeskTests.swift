@@ -603,6 +603,45 @@ struct DeskTests
         #expect(model.calls.count == 1)
     }
 
+    @Test func paidDropsOnlyTheLineWhoseReasonIsExactlyServerPay() async throws
+    {
+        let record = try record()
+        for why in ["pay", "day", "down"] {
+            let model = DeskModel()
+            model.failure = ModelError(why, server: true)
+            let desk = Desk(read: { .record(record) }, models: { [model.model] })
+            try await finish(desk.front())
+            try await finish(desk.open(7))
+            try await finish(desk.ask("Why?"))
+            let review = desk.review(7)
+            let talk = desk.talk
+            model.failure = nil
+            let task = desk.paid()
+            if why == "pay" {
+                try await finish(task)
+                #expect(try answer(desk.line).from == "model")
+                #expect(model.calls.count == 4)
+            } else {
+                #expect(task == nil)
+                #expect(try answer(desk.line).why == "server: \(why)")
+                #expect(model.calls.count == 3)
+            }
+            #expect(desk.review(7) == review)
+            #expect(desk.talk == talk)
+        }
+    }
+
+    @Test func paidKeepsAMixedReasonAndOtherAnswers() async throws
+    {
+        let record = try record()
+        let first = EngineModel(name: "claude") { _, _ in throw ModelError("timeout") }
+        let second = EngineModel(name: "gpt") { _, _ in throw ModelError("pay", server: true) }
+        let desk = Desk(read: { .record(record) }, models: { [first, second] })
+        try await finish(desk.front())
+        #expect(try answer(desk.line).why == "claude: timeout, server: pay")
+        #expect(desk.paid() == nil)
+    }
+
     // What the server answers next: a status, or the words.
     private func viaServer(_ reply: Held<Reply>) throws -> [EngineModel]
     {
@@ -659,11 +698,11 @@ struct DeskTests
     @Test func anAnswerWithAKeyOfOnesOwnSaysNothingOfTheSignIn() async throws
     {
         let record = try record()
-        var models = try viaServer(Held(Reply(status: 401, body: Data())))
-        let desk = Desk(read: { .record(record) }, models: { models })
+        let models = Held(try viaServer(Held(Reply(status: 401, body: Data()))))
+        let desk = Desk(read: { .record(record) }, models: { models.value })
         try await finish(desk.front())
         #expect(desk.signedOut)
-        models = [EngineModel(name: "claude") { _, _ in "Floss was left open on Wednesday and Thursday." }]
+        models.value = [EngineModel(name: "claude") { _, _ in "Floss was left open on Wednesday and Thursday." }]
         desk.forget()
         try await finish(desk.front())
         #expect(try answer(desk.line).from == "model")

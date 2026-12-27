@@ -106,15 +106,15 @@ public enum Models: Sendable
         }
     }
 
-    static func send(_ request: URLRequest, _ fetch: @escaping Fetcher, _ milliseconds: Int,
+    static func send<Value: Sendable>(_ request: URLRequest, _ fetch: @escaping Fetcher, _ milliseconds: Int,
                              server: Bool = false, statusWhy: @escaping @Sendable (Int) -> String = Models.statusWhy,
-                             read: @escaping @Sendable (Data) throws -> String) async throws -> String
+                             read: @escaping @Sendable (Data) throws -> Value) async throws -> Value
     {
         if Task.isCancelled {
             throw ModelError("timeout", server: server)
         }
         let deadline = ContinuousClock.now.advanced(by: .milliseconds(milliseconds))
-        let race = Deadline(server: server)
+        let race = Deadline<Value>(server: server)
         return try await withTaskCancellationHandler {
             try await withCheckedThrowingContinuation { continuation in
                 if Task.isCancelled {
@@ -146,9 +146,9 @@ public enum Models: Sendable
     }
 
     // A fetcher may ignore cancellation. Return at the deadline even then.
-    private actor Deadline
+    private actor Deadline<Value: Sendable>
     {
-        private var continuation: CheckedContinuation<String, any Error>?
+        private var continuation: CheckedContinuation<Value, any Error>?
         private var worker: Task<Void, Never>?
         private var timer: Task<Void, Never>?
         private var finished = false
@@ -160,8 +160,8 @@ public enum Models: Sendable
             self.server = server
         }
 
-        func start(_ continuation: CheckedContinuation<String, any Error>, deadline: ContinuousClock.Instant,
-                   operation: @escaping @Sendable () async throws -> String)
+        func start(_ continuation: CheckedContinuation<Value, any Error>, deadline: ContinuousClock.Instant,
+                   operation: @escaping @Sendable () async throws -> Value)
         {
             if finished || ContinuousClock.now >= deadline {
                 continuation.resume(throwing: ModelError("timeout", server: server))
@@ -191,7 +191,7 @@ public enum Models: Sendable
             complete(.failure(ModelError("timeout", server: server)))
         }
 
-        private func complete(_ result: Result<String, any Error>)
+        private func complete(_ result: Result<Value, any Error>)
         {
             guard !finished else {
                 return

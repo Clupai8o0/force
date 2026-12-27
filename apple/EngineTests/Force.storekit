@@ -1,0 +1,61 @@
+{
+  "identifier" : "DAED4E82-3215-4D53-9264-F614F2931137",
+  "nonRenewingSubscriptions" : [],
+  "products" : [
+    {
+      "displayPrice" : "2.99",
+      "familyShareable" : false,
+      "internalID" : "5382610471",
+      "localizations" : [
+        {
+          "description" : "50 more asks, once, for $2.99. They are used after the month's and don't run out.",
+          "displayName" : "A pack",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "com.clupai.force.engine.pack",
+      "referenceName" : "A pack",
+      "type" : "Consumable"
+    }
+  ],
+  "settings" : {
+    "_failTransactionsEnabled" : false,
+    "_locale" : "en_US",
+    "_storefront" : "USA",
+    "_storeKitErrors" : []
+  },
+  "subscriptionGroups" : [
+    {
+      "id" : "5382610472",
+      "localizations" : [],
+      "name" : "Every month",
+      "subscriptions" : [
+        {
+          "adHocOffers" : [],
+          "codeOffers" : [],
+          "displayPrice" : "4.99",
+          "familyShareable" : false,
+          "groupNumber" : 1,
+          "internalID" : "5382610473",
+          "introductoryOffer" : null,
+          "localizations" : [
+            {
+              "description" : "100 asks each month for $4.99. It goes on until you stop it with Apple. Asks left when a month ends are gone.",
+              "displayName" : "Every month",
+              "locale" : "en_US"
+            }
+          ],
+          "productID" : "com.clupai.force.engine.month",
+          "recurringSubscriptionPeriod" : "P1M",
+          "referenceName" : "Every month",
+          "subscriptionGroupID" : "5382610472",
+          "type" : "RecurringSubscription"
+        }
+      ]
+    }
+  ],
+  "version" : {
+    "major" : 3,
+    "minor" : 0
+  }
+}

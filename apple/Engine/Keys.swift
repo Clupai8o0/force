@@ -94,6 +94,10 @@ enum Keys
         server != nil && SecItemCopyMatching(query("server") as CFDictionary, nil) == errSecSuccess
     }
 
+    static var token: String? {
+        server == nil ? nil : read("server")
+    }
+
     static var own: Bool {
         has(.claude) || has(.gpt)
     }

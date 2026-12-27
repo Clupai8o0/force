@@ -43,7 +43,7 @@ public enum Engine: Sendable
                 break
             } catch {
                 if let error = error as? ModelError, error.server {
-                    let words = ["out", "day", "down", "timeout", "bad"]
+                    let words = ["out", "day", "pay", "down", "timeout", "bad"]
                     notes.append("server: \(words.contains(error.why) ? error.why : "bad")")
                     break
                 }

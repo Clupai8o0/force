@@ -225,6 +225,16 @@ public final class Desk
         aways += 1
     }
 
+    @discardableResult public func paid() -> Task<Void, Never>?
+    {
+        guard case .record(let record) = listed, let sent = message(record, nil),
+              answers[sent]?.why == "server: pay" else {
+            return nil
+        }
+        answers.removeValue(forKey: sent)
+        return front()
+    }
+
     // A call the phone cut short looks like a model that is down. The next model would be paid for an
     // answer nobody is looking at, so the ask is called off, and the engine asks nobody else.
     // So is an ask from before a settings change, second try and next model alike: nothing more is sent for it.
