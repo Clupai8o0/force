@@ -224,8 +224,11 @@ private actor Count
         try await finish(till.loadPrices())
         try await finish(till.buy(.pack))
         #expect(till.problem == .down)
+        #expect(till.failed)
+        #expect(till.paid == nil)
         #expect(shop.finished.isEmpty)
         try await finish(till.refresh())
+        #expect(!till.failed)
         #expect(till.problem == nil)
         #expect(shop.finished == [pack])
         #expect(await up.value == 2)
@@ -283,6 +286,43 @@ private actor Count
         try await finish(till.refresh())
         #expect(shop.finished == [second])
         #expect(till.problem == .down)
+    }
+
+    @Test func onePurchaseSentByTheStoreTellsEveryOneInHandOnceAndNoneTwice() async throws
+    {
+        let shop = TestShop()
+        let second = Till.Purchase(.pack, "124")
+        let fetch = ServerFetch(Array(repeating: Self.noMonth, count: 6))
+        let till = try till(fetch, shop)
+        // Both arrive before the look is over, and the look tells both.
+        let look = till.refresh()
+        till.updated(pack)
+        till.updated(second)
+        try await finish(look)
+        #expect(shop.finished == [pack, second])
+        #expect(await fetch.calls.count == 3)
+        #expect(till.problem == nil)
+    }
+
+    @Test func anEarlierUncountedPurchaseIsToldWhenTheStoreSendsAnother() async throws
+    {
+        let shop = TestShop()
+        let second = Till.Purchase(.pack, "124")
+        let tries = Count()
+        let fetch = ServerFetch(Array(repeating: Self.noMonth, count: 6))
+        let sending: Fetcher = { request in
+            await tries.add()
+            if await tries.value == 1 {
+                throw URLError(.timedOut)
+            }
+            return try await fetch.fetch(request)
+        }
+        let till = Till(try #require(Server("https://force.example", fetch: sending)), store: shop.store, token: { "made-up-token" })
+        try await finish(till.updated(pack))
+        #expect(till.problem == .down)
+        try await finish(till.updated(second))
+        #expect(shop.finished == [pack, second])
+        #expect(till.problem == nil)
     }
 
     @Test func closingApplesBoxForRestoreSaysNothingAndAsksNothing() async throws

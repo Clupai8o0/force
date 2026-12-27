@@ -97,7 +97,7 @@ public final class Till
 
     private enum Event
     {
-        case refresh, update(Purchase), prices, buy(Product, UUID), restore
+        case refresh, update, prices, buy(Product, UUID), restore
     }
 
     public init(_ server: Server, store: Store, token: @escaping () -> String?, available: @escaping () -> Void = {})
@@ -136,7 +136,7 @@ public final class Till
         guard token() != nil else {
             return nil
         }
-        return enqueue(.update(purchase))
+        return enqueue(.update)
     }
 
     @discardableResult public func loadPrices() -> Task<Void, Never>?
@@ -263,7 +263,13 @@ public final class Till
                 problem = .out
             case "other": problem = .other
             case "none": problem = Problem.none
-            default: problem = .down
+            default:
+                problem = .down
+                if action == .month || action == .pack {
+                    // The server was not reached, so how it stands is not known now. Buying asks offers `Try again`.
+                    paid = nil
+                    failed = true
+                }
             }
         }
     }
@@ -319,9 +325,12 @@ public final class Till
             if !signedOut {
                 _ = await again(token, generation)
             }
-        case .update(let purchase):
+        case .update:
+            // All that is in hand, each once. One that a look has finished meanwhile is not in it any more.
             action = .refresh
-            await tell(purchase, token, generation)
+            for purchase in kept {
+                await tell(purchase, token, generation)
+            }
         case .prices:
             action = .prices
             do {
