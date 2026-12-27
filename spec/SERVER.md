@@ -79,6 +79,7 @@ a dot in it, 254 characters at most. Anything else is `bad`, so nothing typed ca
 **`/v1/session`** trades a code for a token: 32 random bytes, base64url. `terms` is the wording that was agreed to,
 a whole number. It has to be the server's own, which is `1`. Another is `old`, and is answered before the code is
 looked at, so the try is not spent. A code that is wrong, used, too old or tried too often is one answer, `code`.
+One that isn't six digits is `code` too, and costs no try.
 A try is counted before the code is compared, and the comparing takes the same time whatever was typed. Two
 requests with one right code get one token between them.
 
