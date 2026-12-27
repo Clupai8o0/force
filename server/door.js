@@ -154,7 +154,7 @@ export async function leave(session, env, forget)
             env.DB.prepare("DELETE FROM sessions WHERE mail = ?").bind(session.mail),
             // Keep the day's send count after erasing the waiting code.
             env.DB.prepare("UPDATE codes SET code = NULL, expires = 0, tries = 5 WHERE mail = ?").bind(session.mail),
-            env.DB.prepare("UPDATE paid SET purchase = NULL, pack = 0, looked = 0 WHERE mail = ?").bind(session.mail)
+            env.DB.prepare("UPDATE paid SET purchase = NULL, pack = 0, looked = 0, deleted = deleted + 1 WHERE mail = ?").bind(session.mail)
         ]);
     } else {
         await env.DB.prepare("DELETE FROM sessions WHERE token = ?").bind(session.token).run();

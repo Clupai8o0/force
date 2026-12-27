@@ -16,11 +16,12 @@ never checks the words. All of that stays on the phone ([ENGINE.md](ENGINE.md), 
 | `codes` | the scrambled address, the scrambled code, when it runs out, tries, when it was sent, and how many were sent that day | the day after |
 | `sessions` | the scrambled token, the scrambled address, which wording was agreed to, the day, when it runs out | signed out, the account is deleted, or 180 days after signing in |
 | `asks` | the day, the scrambled address, a count | the day after |
-| `paid` | the scrambled address, the subscription's number locked, when its month ends, the month's asks left, the packs' asks left, when Apple was last asked, and the day's count | there is nothing left in it: no asks from a pack, and the month over by 90 days, or over at all once the account is deleted |
+| `paid` | the scrambled address, the subscription's number locked, when its month ends, the month's asks left, the packs' asks left, when Apple was last asked, the day's count, and how often the account was deleted | there is nothing left in it: no asks from a pack, and the month over by 90 days, or over at all once the account is deleted |
+| `months` | the scrambled number of a subscription, the scrambled address its month was counted for, and when that month ends | that month is over |
 | `packs` | the scrambled number of a pack that was counted, and nothing about whose it was | never, or it could be counted twice |
 
 - **Scrambled** is HMAC-SHA-256 with the server's `SECRET`, over the kind of thing and the thing itself
-  (`mail:…`, `code:…`, `token:…`, `pack:…`), so one can't stand in for another. Nothing in the database can be read
+  (`mail:…`, `code:…`, `token:…`, `month:…`, `pack:…`), so one can't stand in for another. Nothing in the database can be read
   back into an address, a code or a token without the secret.
 - **Locked** is AES-256-GCM with a key made from `SECRET` (HMAC over `lock:purchase`) and a new random start each time. It
   can be read back, by the server only: Apple has to be asked about the same purchase again after each month.
@@ -42,7 +43,7 @@ never checks the words. All of that stays on the phone ([ENGINE.md](ENGINE.md), 
 | `APPLE_KEY` | secret | the App Store Connect key for in-app purchases, the text of the `.p8` file |
 | `APPLE_KEY_ID`, `APPLE_ISSUER` | secret | which key it is, and whose |
 | `FROM` | plain | the address the code is sent from |
-| `MONTH_ASKS`, `PACK_ASKS` | plain | how many asks a month and a pack bring. `0` until decided: then nothing is sold |
+| `MONTH_ASKS`, `PACK_ASKS` | plain | how many asks a month and a pack bring. `0` until decided: then nothing is sold. To stop selling later, do it at Apple: at `0` a subscription that goes on brings nothing |
 | `ASKS_EACH` | plain | asks a day for one person, paid for or not. `15` |
 | `ASKS_ALL` | plain | asks a day for everybody together who asks without paying. `50` |
 | `CLAUDE_MODEL`, `GPT_MODEL` | plain | the model names. Empty is the engine's own |
@@ -113,7 +114,7 @@ characters as JavaScript counts them.
 2. The request is one that can be asked, or `bad`. Nothing is counted.
 3. The model has a key, or 200 with `why` `down`. Nothing is counted.
 4. The ask is counted (below), or `day` or `pay`, and nobody is asked.
-5. The model is asked with `rules` from `engine/prompt.js`, effort `medium`, for at most 55 seconds: the phone
+5. The model is asked with `rules` from `engine/prompt.js`, effort `medium`, for at most 55 seconds, less what step 4 took: the phone
    waits 60, so it hears the server's answer and not its own clock.
 6. The words, or the one word for what went wrong, as in [ENGINE.md](ENGINE.md), The models. `auth` and `pay` are
    about the owner's account, not the person's, so they are logged and answered as `down`.
@@ -125,14 +126,18 @@ characters as JavaScript counts them.
   first, while the month lasts, then the packs'. None left is `pay`. Some left, but the day's limit reached, is `day`.
 - **When the month is over** and the subscription's number is known, Apple is asked first whether it goes on, at most once an
   hour while the answer is no. If Apple can't be asked, it is 500 `down` and nothing is counted: a pack is not spent on what
-  the month may have paid for. A subscription taken up again with another sign-in is that one's now, so here the answer is no.
+  the month may have paid for. With `MONTH_ASKS` at `0` a month brings nothing, so Apple is not asked and the packs can be used. A subscription taken up again with another sign-in is that one's now, so here the answer is no.
 - **A bought ask is given back** when the model could not be used at all: `down`, `limit`, `auth`, `pay` or `bad`. It goes back where it
   came from. Not after `timeout`, `refused`, `cut` or `empty`, which cost the owner money. The day's count is never given back.
+  It is given back to a person who has signed out meanwhile, and not to an account deleted meanwhile. The host is asked to let an ask
+  end when the phone has hung up, so that this still happens.
 
 **`/v1/paid`** says how a person stands, after counting a purchase if one was sent. It is asked at most ten times a minute by
 one account; past that it is `wait`.
 
-The answer for someone in `FREE` is `{ "free": true }`, whatever was sent, and Apple is not asked. For everyone else:
+The answer for someone in `FREE` is `{ "free": true }`. With nothing sent Apple is not asked. A purchase that is sent is counted first, as
+anyone's is, and a no to it is the answer: the iPhone finishes what was answered with 200, and it would be lost on leaving the list.
+For everyone else:
 
 ```json
 { "free": false, "buyer": "…", "until": 1790000000000, "month": 63, "pack": 40, "sizes": { "month": 100, "pack": 50 } }
@@ -150,26 +155,33 @@ what to ask Apple about. **What Apple answers is what counts:**
 1. A month: `GET /inApps/v1/subscriptions/{purchase}`. A pack: `GET /inApps/v1/transactions/{purchase}`. The address is Apple's own, reached over
    https, so its answer is read without checking its signature again. Each is asked once, for at most 10 seconds.
 2. It has to be this app's (`com.clupai.force.engine`), the right product (`com.clupai.force.engine.month` or `….pack`) and kind, and
-   from the store that was asked. Anything else, or a number Apple doesn't know, is `none`.
-3. Its mark has to be this account's `buyer`. Another's is `other`. One with no mark, bought outside the app, is given this
+   from the store that was asked. Anything else, or a number Apple doesn't know or can't read, is `none`: Apple's 4000006, 4000008, 4040001, 4040005 and
+   4040010. Its other 404s mean try again, so they are `down`.
+3. Its mark has to be this account's `buyer`. Another's is `other`. One with no mark, or an empty one, bought outside the app, is given this
    account's at Apple (`PUT /inApps/v1/transactions/{original}/appAccountToken`), and is then this account's.
 4. A month has to be active (Apple's status 1) with its end still to come, and a pack not paid back. Otherwise it is `over`.
 5. **A month:** its first number is kept, locked, with its end. An end later than the one kept is a new month, with all
    its asks. The same end again changes nothing, so telling the server twice is harmless.
+   One month of one subscription is counted for one account: in one step with the scrambled number, its end and the scrambled address.
+   Told by another account it is `other`, even if both found it with no mark at the same moment. A later end can be another account's.
+   With another subscription's month still under way on the same account, as when two Apple Accounts share a sign-in, the new
+   month's asks are added to what is left, and the later end holds for all of them.
 6. **A pack:** its asks are added once, in one step with the scrambled number, times how many were bought at once. Told again
    it is the same answer as the first time, with nothing added.
 7. If Apple can't be asked, it is 500 `down`, nothing is kept, and the phone tells it again later.
 8. If `MONTH_ASKS` or `PACK_ASKS` is `0` when one is told, nothing is kept and it is 500: the person would get nothing for it.
 
 **The pretend store.** Apple's real store is asked first. Only for someone in `TESTERS`, and only when the real one doesn't
-know the number, its sandbox is asked the same thing. TestFlight buys there, and so does Apple's own reviewer.
+know the number, its sandbox is asked the same thing. TestFlight buys there, and so does Apple's own reviewer. For them the sandbox is
+asked after a 401 as well: people report that the real store answers so for an app that is not out yet. If the sandbox
+doesn't know the number then, it is `down`.
 
 **What is left open:** a purchase that is paid back is heard of only when its month ends, and a pack that was counted keeps its
 asks. Apple can tell a server of refunds. That is not built.
 
 **`/v1/leave`** signs this phone out. **`/v1/forget`** deletes the account: every session of that address, any code
 waiting, the subscription's number and the asks left from packs. The day's counts stay until the day after, and the month's asks
-left until the month ends, scrambled as they were, or deleting the account would be a way round the limits. Someone who
+left and the subscription's scrambled number until the month ends, or deleting the account would be a way round the limits. Someone who
 signs in again before that finds the month as they left it. An ask or a purchase still under way as the account is
 deleted puts nothing back.
 

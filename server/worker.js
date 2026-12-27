@@ -38,6 +38,13 @@ function network(address)
     return [...front, ...zeros, ...(back ?? [])].slice(0, 4).map(group => parseInt(group, 16).toString(16)).join(":");
 }
 
+// A phone that hangs up would stop the work halfway, with an ask taken and not given back.
+function finished(work, ctx)
+{
+    ctx.waitUntil(work.catch(() => {}));
+    return work;
+}
+
 function reply(status, body)
 {
     return Response.json(body, { status, headers: { "cache-control": "no-store" } });
@@ -113,7 +120,7 @@ export default {
                 if (!allowed.success) {
                     return reply(429, { why: "wait" });
                 }
-                const result = await paid(body, session, env, clock(env));
+                const result = await finished(paid(body, session, env, clock(env)), ctx);
                 return reply(result.status, result.body);
             }
             if (body === null) {
@@ -135,7 +142,7 @@ export default {
                 return token ? reply(200, { token }) : reply(401, { why: "code" });
             }
             // Finding who is signed in takes a moment as well, so the day is read once more.
-            const result = await ask(body, session, env, clock(env));
+            const result = await finished(ask(body, session, env, clock(env)), ctx);
             return reply(result.status, result.body);
         } catch {
             console.error("server: down");
@@ -151,6 +158,7 @@ export default {
                 env.DB.prepare("DELETE FROM codes WHERE day < ? AND expires <= ?").bind(day, now),
                 env.DB.prepare("DELETE FROM sessions WHERE expires <= ? OR terms <> ?").bind(now, terms),
                 env.DB.prepare("DELETE FROM asks WHERE day < ?").bind(day),
+                env.DB.prepare("DELETE FROM months WHERE until <= ?").bind(now),
                 env.DB.prepare(`DELETE FROM paid WHERE pack = 0 AND until <= ?
                     AND (purchase IS NULL OR until <= ?) AND (day < ? OR today = 0)`)
                     .bind(now, now - 90 * 86400000, day),

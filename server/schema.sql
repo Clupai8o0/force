@@ -34,8 +34,16 @@ CREATE TABLE IF NOT EXISTS paid (
     pack INTEGER NOT NULL,
     looked INTEGER NOT NULL,
     day INTEGER NOT NULL,
-    today INTEGER NOT NULL
+    today INTEGER NOT NULL,
+    deleted INTEGER NOT NULL DEFAULT 0
 );
+
+CREATE TABLE IF NOT EXISTS months (
+    number TEXT PRIMARY KEY,
+    mail TEXT NOT NULL,
+    until INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS months_mail ON months(mail);
 
 CREATE TABLE IF NOT EXISTS packs (
     number TEXT PRIMARY KEY

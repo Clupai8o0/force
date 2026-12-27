@@ -29,6 +29,9 @@ async function authorization(env, now)
     return `Bearer ${signed}.${base64url(new Uint8Array(signature))}`;
 }
 
+// Apple's words for a number it doesn't know or can't read. Its other 404s mean try again.
+const unknown = [4000006, 4000008, 4040001, 4040005, 4040010];
+
 function fault(why)
 {
     console.error(`apple: ${why}`);
@@ -62,11 +65,17 @@ async function request(env, store, path, now, body)
             } catch {
                 throw new Error("down");
             }
-            if (response?.status === 404 && !body) {
-                return { why: "none" };
+            if ((response?.status === 404 || response?.status === 400) && !body) {
+                const code = await response.json().then(value => value?.errorCode, () => null);
+                if (unknown.includes(code)) {
+                    return { why: "none" };
+                }
+            }
+            if (response?.status === 401) {
+                return { ...fault("auth"), shut: true };
             }
             if (response?.status !== 200) {
-                throw new Error(response?.status === 401 ? "auth" : response?.status === 429 ? "limit" : "down");
+                throw new Error(response?.status === 429 ? "limit" : "down");
             }
             if (body) {
                 return {};
@@ -78,7 +87,7 @@ async function request(env, store, path, now, body)
             }
         })()]);
     } catch (error) {
-        return fault(["auth", "limit", "bad"].includes(error?.message) ? error.message : "down");
+        return fault(["limit", "bad"].includes(error?.message) ? error.message : "down");
     } finally {
         signal.removeEventListener("abort", aborted);
     }
@@ -94,7 +103,7 @@ function transaction(signed, product)
     if (!value || typeof value !== "object" || Array.isArray(value)
         || !["transactionId", "originalTransactionId"].every(name => typeof value[name] === "string" && /^\d+$/.test(value[name]))
         || !["bundleId", "productId", "type", "environment"].every(name => typeof value[name] === "string")
-        || (value.appAccountToken !== undefined && (typeof value.appAccountToken !== "string"
+        || (value.appAccountToken && (typeof value.appAccountToken !== "string"
             || !/^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/i.test(value.appAccountToken)))
         || (product === "month" && (!Number.isSafeInteger(value.expiresDate) || value.expiresDate < 0))
         || (value.revocationDate !== undefined && (!Number.isSafeInteger(value.revocationDate) || value.revocationDate < 0))
@@ -109,9 +118,13 @@ export async function purchase(product, number, buyer, env, now, tester)
     const path = product === "month" ? `/inApps/v1/subscriptions/${number}` : `/inApps/v1/transactions/${number}`;
     let store = 0;
     let answer = await request(env, stores[store], path, now);
-    if (answer.why === "none" && tester) {
+    if ((answer.why === "none" || answer.shut) && tester) {
+        const shut = answer.shut;
         store = 1;
         answer = await request(env, stores[store], path, now);
+        if (shut && answer.why === "none") {
+            return { why: "down" };
+        }
     }
     if (answer.why) {
         return answer;
@@ -158,13 +171,13 @@ export async function purchase(product, number, buyer, env, now, tester)
         return { why: "none" };
     }
     const { value, status } = rows[0];
-    if (value.appAccountToken !== undefined && value.appAccountToken.toLowerCase() !== buyer) {
+    if (value.appAccountToken && value.appAccountToken.toLowerCase() !== buyer) {
         return { why: "other" };
     }
     if (value.revocationDate !== undefined || (product === "month" && (status !== 1 || value.expiresDate <= now))) {
         return { why: "over" };
     }
-    if (value.appAccountToken === undefined) {
+    if (!value.appAccountToken) {
         const marked = await request(env, stores[store], `/inApps/v1/transactions/${value.originalTransactionId}/appAccountToken`, now, { appAccountToken: buyer });
         if (marked.why) {
             return marked;

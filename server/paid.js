@@ -63,14 +63,32 @@ async function count(product, value, session, env, now)
     const day = Math.floor(now / 86400000);
     if (product === "month") {
         const locked = await lock(env.SECRET, value.originalTransactionId);
-        await env.DB.prepare(`
-            INSERT INTO paid (mail, purchase, until, month, pack, looked, day, today)
-            SELECT ?, ?, ?, ?, 0, ?, ?, 0 WHERE EXISTS (SELECT 1 FROM sessions WHERE token = ? AND mail = ?)
-            ON CONFLICT(mail) DO UPDATE SET purchase = excluded.purchase,
-                until = MAX(paid.until, excluded.until),
-                month = CASE WHEN excluded.until > paid.until THEN excluded.month ELSE paid.month END,
-                looked = excluded.looked
-        `).bind(session.mail, locked, value.expiresDate, size, now, day, session.token, session.mail).run();
+        const number = await scramble(env.SECRET, "month", value.originalTransactionId);
+        const end = value.expiresDate;
+        const signed = "EXISTS (SELECT 1 FROM sessions WHERE token = ? AND mail = ?)";
+        const [, , , held] = await env.DB.batch([
+            // A month nobody was given yet. What is left of the one before goes, unless another subscription still runs.
+            env.DB.prepare(`
+                INSERT INTO paid (mail, purchase, until, month, pack, looked, day, today)
+                SELECT ?, NULL, ?, ?, 0, 0, ?, 0
+                WHERE NOT EXISTS (SELECT 1 FROM months WHERE number = ? AND until >= ?) AND ${signed}
+                ON CONFLICT(mail) DO UPDATE SET until = MAX(paid.until, excluded.until),
+                    month = excluded.month + CASE WHEN EXISTS (SELECT 1 FROM months WHERE mail = excluded.mail AND number <> ? AND until > ?)
+                        THEN paid.month ELSE 0 END
+            `).bind(session.mail, end, size, day, number, end, session.token, session.mail, number, now),
+            env.DB.prepare(`
+                INSERT INTO months (number, mail, until) SELECT ?, ?, ? WHERE ${signed}
+                ON CONFLICT(number) DO UPDATE SET mail = excluded.mail, until = excluded.until WHERE excluded.until > months.until
+            `).bind(number, session.mail, end, session.token, session.mail),
+            env.DB.prepare(`
+                UPDATE paid SET purchase = ?, looked = ? WHERE mail = ? AND ${signed}
+                    AND EXISTS (SELECT 1 FROM months WHERE number = ? AND mail = ?)
+            `).bind(locked, now, session.mail, session.token, session.mail, number, session.mail),
+            env.DB.prepare("SELECT mail FROM months WHERE number = ?").bind(number)
+        ]);
+        if (held.results[0] && held.results[0].mail !== session.mail) {
+            return failure("other");
+        }
     } else {
         const number = await scramble(env.SECRET, "pack", value.transactionId);
         await env.DB.batch([
@@ -103,11 +121,12 @@ async function check(product, number, session, env, now)
     return count(product, value, session, env, now);
 }
 
-// Null when the month may be counted on as it is kept: it is under way, there is none, or Apple was asked and has said.
+// Null when the month may be counted on as it is kept: it is under way, there is none, a month brings nothing now, or
+// Apple was asked and has said.
 async function renew(session, env, now, wait)
 {
     const kept = await row(session, env);
-    if (!kept?.purchase || kept.until > now || (wait && kept.looked >= kept.until && kept.looked > now - 3600000)) {
+    if (!limit(env.MONTH_ASKS) || !kept?.purchase || kept.until > now || (wait && kept.looked >= kept.until && kept.looked > now - 3600000)) {
         return null;
     }
     const result = await check("month", await unlock(env.SECRET, kept.purchase), session, env, now);
@@ -121,7 +140,8 @@ async function renew(session, env, now, wait)
 
 export async function paid(body, session, env, now)
 {
-    if (await allowsHash(session.mail, env, env.FREE ?? "")) {
+    const free = await allowsHash(session.mail, env, env.FREE ?? "");
+    if (free && !body?.product && !body?.purchase) {
         return { status: 200, body: { free: true } };
     }
     if (!body || ((body.product !== undefined || body.purchase !== undefined)
@@ -134,6 +154,9 @@ export async function paid(body, session, env, now)
     }
     if (!await exists(session, env)) {
         return failure("out");
+    }
+    if (free) {
+        return { status: 200, body: { free: true } };
     }
     const kept = await row(session, env);
     const running = kept && kept.until > (env.now?.() ?? Date.now());
@@ -156,18 +179,18 @@ export async function take(session, env, now)
     const month = await env.DB.prepare(`
         UPDATE paid SET month = month - 1, day = ?, today = CASE WHEN day = ? THEN today + 1 ELSE 1 END
         WHERE mail = ? AND until > ? AND month > 0 AND (day <> ? OR today < ?) AND ? > 0
-            AND EXISTS (SELECT 1 FROM sessions WHERE token = ? AND mail = ?) RETURNING until
+            AND EXISTS (SELECT 1 FROM sessions WHERE token = ? AND mail = ?) RETURNING until, deleted
     `).bind(day, day, session.mail, now, day, each, each, session.token, session.mail).first();
     if (month) {
-        return { source: "month", until: month.until };
+        return { source: "month", until: month.until, deleted: month.deleted };
     }
     const pack = await env.DB.prepare(`
         UPDATE paid SET pack = pack - 1, day = ?, today = CASE WHEN day = ? THEN today + 1 ELSE 1 END
         WHERE mail = ? AND pack > 0 AND (day <> ? OR today < ?) AND ? > 0
-            AND EXISTS (SELECT 1 FROM sessions WHERE token = ? AND mail = ?) RETURNING mail
+            AND EXISTS (SELECT 1 FROM sessions WHERE token = ? AND mail = ?) RETURNING deleted
     `).bind(day, day, session.mail, day, each, each, session.token, session.mail).first();
     if (pack) {
-        return { source: "pack" };
+        return { source: "pack", deleted: pack.deleted };
     }
     if (!await exists(session, env)) {
         return failure("out");
@@ -176,11 +199,11 @@ export async function take(session, env, now)
     return failure(kept && ((kept.until > now && kept.month > 0) || kept.pack > 0) ? "day" : "pay");
 }
 
+// Signing out meanwhile changes nothing here. Deleting the account does: `deleted` has gone up.
 export async function giveBack(taken, session, env)
 {
     await env.DB.prepare(`
-        UPDATE paid SET ${taken.source} = ${taken.source} + 1 WHERE mail = ?
+        UPDATE paid SET ${taken.source} = ${taken.source} + 1 WHERE mail = ? AND deleted = ?
             ${taken.source === "month" ? "AND until = ?" : ""}
-            AND EXISTS (SELECT 1 FROM sessions WHERE token = ? AND mail = ?)
-    `).bind(session.mail, ...(taken.source === "month" ? [taken.until] : []), session.token, session.mail).run();
+    `).bind(session.mail, taken.deleted, ...(taken.source === "month" ? [taken.until] : [])).run();
 }

@@ -34,7 +34,8 @@ export async function ask(body, session, env, now)
     const options = {
         key,
         effort: "medium",
-        seconds: 55,
+        // Apple may have been asked first, and the phone hangs up at 60.
+        seconds: Math.max(1, 55 - Math.ceil(((env.now?.() ?? Date.now()) - now) / 1000)),
         fetch: env.fetch ?? ((...args) => globalThis.fetch(...args))
     };
     const model = by === "claude" ? env.CLAUDE_MODEL : env.GPT_MODEL;
