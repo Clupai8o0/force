@@ -225,9 +225,9 @@ two buttons and the talk are not shown:
   - `Delete account` asks once more in its own place: it becomes `Delete it for good`, with `This takes your
     account off Force's server and signs out every phone. Your list stays on this phone.` in `ink2` over it. Leaving
     Settings puts it back.
-  - While either is under way both do nothing. If it can't be done: `Couldn't reach Force's server.` in `ink2`, and
+  - While either is under way its button reads `One moment…` and both do nothing. If it can't be done: `Couldn't reach Force's server.` in `ink2`, and
     the phone stays signed in. Leaving Settings takes the line away.
-  - The server has answered an ask with `out`, and no ask since has had a model's answer: `Force's server signed
+  - The server has answered an ask with `out`, and has not passed on a model's answer since: `Force's server signed
     this phone out.` in `ink2` and the button `Sign in`, in place of all of that. The person can sign in again from
     there without signing out first. It is known only while the app is open.
   - With a key saved as well, under `Signed in`: `Your own key is used while one is saved.` in `ink2`.

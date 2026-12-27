@@ -9,6 +9,8 @@ enum Keys
     @Observable final class Account
     {
         var busy = false
+        /// Whether what is ending is the account, not only this phone's sign-in.
+        var deleting = false
         var failed = false
     }
 
@@ -127,6 +129,7 @@ enum Keys
             return nil
         }
         account.busy = true
+        account.deleting = deleting
         account.failed = false
         defer { account.busy = false }
         signingIn += 1
@@ -136,13 +139,13 @@ enum Keys
             return false
         }
         let ended = if deleting { await server.forget(token) } else { await server.leave(token) }
-        guard ended else {
-            account.failed = true
-            return false
-        }
         // A sign-in that finished while this request was away belongs to another session.
         guard attempt == signingIn || read("server") == token else {
             return nil
+        }
+        guard ended else {
+            account.failed = true
+            return false
         }
         let status = SecItemDelete(query("server") as CFDictionary)
         guard status == errSecSuccess || status == errSecItemNotFound else {
@@ -182,8 +185,8 @@ enum Keys
         if let server, let token = read("server") {
             let version = generation
             return server.models(token).map { model in
-                EngineModel(name: model.name) { system, user in
-                    let current = await MainActor.run { !account.busy && generation == version }
+                EngineModel(name: model.name, server: true) { system, user in
+                    let current = await MainActor.run { generation == version }
                     guard current else {
                         withUnsafeCurrentTask { $0?.cancel() }
                         throw ModelError("timeout", server: true)

@@ -26,6 +26,10 @@ class Account(
     val signedIn: Boolean get() = keys.has(name)
     var ending = false
         private set
+
+    /** Whether what is ending is the account, not only this phone's sign-in. */
+    var deleting = false
+        private set
     var failed = false
         private set
 
@@ -58,10 +62,12 @@ class Account(
         if (ending) {
             return
         }
+        // Counted before anything else: a sign-in can be saved while the screen is told.
+        val at = saves
         ending = true
+        this.deleting = deleting
         failed = false
         changed(false)
-        val at = saves
         work.execute {
             // A sign-in that landed since the tap is not the one the person was looking at. It is left alone.
             val newer = saves != at

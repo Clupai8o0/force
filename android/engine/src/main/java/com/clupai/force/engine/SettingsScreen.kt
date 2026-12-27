@@ -82,11 +82,22 @@ internal class SettingsScreen(
 
         fun refresh() {
             val here = account.signedIn && !app.desk.signedOut
+            // The question was about the sign-in that is gone. The next one is asked about again.
+            if (!here) {
+                confirming = false
+            }
             state.setText(if (here) R.string.signed_in else if (account.signedIn) R.string.signed_out else R.string.sign_in_help)
             own.visibility = if (here && app.keys.own) VISIBLE else GONE
             open.visibility = if (here) GONE else VISIBLE
             warning.say(if (here && confirming) R.string.delete_account_help else null)
-            delete.setText(if (confirming) R.string.delete_for_good else R.string.delete_account)
+            out.setText(if (account.ending && !account.deleting) R.string.one_moment else R.string.sign_out)
+            delete.setText(
+                when {
+                    account.ending && account.deleting -> R.string.one_moment
+                    confirming -> R.string.delete_for_good
+                    else -> R.string.delete_account
+                },
+            )
             for (button in listOf(out, delete)) {
                 button.visibility = if (here) VISIBLE else GONE
                 button.isEnabled = !account.ending

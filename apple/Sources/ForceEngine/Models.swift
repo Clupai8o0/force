@@ -15,11 +15,14 @@ public struct ModelError: Error, Equatable, Sendable
 public struct EngineModel: Sendable
 {
     public let name: String
+    /// Asked through Force's server, not with a key of the person's own.
+    public let server: Bool
     public let ask: @Sendable (_ system: String, _ user: String) async throws -> String
 
-    public init(name: String, ask: @escaping @Sendable (_ system: String, _ user: String) async throws -> String)
+    public init(name: String, server: Bool = false, ask: @escaping @Sendable (_ system: String, _ user: String) async throws -> String)
     {
         self.name = name
+        self.server = server
         self.ask = ask
     }
 }

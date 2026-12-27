@@ -164,7 +164,7 @@ class Desk(
                 main.execute { rest() }
                 return@execute
             }
-            val answer = calledOffAfter(left) { available ->
+            val (answer, server) = calledOffAfter(left) { available ->
                 if (span == null) {
                     Engine.line(about, available)
                 } else {
@@ -176,7 +176,7 @@ class Desk(
                 if (started == generation) {
                     pending.remove(sent)
                     answers[sent] = answer
-                    heard(answer)
+                    heard(answer, server)
                     onChange()
                 }
                 rest()
@@ -203,13 +203,13 @@ class Desk(
             sent()
             val started = generation
             asks.execute {
-                val answer = calledOffAfter(left) { available -> Engine.talk(now, message, earlier, available) }
+                val (answer, server) = calledOffAfter(left) { available -> Engine.talk(now, message, earlier, available) }
                 main.execute {
                     entries.add(Entry.Back(answer))
                     talking = false
                     // Signed in again since, an old no is not about this sign-in.
                     if (started == generation) {
-                        heard(answer)
+                        heard(answer, server)
                     }
                     onChange()
                     rest()
@@ -221,9 +221,12 @@ class Desk(
         return true
     }
 
-    private fun heard(answer: Answer) {
+    // An answer that came with the person's own key says nothing about the sign-in.
+    private fun heard(answer: Answer, server: Boolean) {
         if (answer.from == "model") {
-            signedOut = false
+            if (server) {
+                signedOut = false
+            }
         } else if (answer.why.orEmpty().split(", ").contains("server: out")) {
             signedOut = true
         }
@@ -236,9 +239,10 @@ class Desk(
 
     // A call the phone cut short looks like a model that is down. The next model would be paid for an
     // answer nobody is looking at, so the ask is called off, and the engine asks nobody else.
-    private fun calledOffAfter(left: Long, ask: (List<Model>) -> Answer): Answer {
+    // With the answer comes whether it was asked for through the server.
+    private fun calledOffAfter(left: Long, ask: (List<Model>) -> Answer): Pair<Answer, Boolean> {
         val available = models().map { model ->
-            Model(model.name) { system, user ->
+            Model(model.name, model.server) { system, user ->
                 try {
                     model.ask(system, user)
                 } catch (error: Exception) {
@@ -250,7 +254,7 @@ class Desk(
             }
         }
         return try {
-            ask(available)
+            ask(available) to available.any { it.server }
         } finally {
             // The mark is this ask's alone. The thread goes on to other asks.
             Thread.interrupted()

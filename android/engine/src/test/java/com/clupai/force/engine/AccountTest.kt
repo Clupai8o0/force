@@ -163,6 +163,8 @@ class AccountTest {
         account.end(deleting = false)
         assertTrue(account.ending)
         account.end(deleting = true)
+        // The button that reads One moment… is still the one that was tapped.
+        assertFalse(account.deleting)
         reply = { Reply(200, "{}") }
         work.next()
         assertEquals(sent("leave" to "made-up-token"), calls)
@@ -194,6 +196,31 @@ class AccountTest {
         assertFalse(account.ending)
         assertEquals("new-token", keys.read(SIGN_IN))
         assertEquals(listOf(true, false), landings)
+    }
+
+    @Test
+    fun aSignInThatLandsWhileTheTapIsBeingShownIsLeftAlone() {
+        account().signIn("old-token")
+        val work = Held()
+        var land = {}
+        val account = Account(server, keys, work, now) { land() }
+        val door = account.door()
+        door.agree()
+        door.send("someone@example.invalid")
+        work.next()
+        door.enter("123456")
+        calls.clear()
+        reply = { Reply(200, """{"token":"new-token"}""") }
+        land = {
+            land = {}
+            work.next()
+        }
+        account.end(deleting = true)
+        work.next()
+        work.next()
+        assertEquals(sent("session" to null, "leave" to "old-token"), calls)
+        assertEquals("new-token", keys.read(SIGN_IN))
+        assertTrue(account.signedIn)
     }
 
     @Test

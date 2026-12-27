@@ -17,7 +17,8 @@ import org.json.JSONTokener
 
 class ModelException(val why: String, val server: Boolean = false) : Exception(why)
 
-class Model(val name: String, val ask: (system: String, user: String) -> String)
+/** `server`: asked through Force's server, not with a key of the person's own. */
+class Model(val name: String, val server: Boolean = false, val ask: (system: String, user: String) -> String)
 
 data class Reply(val status: Int, val body: String)
 

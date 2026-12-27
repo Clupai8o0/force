@@ -98,7 +98,7 @@ public struct Server: Sendable
     public func models(_ token: String) -> [EngineModel]
     {
         ["claude", "gpt"].map { name in
-            EngineModel(name: name) { _, user in
+            EngineModel(name: name, server: true) { _, user in
                 try await call("ask", body: ["by": name, "message": user], token: token) { answer in
                     if let why = answer["why"] {
                         // A word that is not one of these says nothing about a model. The answer can't be read.

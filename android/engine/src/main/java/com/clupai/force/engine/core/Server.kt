@@ -103,7 +103,7 @@ class Server private constructor(val address: String, private val fetcher: Fetch
 
     /** `current` is looked at before each request. Once it says no, the ask is called off and nothing is sent. */
     fun models(token: String, current: () -> Boolean = { true }): List<Model> = listOf("claude", "gpt").map { name ->
-        Model(name) { _, user ->
+        Model(name, server = true) { _, user ->
             if (!current()) {
                 throw ModelException("timeout", server = true)
             }

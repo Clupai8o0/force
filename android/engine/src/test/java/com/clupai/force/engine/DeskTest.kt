@@ -778,6 +778,22 @@ class DeskTest {
     }
 
     @Test
+    fun anAnswerWithAKeyOfOnesOwnSaysNothingOfTheSignIn() {
+        viaServer { Reply(401, "{}") }
+        val desk = desk()
+        desk.front()
+        assertTrue(desk.signedOut)
+        available = listOf(Model("claude") { _, _ -> reply })
+        desk.forget()
+        desk.front()
+        assertEquals("model", desk.line.answer().from)
+        assertTrue(desk.signedOut)
+        assertTrue(desk.ask("Why?"))
+        assertEquals(2, desk.talk.size)
+        assertTrue(desk.signedOut)
+    }
+
+    @Test
     fun aNoFromBeforeSigningInAgainIsNotAboutThisSignIn() {
         viaServer { Reply(401, "{}") }
         val main = Held()

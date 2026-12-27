@@ -17,6 +17,7 @@ struct EngineSettingsView: View
 
     private var busy: Bool { Keys.account.busy }
     private var failed: Bool { Keys.account.failed }
+    private var here: Bool { signedIn && !desk.signedOut }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -89,6 +90,12 @@ struct EngineSettingsView: View
         .onReceive(NotificationCenter.default.publisher(for: Keys.signedInChanged)) { _ in
             signedIn = Keys.signedIn
         }
+        .onChange(of: here) { _, here in
+            // The question was about the sign-in that is gone. The next one is asked about again.
+            if !here {
+                deleting = false
+            }
+        }
         .onChange(of: failed, initial: true) { _, failed in
             if failed {
                 AccessibilityNotification.Announcement("Couldn't reach Force's server.").post()
@@ -115,20 +122,20 @@ struct EngineSettingsView: View
             Text("Sign in")
                 .font(Face.title)
                 .accessibilityAddTraits(.isHeader)
-            if signedIn, !desk.signedOut {
+            if here {
                 Text("Signed in")
                     .foregroundStyle(Ash.ink2)
                 if own {
                     Text("Your own key is used while one is saved.")
                         .foregroundStyle(Ash.ink2)
                 }
-                Button("Sign out") { end(false) }
+                Button(busy && !Keys.account.deleting ? "One moment…" : "Sign out") { end(false) }
                     .buttonStyle(QuietButton())
                     .disabled(busy)
                 if deleting {
                     Text("This takes your account off Force's server and signs out every phone. Your list stays on this phone.")
                         .foregroundStyle(Ash.ink2)
-                    Button("Delete it for good") { end(true) }
+                    Button(busy && Keys.account.deleting ? "One moment…" : "Delete it for good") { end(true) }
                         .buttonStyle(QuietButton())
                         .disabled(busy)
                 } else {

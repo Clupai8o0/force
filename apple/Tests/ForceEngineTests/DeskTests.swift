@@ -642,6 +642,23 @@ struct DeskTests
         #expect(desk.talk.count == 2)
     }
 
+    @Test func anAnswerWithAKeyOfOnesOwnSaysNothingOfTheSignIn() async throws
+    {
+        let record = try record()
+        var models = try viaServer(Held(Reply(status: 401, body: Data())))
+        let desk = Desk(read: { .record(record) }, models: { models })
+        try await finish(desk.front())
+        #expect(desk.signedOut)
+        models = [EngineModel(name: "claude") { _, _ in "Floss was left open on Wednesday and Thursday." }]
+        desk.forget()
+        try await finish(desk.front())
+        #expect(try answer(desk.line).from == "model")
+        #expect(desk.signedOut)
+        try await finish(desk.ask("Why?"))
+        #expect(desk.talk.count == 2)
+        #expect(desk.signedOut)
+    }
+
     @Test func aNoFromBeforeSigningInAgainIsNotAboutThisSignIn() async throws
     {
         let record = try record()

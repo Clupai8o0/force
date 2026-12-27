@@ -136,7 +136,7 @@ public final class Desk
             }
             asking.remove(sent)
             answers[sent] = answer
-            heard(answer)
+            heard(answer, models)
         }
     }
 
@@ -199,7 +199,7 @@ public final class Desk
             talking = false
             // Signed in again since, an old no is not about this sign-in.
             if call == generation {
-                heard(answer)
+                heard(answer, models)
             }
         }
         // Today is showing, so a list that changed gets its line as it would on coming to the front.
@@ -207,10 +207,13 @@ public final class Desk
         return task
     }
 
-    private func heard(_ answer: Answer)
+    // An answer that came with the person's own key says nothing about the sign-in.
+    private func heard(_ answer: Answer, _ models: [EngineModel])
     {
         if answer.from == "model" {
-            signedOut = false
+            if models.contains(where: \.server) {
+                signedOut = false
+            }
         } else if (answer.why ?? "").components(separatedBy: ", ").contains("server: out") {
             signedOut = true
         }
@@ -228,7 +231,7 @@ public final class Desk
     {
         let left = aways
         return models.map { model in
-            EngineModel(name: model.name) { [weak self] system, user in
+            EngineModel(name: model.name, server: model.server) { [weak self] system, user in
                 do {
                     return try await model.ask(system, user)
                 } catch {
