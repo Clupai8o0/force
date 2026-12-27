@@ -220,7 +220,7 @@ struct EngineSettingsView: View
                         .disabled(till.busy)
                 } else if let paid = till.paid {
                     AsksLeft(paid: paid)
-                    Text("An ask is one question to Claude or GPT. Opening the app, a review and a talk each use one, and now and then two.")
+                    Text("An ask is one question to Claude or GPT. Opening the app, a review and a talk each use one, and now and then more.")
                     if paid.monthSize > 0 || paid.packSize > 0 {
                         Button("Buy asks", action: buy)
                             .buttonStyle(QuietButton())

@@ -1,4 +1,42 @@
-# Handoff, 27 Dec 2026, afternoon: each person pays (D52)
+# Handoff, 27 Dec 2026, evening: paying is built (D53)
+
+Branch `mc/continue-app-testing-phones-server`. `main` and GitHub are at `571e026`. **Everything after it is not pushed**, the
+repo is public, so ask first. Nothing is deployed, no build has a server's address, and both numbers of asks are `0`, so
+nothing is sold.
+
+**Done**
+- A month and packs, sold on the iPhone, used on both phones (`spec/SERVER.md`, `ENGINE.md` Buying asks, `SCREENS.md`). The server
+  asks Apple about each purchase. `./force server --pay` plays it here with a made-up Apple.
+- **iPhone simulator, by hand, with Xcode's made-up shop:** a pack, a month, a renewal, closing Apple's sheet, a parent's yes later, the
+  server silent as it was bought and then `Try again`, Restore with nothing and closed, Manage subscription, Settings, delete and
+  sign in again, the largest text.
+- **Android emulator:** signing in with no asks, a pack and a month bought elsewhere, the delete words. The server silent was not waited
+  out on screen there (60 seconds); a test covers it.
+- Found by that and fixed: a purchase the server missed was not told again for a while, as the App Store's own list left it out.
+- Checks: `./force check`, Android 655 tests with and without an address, the server broken on purpose in 30 ways and each noticed,
+  6,000 random histories with no mismatch.
+- Reviews: GPT-6.3 Astra at high effort, on every round, and an Opus agent on the server. Built by GPT-6.1 Sol; Claude the
+  rules, the joining, the screens and the fixes.
+
+**Looked at and left as it is**
+- With two subscriptions on one account only the last one told is asked about at its end (in `SERVER.md`).
+- One ask can go from a pack and not the month, or not come back, when a month ends or a second one lands in that very moment.
+- Delete words on one phone can be older than a pack bought on another in the same minute.
+- In `./force server --pay` a renewal looks like a second subscription, so its asks add up. With the real Apple it is one.
+
+**Never tried:** a real server, a real email, a real model's answer, a real phone signed in, the real App Store.
+
+**Left, in order**
+1. Owner: push or merge?
+2. Owner: the steps on the checklist, the same as in `plans/engine-server.md` and `plans/engine-paying.md`. First Apple's yes to Screen Time and
+   a server with the owner's address alone, to read real answers and see what one costs. Then the price and the numbers.
+3. A privacy page, terms of use, and how Apple's reviewer gets in. Not written.
+
+Traps for whoever goes on: the two about buying in `CLAUDE.md`. Guardrails: g127 (whose process is it), g146 (shared simulator).
+
+---
+
+# Earlier handoff, 27 Dec 2026, afternoon: each person pays (D52)
 
 Branch `mc/continue-app-testing-phones-server`. Everything up to `571e026` is on `main`, pushed (27 Dec 2026, the owner's
 word). The commit with this handoff is not: it is the decision and a plan, no code. The repo is public, so ask first.

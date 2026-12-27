@@ -242,7 +242,7 @@ two buttons and the talk are not shown:
   - What is left, a line each: `63 asks left until 27 January.` while a month is running, and `40 asks left from packs.` when
     there are any. One is `1 ask left …`. With no month and nothing from packs: `You have no asks.`
   - The day is by the phone's own clock and time zone, written as under the weekday on Today: `27 January`. The year is not said.
-  - `An ask is one question to Claude or GPT. Opening the app, a review and a talk each use one, and now and then two.`
+  - `An ask is one question to Claude or GPT. Opening the app, a review and a talk each use one, and now and then more.`
   - iPhone: a quiet button, `Buy asks`, which opens Buying asks. With `sizes` both `0` it is not there. While a month is running,
     under it, `Manage subscription`, which opens Apple's own sheet.
   - Android: `More can be bought in Force Engine on an iPhone, with the same sign-in.`

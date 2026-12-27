@@ -233,15 +233,16 @@ public final class Till
         }
     }
 
-    private func tell(_ purchase: Purchase, _ token: String, _ generation: Int) async
+    /// Whether the server gave an answer that asking again won't change.
+    @discardableResult private func tell(_ purchase: Purchase, _ token: String, _ generation: Int) async -> Bool
     {
         guard current(token, generation) else {
-            return
+            return false
         }
         do {
             let answer = try await server.paid(token, purchase)
             guard current(token, generation) else {
-                return
+                return false
             }
             show(answer)
             counted += 1
@@ -251,9 +252,10 @@ public final class Till
                 problemAt = nil
             }
             await finish(purchase)
+            return true
         } catch {
             guard current(token, generation) else {
-                return
+                return false
             }
             troubled = purchase
             problemAt = action == .restore ? .restore : (purchase.product == .month ? .month : .pack)
@@ -261,10 +263,13 @@ public final class Till
             case "over":
                 problem = .over
                 await finish(purchase)
+                return true
             case "out":
                 signedOut = true
                 problem = .out
-            case "other": problem = .other
+            case "other":
+                problem = .other
+                return true
             case "none": problem = Problem.none
             default:
                 problem = .down
@@ -274,6 +279,7 @@ public final class Till
                     failed = true
                 }
             }
+            return false
         }
     }
 
@@ -302,10 +308,11 @@ public final class Till
         }
         if current(token, generation), let paid, !paid.free, paid.until == nil || newly || action == .restore {
             let running = await store.runningMonth()
+            var settled = true
             for purchase in running where purchase.product == .month && told.insert(purchase).inserted {
-                await tell(purchase, token, generation)
+                settled = await tell(purchase, token, generation) && settled
             }
-            if current(token, generation) {
+            if current(token, generation), settled {
                 newly = false
             }
         }

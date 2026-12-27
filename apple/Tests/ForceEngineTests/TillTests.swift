@@ -342,6 +342,31 @@ private actor Count
         #expect(till.problem == nil)
     }
 
+    @Test func aRunningMonthNotHeardAfterSigningInIsToldAgainAtTheNextLook() async throws
+    {
+        let fetch = ServerFetch(Array(repeating: PaidTests.body, count: 8))
+        let shop = TestShop()
+        shop.running = [month]
+        let tries = Count()
+        let sending: Fetcher = { request in
+            if try Models.object(#require(request.httpBody))["purchase"] != nil {
+                await tries.add()
+                if await tries.value == 1 {
+                    throw URLError(.timedOut)
+                }
+            }
+            return try await fetch.fetch(request)
+        }
+        let till = Till(try #require(Server("https://force.example", fetch: sending)), store: shop.store, token: { "made-up-token" })
+        try await finish(till.accountChanged())
+        #expect(await tries.value == 1)
+        try await finish(till.refresh())
+        #expect(await tries.value == 2)
+        #expect(till.problem == nil)
+        try await finish(till.refresh())
+        #expect(await tries.value == 2)
+    }
+
     @Test func restoreDoesNotSayNothingWhenTheServerWasNotReached() async throws
     {
         let shop = TestShop()

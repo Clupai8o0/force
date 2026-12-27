@@ -51,7 +51,7 @@
     <string name="pack_asks" tools:ignore="PluralsCandidate">%1$d asks left from packs.</string>
     <string name="pack_ask_one" tools:ignore="PluralsCandidate">%1$d ask left from packs.</string>
     <string name="no_asks">You have no asks.</string>
-    <string name="asks_help">An ask is one question to Claude or GPT. Opening the app, a review and a talk each use one, and now and then two.</string>
+    <string name="asks_help">An ask is one question to Claude or GPT. Opening the app, a review and a talk each use one, and now and then more.</string>
     <string name="asks_iphone">More can be bought in Force Engine on an iPhone, with the same sign-in.</string>
     <string name="try_again">Try again</string>
     <string name="own_key_used">Your own key is used while one is saved.</string>
