@@ -130,7 +130,8 @@ struct EnginePage<Content: View>: View
             .padding(.bottom, 16)
             .frame(maxWidth: .infinity, alignment: .top)
         }
-        .scrollBounceBehavior(.basedOnSize)
+        // Not .scrollBounceBehavior(.basedOnSize): it measures without the keyboard, and what is under it can't be reached.
+        .scrollDismissesKeyboard(.interactively)
         .background(Ash.bg.ignoresSafeArea())
         .toolbarBackground(Ash.bg, for: .navigationBar)
         .toolbarBackground(.visible, for: .navigationBar)

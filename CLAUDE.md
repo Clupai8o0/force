@@ -117,6 +117,8 @@ Not decided? Ask, or write it under "Open" below. Don't build it quietly.
   and nothing stops it from outside. Asking for it again while it stands opens the same trap: one at a time.
 - **Android:** a screen that is closing can get its `onStop` after the next one has started. That is not the
   app leaving. `MainActivity` tells by whether it is still the one listening to `Desk`.
+- **iPhone:** `.scrollBounceBehavior(.basedOnSize)` stops a page scrolling when it only runs over because the
+  keyboard is up, so what is under the keyboard can't be reached. Force Engine's pages leave it out.
 - **Force Engine:** a review's screen never asks by being shown. Only the tap does, and `Desk` keeps the list
   that tap read. A screen that asks on appear pays again each time the phone brings it back.
 

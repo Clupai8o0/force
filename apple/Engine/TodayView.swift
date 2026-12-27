@@ -7,6 +7,7 @@ struct TodayView: View
     let desk: Desk
     let show: (EngineScreen) -> Void
     @State private var words = ""
+    @FocusState private var writing: Bool
 
     private var date: Date {
         let day = if case .record(let record) = desk.listed {
@@ -97,12 +98,15 @@ struct TodayView: View
                 .font(Face.body)
                 .textFieldStyle(.plain)
                 .lineLimit(1...5)
+                .focused($writing)
                 .padding(12)
                 .frame(minHeight: Face.target)
                 .background(Ash.bg2, in: RoundedRectangle(cornerRadius: 12))
             Button("Ask") {
                 if desk.ask(words) != nil {
                     words = ""
+                    // The answer lands where the keyboard is.
+                    writing = false
                 }
             }
             .buttonStyle(WideButton())

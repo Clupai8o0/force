@@ -169,7 +169,8 @@ The one screen it opens on. Everything scrolls together.
   wrapping. Under it a text box, 17, `bg2`, growing to five rows, showing `Ask about your days` in `ink3`
   while empty. Under the box one wide button, `Ask`. It does nothing while the box is empty. Tapped, your
   words join the talk, the box empties, and `Asking…` shows in `ink2` until the answer takes its place. An
-  answer with no words is a note alone. The talk is gone when the app is closed.
+  answer with no words is a note alone. The talk is gone when the app is closed. On the iPhone `Ask` also closes
+  the keyboard, which would cover the answer, and so does pulling the page down.
 - At the bottom, quiet text buttons: `What is sent`, `Settings`.
 
 **The note**, 15 in `ink2`, under words that are not a model's. It starts `From your record.` under a line
