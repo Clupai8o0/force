@@ -135,10 +135,19 @@ public final class Till
 
     @discardableResult public func loadPrices() -> Task<Void, Never>?
     {
-        guard !busy, token() != nil else {
+        guard token() != nil else {
             return nil
         }
         return enqueue(.prices)
+    }
+
+    /// Buying asks opened. What a tap there ended with last time is old. A purchase still to be counted is not.
+    public func opened()
+    {
+        if !busy, [.waiting, .store, .over, .empty].contains(problem) {
+            problem = nil
+            problemAt = nil
+        }
     }
 
     @discardableResult public func buy(_ product: Product) -> Task<Void, Never>?
@@ -209,10 +218,8 @@ public final class Till
                 return
             }
             paid = nil
-            failed = true
-            if (error as? ModelError)?.why == "out" {
-                signedOut = true
-            }
+            signedOut = (error as? ModelError)?.why == "out"
+            failed = !signedOut
         }
     }
 
@@ -228,6 +235,10 @@ public final class Till
             }
             show(answer)
             counted += 1
+            if action == .refresh {
+                problem = nil
+                problemAt = nil
+            }
             await store.finish(purchase)
         } catch {
             guard current(token, generation) else {
@@ -269,17 +280,21 @@ public final class Till
 
     private func run(_ event: Event, _ token: String, _ generation: Int) async
     {
+        // Only a tap takes the last one's words away. The app comes to the front again as Apple's sheet closes, and that
+        // look must not wipe what the sheet ended with.
         switch event {
-        case .prices: break
-        default:
+        case .buy, .restore:
             problem = nil
             problemAt = nil
+        default: break
         }
         switch event {
         case .refresh:
             action = .refresh
             await standing(token, generation)
-            _ = await again(token, generation)
+            if !signedOut {
+                _ = await again(token, generation)
+            }
         case .update(let purchase):
             action = .refresh
             await tell(purchase, token, generation)
@@ -321,8 +336,12 @@ public final class Till
                     return
                 }
                 await standing(token, generation)
-                let told = await again(token, generation)
-                if current(token, generation), told == 0 {
+                guard current(token, generation) else {
+                    return
+                }
+                if signedOut {
+                    problem = .out
+                } else if await again(token, generation) == 0, current(token, generation) {
                     problem = .empty
                 }
             } catch {

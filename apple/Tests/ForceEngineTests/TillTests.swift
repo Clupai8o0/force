@@ -56,6 +56,16 @@ import Testing
     }
 }
 
+private actor Count
+{
+    var value = 0
+
+    func add()
+    {
+        value += 1
+    }
+}
+
 @MainActor struct TillTests
 {
     private let pack = Till.Purchase(.pack, "123")
@@ -136,7 +146,6 @@ import Testing
         #expect(till.busy)
         #expect(till.buy(.pack) == nil)
         #expect(till.restore() == nil)
-        #expect(till.loadPrices() == nil)
         try await fetch.until(2)
         #expect(shop.marks == [buyer])
         #expect(shop.finished.isEmpty)
@@ -228,6 +237,68 @@ import Testing
             #expect(await fetch.calls.count == 1)
             #expect(shop.finished.isEmpty)
         }
+    }
+
+    // Apple's sheet closing brings the app to the front, and that asks how it stands again.
+    @Test func comingToTheFrontAfterApplesSheetKeepsItsWords() async throws
+    {
+        for result in [Till.Bought.waiting, .unverified] {
+            let fetch = ServerFetch([Self.noMonth, Self.noMonth, PaidTests.body])
+            let shop = TestShop()
+            shop.bought = result
+            let till = try till(fetch, shop)
+            try await finish(till.refresh())
+            try await finish(till.loadPrices())
+            let buying = till.buy(.pack)
+            till.refresh()
+            try await finish(buying)
+            #expect(till.problem != nil)
+            #expect(till.problemAt == .pack)
+            // The yes came later, and the App Store sent the purchase.
+            try await finish(till.updated(pack))
+            #expect(till.problem == nil)
+            #expect(till.problemAt == nil)
+            #expect(shop.finished == [pack])
+        }
+    }
+
+    @Test func openingBuyingClearsOldWordsButNotAPurchaseStillToBeCounted() async throws
+    {
+        let shop = TestShop()
+        shop.bought = .waiting
+        let till = try till(ServerFetch([Self.noMonth]), shop)
+        try await finish(till.refresh())
+        try await finish(till.loadPrices())
+        try await finish(till.buy(.pack))
+        till.opened()
+        #expect(till.problem == nil)
+        shop.bought = .purchase(pack)
+        try await finish(till.buy(.pack))
+        #expect(till.problem == .down)
+        till.opened()
+        #expect(till.problem == .down)
+        #expect(till.problemAt == .pack)
+    }
+
+    @Test func signedOutIsNotAServerThatCannotBeReachedAndNothingIsTold() async throws
+    {
+        let shop = TestShop()
+        shop.unfinished = [pack]
+        let calls = Count()
+        let sending: Fetcher = { _ in
+            await calls.add()
+            return Reply(status: 401, body: Data())
+        }
+        let server = try #require(Server("https://force.example", fetch: sending))
+        let till = Till(server, store: shop.store, token: { "made-up-token" })
+        try await finish(till.refresh())
+        #expect(till.signedOut)
+        #expect(!till.failed)
+        #expect(await calls.value == 1)
+        try await finish(till.restore())
+        #expect(till.problem == .out)
+        #expect(await calls.value == 2)
+        #expect(shop.finished.isEmpty)
     }
 
     @Test func storeFailuresHaveOnlyTheSpecifiedWords() async throws

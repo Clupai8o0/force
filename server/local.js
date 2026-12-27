@@ -66,7 +66,7 @@ export function serve(args)
                 }
                 const session = await env.DB.prepare("SELECT mail FROM sessions ORDER BY rowid DESC LIMIT 1").first();
                 if (!session) {
-                    return new Response(null, { status: 404 });
+                    return Response.json({ errorCode: 4040010 }, { status: 404 });
                 }
                 const month = apple[1] === "subscriptions";
                 const value = {

@@ -66,7 +66,7 @@
     <string name="what_is_kept">What is kept</string>
     <string name="sign_in_kept">Force\'s server keeps a scrambled copy of your email address, that you are signed in, the day you agreed, and how many times you asked today. If you buy asks, it also keeps how many are left, when the month ends and the number of the subscription, locked. It doesn\'t keep your habits, what you write or the answers. Cloudflare sends you the code, so it sees your address. Its backups can hold what was deleted for up to 30 days.</string>
     <string name="stopping">Stopping</string>
-    <string name="sign_in_stopping">You can sign out or delete the account in Settings, whenever you like. A subscription is stopped with Apple. After deleting, how many asks were left this month stays until the month ends, and a scrambled number of each pack stays for good, so nothing is counted twice.</string>
+    <string name="sign_in_stopping">You can sign out or delete the account in Settings, whenever you like. A subscription is stopped with Apple. After deleting, how many asks were left this month and a scrambled number of the subscription stay until the month ends, and a scrambled number of each pack stays for good, so nothing is counted twice.</string>
     <string name="i_agree">I agree</string>
     <string name="email_address">Email address</string>
     <string name="send_code">Send me a code</string>

@@ -287,7 +287,7 @@ for (const product of ["month", "pack"]) {
             const v = visit(t, { TESTERS: tester });
             const account = await v.session();
             v.transaction.environment = "Sandbox";
-            v.appleReply = url => url.startsWith("https://api.storekit.apple.com/") ? new Response(null, { status: 404 }) : undefined;
+            v.appleReply = url => url.startsWith("https://api.storekit.apple.com/") ? Response.json({ errorCode: 4040010 }, { status: 404 }) : undefined;
             const allowed = tester === "*" || tester === "one@example.test";
             answer(await v.buy(account, product), allowed ? 200 : 409, allowed ? undefined : "none");
             assert.equal(v.appleCalls().length, allowed ? 2 : 1);
@@ -302,15 +302,15 @@ test("a sandbox mark is PUT on that same store; its unknown number is none", asy
     const v = visit(t, { TESTERS: "one@example.test" });
     const account = await v.session();
     v.transaction = { environment: "Sandbox", appAccountToken: undefined };
-    v.appleReply = url => url.startsWith("https://api.storekit.apple.com/") ? new Response(null, { status: 404 }) : undefined;
+    v.appleReply = url => url.startsWith("https://api.storekit.apple.com/") ? Response.json({ errorCode: 4040010 }, { status: 404 }) : undefined;
     answer(await v.buy(account, "pack"), 200);
     assert.equal(v.appleCalls().at(-1).url.startsWith("https://api.storekit-sandbox.apple.com/"), true);
     assert.equal(v.appleCalls().at(-1).method, "PUT");
-    v.appleReply = () => new Response(null, { status: 404 });
+    v.appleReply = () => Response.json({ errorCode: 4040010 }, { status: 404 });
     answer(await v.buy(account), 409, "none");
 });
 
-for (const [mode, log] of [[401, "auth"], [429, "limit"], [503, "down"], [302, "down"], [204, "down"], ["network", "down"], ["missing", "down"], ["json", "bad"]]) {
+for (const [mode, log] of [[429, "limit"], [503, "down"], [302, "down"], [204, "down"], ["network", "down"], ["missing", "down"], ["json", "bad"]]) {
     test(`Apple ${mode} is down, logs a fixed word, and never tries sandbox`, async t => {
         const v = visit(t, { TESTERS: "*" });
         const account = await v.session();
@@ -415,22 +415,30 @@ test("missing or wrong Apple credentials affect Apple alone; new settings are ty
     }
 });
 
-test("FREE ignores purchase fields and Apple, while others with nothing get pay", async t => {
+test("whoever is free is asked nothing of Apple, but what they bought is counted for later", async t => {
     const v = visit(t, { FREE: "one@example.test", ASKS_ALL: "50" });
     const account = await v.session();
+    const key = v.env.APPLE_KEY;
     v.env.APPLE_KEY = undefined;
-    answer(await v.buy(account, "wrong", "not a number"), 200);
     assert.deepEqual((await v.balance(account)).body, { free: true });
     answer(await v.ask(account), 200);
     assert.equal(v.appleCalls().length, 0);
     assert.equal((await v.rows("paid")).length, 0);
+    answer(await v.buy(account, "wrong", "not a number"), 400, "bad");
+    answer(await v.buy(account, "pack"), 500, "down");
+    v.env.APPLE_KEY = key;
+    assert.deepEqual(await v.buy(account, "pack"), { status: 200, body: { free: true } });
+    assert.deepEqual(await v.buy(account, "month", "77777777777777777777"), { status: 200, body: { free: true } });
     assert.equal((await v.rows("asks"))[0].count, 1);
     v.env.FREE = "";
-    answer(await v.ask(account), 402, "pay");
+    const { body } = await v.balance(account);
+    assert.deepEqual([body.free, body.month, body.pack], [false, 100, 50]);
+    answer(await v.ask(account), 200);
     assert.equal((await v.rows("asks"))[0].count, 1);
     v.env.FREE = "one@example.test";
     answer(await v.ask(account), 200);
     assert.equal((await v.rows("asks"))[0].count, 2);
+    assert.equal((await v.rows("paid"))[0].month, 99);
 });
 
 test("paid route authenticates first, validates pairs, accepts no body and limits by scrambled account", async t => {
@@ -598,7 +606,7 @@ for (const missing of [false, true]) {
         v.advance(1000);
         v.status = 2;
         if (missing) {
-            v.appleReply = () => new Response(null, { status: 404 });
+            v.appleReply = () => Response.json({ errorCode: 4040010 }, { status: 404 });
         }
         v.calls.length = 0;
         answer(await v.ask(account), 200);
@@ -814,9 +822,10 @@ test("daily clearing preserves packs and current balances, removes only spent ol
         ["deleted-active", null, now + 1, 7, 0, day - 1, 3]
     ];
     for (const [mail, number, until, month, pack, keptDay, today] of values) {
-        await v.db.prepare("INSERT INTO paid VALUES (?, ?, ?, ?, ?, 0, ?, ?)").bind(mail, number, until, month, pack, keptDay, today).run();
+        await v.db.prepare("INSERT INTO paid VALUES (?, ?, ?, ?, ?, 0, ?, ?, 0)").bind(mail, number, until, month, pack, keptDay, today).run();
     }
     await v.db.prepare("INSERT INTO packs VALUES ('scrambled')").run();
+    await v.db.prepare("INSERT INTO months VALUES ('over', 'a', ?), ('under way', 'a', ?)").bind(now, now + 1).run();
     v.env.SECRET = "";
     v.env.EMAIL = null;
     const pending = [];
@@ -827,6 +836,7 @@ test("daily clearing preserves packs and current balances, removes only spent ol
     assert.equal(rows.find(row => row.mail === "today").today, 3);
     assert.equal(rows.filter(row => row.mail !== "today").every(row => row.today === 0 && row.day === day), true);
     assert.equal((await v.rows("packs")).length, 1);
+    assert.deepEqual((await v.rows("months")).map(row => row.number), ["under way"]);
     assert.deepEqual(v.logs, []);
 });
 
@@ -847,7 +857,7 @@ test("all columns and log methods stay free of addresses, tokens, codes, keys, p
     const snapshots = [];
     async function keep()
     {
-        for (const table of ["codes", "sessions", "asks", "paid", "packs"]) {
+        for (const table of ["codes", "sessions", "asks", "paid", "months", "packs"]) {
             snapshots.push(...await v.rows(table));
         }
     }
@@ -872,5 +882,164 @@ test("all columns and log methods stay free of addresses, tokens, codes, keys, p
     assert.equal([...logs, ...snapshots.flatMap(row => Object.values(row))].map(String).includes(code), false);
     assert.deepEqual(logs, ["apple: down", "claude: down"]);
     assert.deepEqual((await v.db.prepare("PRAGMA table_info(packs)").all()).results.map(column => column.name), ["number"]);
-    assert.deepEqual((await v.db.prepare("PRAGMA table_info(paid)").all()).results.map(column => column.name), ["mail", "purchase", "until", "month", "pack", "looked", "day", "today"]);
+    assert.deepEqual((await v.db.prepare("PRAGMA table_info(paid)").all()).results.map(column => column.name), ["mail", "purchase", "until", "month", "pack", "looked", "day", "today", "deleted"]);
+    assert.deepEqual((await v.db.prepare("PRAGMA table_info(months)").all()).results.map(column => column.name), ["number", "mail", "until"]);
+});
+
+test("a month with no mark, told by three accounts at once, is counted for one", async t => {
+    const v = visit(t);
+    const accounts = [];
+    for (const name of ["one", "two", "three"]) {
+        accounts.push(await v.session(`${name}@example.test`));
+    }
+    v.transaction.appAccountToken = undefined;
+    const all = deferred();
+    let looks = 0;
+    v.appleReply = async (url, options) => {
+        if (options.method === "GET") {
+            looks += 1;
+            if (looks === 3) {
+                all.resolve();
+            }
+            await all.promise;
+        }
+    };
+    const results = await Promise.all(accounts.map(account => v.buy(account)));
+    assert.deepEqual(results.map(result => result.status).sort(), [200, 403, 403]);
+    assert.deepEqual((await v.rows("paid")).map(row => row.month), [100]);
+    assert.equal((await v.rows("months")).length, 1);
+});
+
+for (const product of ["month", "pack"]) {
+    test(`an empty mark on a ${product} is no mark, and it is given this account's`, async t => {
+        const v = visit(t);
+        const account = await v.session();
+        v.transaction.appAccountToken = "";
+        answer(await v.buy(account, product), 200);
+        assert.deepEqual(JSON.parse(v.appleCalls().at(-1).body), { appAccountToken: account.buyer });
+    });
+}
+
+test("with months no longer counted the packs can be used, and Apple is not asked", async t => {
+    const v = visit(t);
+    const account = await v.session();
+    await v.buy(account);
+    await v.buy(account, "pack", "22222222222222222222");
+    v.advance(31 * 86400000);
+    v.end = v.env.now() + 86400000;
+    v.env.MONTH_ASKS = "0";
+    v.calls.length = 0;
+    answer(await v.ask(account), 200);
+    const { body } = await v.balance(account);
+    assert.deepEqual([body.until, body.month, body.pack], [null, 0, 49]);
+    assert.equal(v.appleCalls().length, 0);
+    v.env.MONTH_ASKS = "100";
+    assert.equal((await v.balance(account)).body.month, 100);
+});
+
+for (const [status, code, unknown] of [[404, 4040001, true], [404, 4040005, true], [404, 4040010, true], [400, 4000006, true],
+    [400, 4000008, true], [404, 4040002, false], [404, 4040004, false], [404, 4040006, false], [404, null, false], [400, null, false]]) {
+    test(`Apple's ${status} ${code ?? "with no number"} is ${unknown ? "none" : "down, and a pack is not spent on it"}`, async t => {
+        const v = visit(t);
+        const account = await v.session();
+        await v.buy(account);
+        await v.buy(account, "pack", "22222222222222222222");
+        v.advance(31 * 86400000);
+        v.appleReply = () => code ? Response.json({ errorCode: code }, { status }) : new Response("no", { status });
+        answer(await v.buy(account, "month", "99"), unknown ? 409 : 500, unknown ? "none" : "down");
+        answer(await v.ask(account), unknown ? 200 : 500);
+        assert.equal((await v.rows("paid"))[0].pack, unknown ? 49 : 50);
+    });
+}
+
+for (const [tester, sandbox] of [[true, "knows"], [true, "none"], [true, "shut"], [false, "knows"]]) {
+    test(`a 401 from the real store: ${tester ? `the sandbox is asked for a tester and ${sandbox}` : "no sandbox for a stranger"}`, async t => {
+        const v = visit(t, { TESTERS: tester ? "one@example.test" : "" });
+        const account = await v.session();
+        v.transaction.environment = "Sandbox";
+        v.appleReply = url => !url.includes("sandbox") || sandbox === "shut" ? new Response("no", { status: 401 })
+            : sandbox === "none" ? Response.json({ errorCode: 4040010 }, { status: 404 }) : undefined;
+        const works = tester && sandbox === "knows";
+        answer(await v.buy(account), works ? 200 : 500, works ? undefined : "down");
+        assert.equal(v.appleCalls().length, tester ? 2 : 1);
+        assert.equal(v.logs.every(line => line === "apple: auth"), true);
+    });
+}
+
+for (const [source, end] of [["pack", "leave"], ["month", "leave"], ["pack", "forget"], ["month", "forget"]]) {
+    test(`an ask from the ${source} that failed after ${end}: ${end === "leave" ? "given back" : "nothing is put back"}`, async t => {
+        const v = visit(t);
+        const account = await v.session();
+        await v.buy(account, source);
+        const asked = deferred();
+        const go = deferred();
+        v.modelReply = async () => {
+            asked.resolve();
+            await go.promise;
+            return new Response(null, { status: 529 });
+        };
+        const pending = v.ask(account);
+        await asked.promise;
+        answer(await v.request(end, {}, account), 200);
+        go.resolve();
+        answer(await pending, 200);
+        const kept = (await v.rows("paid"))[0];
+        const size = source === "pack" ? 50 : 100;
+        assert.equal(kept[source], end === "leave" ? size : source === "pack" ? 0 : size - 1);
+    });
+}
+
+test("an ask and a purchase are handed to the host to finish, whatever the phone does", async t => {
+    const v = visit(t);
+    const account = await v.session();
+    for (const [path, body] of [["paid", { product: "pack", purchase: "1" }], ["ask", words]]) {
+        const kept = [];
+        await worker.fetch(new Request(`https://force.example/v1/${path}`, {
+            method: "POST", headers: { authorization: `Bearer ${account.token}` }, body: JSON.stringify(body)
+        }), v.env, { waitUntil(work) { kept.push(work); } });
+        assert.equal(kept.length, 1);
+    }
+});
+
+test("the model gets what is left of the 55 seconds after Apple was slow", async t => {
+    const v = visit(t);
+    const account = await v.session();
+    await v.buy(account);
+    v.advance(31 * 86400000);
+    v.end = v.env.now() + 86400000;
+    v.appleReply = () => { v.advance(9500); };
+    const waits = [];
+    const real = AbortSignal.timeout;
+    t.mock.method(AbortSignal, "timeout", ms => { waits.push(ms); return real.call(AbortSignal, ms); });
+    answer(await v.ask(account), 200);
+    answer(await v.ask(account), 200);
+    assert.deepEqual(waits, [10000, 45000, 55000]);
+});
+
+for (const later of [true, false]) {
+    test(`two subscriptions on one account are both counted, the second ending ${later ? "later" : "sooner"}`, async t => {
+        const v = visit(t);
+        const account = await v.session();
+        const end = v.end;
+        await v.buy(account, "month", "1");
+        await v.ask(account);
+        v.end += later ? 86400000 : -86400000;
+        assert.equal((await v.buy(account, "month", "2")).body.month, 199);
+        const { body } = await v.buy(account, "month", "2");
+        assert.deepEqual([body.month, body.until], [199, Math.max(end, v.end)]);
+    });
+}
+
+test("a month told again after the account was deleted and made anew adds nothing, and is asked about at its end", async t => {
+    const v = visit(t);
+    const first = await v.session();
+    await v.buy(first);
+    await v.ask(first);
+    await v.request("forget", {}, first);
+    v.advance(61000);
+    const second = await v.session();
+    assert.equal((await v.buy(second)).body.month, 99);
+    v.advance(31 * 86400000);
+    v.end += 40 * 86400000;
+    assert.equal((await v.balance(second)).body.month, 100);
 });

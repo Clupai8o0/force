@@ -16,7 +16,12 @@ struct EngineApp: App
         if let server = Keys.server {
             let shop = Shop()
             self.shop = shop
-            _till = State(initialValue: Till(server, store: shop.store, token: { Keys.token }, available: { desk.paid() }))
+            _till = State(initialValue: Till(server, store: shop.store, token: { Keys.token }, available: {
+                // With the app away nobody is looking. Coming back asks how it stands again, and this with it.
+                if UIApplication.shared.applicationState == .active {
+                    desk.paid()
+                }
+            }))
         } else {
             shop = nil
             _till = State(initialValue: nil)

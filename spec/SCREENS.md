@@ -282,7 +282,9 @@ closes it, and so does signing out.
 - Last, a quiet button, `Restore purchases`.
 
 While something is under way its button reads `One moment…` and nothing on the screen can be tapped but the way back. Leaving
-does not stop a purchase. Under the button that was tapped, in `ink2`:
+does not stop a purchase. When Force's server can't be reached the two parts are not there. In their place, in `ink2`:
+`Couldn't reach Force's server.`, or the words below for something bought and not counted yet, and a quiet button, `Try again`.
+Under the button that was tapped, in `ink2`, until the next tap on one of the three:
 
 | | Words |
 |---|---|
@@ -314,7 +316,7 @@ phone's own way back leaves it from any step, and leaving forgets all of it.
   the number of the subscription, locked. It doesn't keep your habits, what you write or the answers.
   Cloudflare sends you the code, so it sees your address. Its backups can hold what was deleted for up to 30 days.`
 - `Stopping`: `You can sign out or delete the account in Settings, whenever you like. A subscription is stopped with
-  Apple. After deleting, how many asks were left this month stays until the month ends, and a scrambled number of each pack
+  Apple. After deleting, how many asks were left this month and a scrambled number of the subscription stay until the month ends, and a scrambled number of each pack
   stays for good, so nothing is counted twice.`
 
 One wide button, `I agree`. Nothing has left the phone until it is tapped, and nothing but the address and the code

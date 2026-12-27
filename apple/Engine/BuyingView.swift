@@ -41,6 +41,8 @@ struct BuyingView: View
     @State private var managing = false
     @State private var visible = false
 
+    private let unreached = "Couldn't reach Force's server."
+
     private var here: Bool { signedIn && !till.signedOut && !desk.signedOut }
 
     var body: some View {
@@ -91,6 +93,14 @@ struct BuyingView: View
                                 .buttonStyle(QuietButton())
                         }
                     }
+                } else if till.failed {
+                    VStack(alignment: .leading, spacing: 12) {
+                        // The parts are gone, and what was bought may still be waiting to be counted.
+                        Text(till.problemAt == .restore ? unreached : till.problem?.words ?? unreached)
+                            .foregroundStyle(Ash.ink2)
+                        Button("Try again") { till.refresh() }
+                            .buttonStyle(QuietButton())
+                    }
                 }
                 VStack(alignment: .leading, spacing: 12) {
                     Button(till.action == .restore ? "One moment…" : "Restore purchases") { till.restore() }
@@ -102,17 +112,12 @@ struct BuyingView: View
         }
         .toolbar(.visible, for: .navigationBar)
         .manageSubscriptionsSheet(isPresented: $managing)
-        .onAppear { visible = true }
-        .onDisappear { visible = false }
-        .task {
-            // An opening can still be telling the server about an earlier purchase. The prices wait their turn.
-            while till.busy, !Task.isCancelled {
-                try? await Task.sleep(for: .milliseconds(50))
-            }
-            if !Task.isCancelled {
-                till.loadPrices()
-            }
+        .onAppear {
+            visible = true
+            till.opened()
+            till.loadPrices()
         }
+        .onDisappear { visible = false }
         .onReceive(NotificationCenter.default.publisher(for: Keys.signedInChanged)) { _ in
             signedIn = Keys.signedIn
         }

@@ -235,5 +235,8 @@ schemes:
     build:
       targets:
         ForceEngineApp: all
+    run:
+      storeKitConfiguration: EngineTests/Force.storekit
     test:
+      storeKitConfiguration: EngineTests/Force.storekit
       targets: [ForceEngineAppTests]
