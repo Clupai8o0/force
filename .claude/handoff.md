@@ -1,7 +1,7 @@
 # Handoff, 27 Dec 2026, evening: paying is built (D53)
 
-Branch `mc/continue-app-testing-phones-server`. `main` and GitHub are at `571e026`. **Everything after it is not pushed**, the
-repo is public, so ask first. Nothing is deployed, no build has a server's address, and both numbers of asks are `0`, so
+Branch `mc/continue-app-testing-phones-server`, merged into `main` and pushed on 27 Dec 2026, the owner's word. That word covered
+this push only: the repo is public, so ask again before the next. Nothing is deployed, no build has a server's address, and both numbers of asks are `0`, so
 nothing is sold.
 
 **Done**
@@ -31,10 +31,9 @@ nothing is sold.
 **Never tried:** a real server, a real email, a real model's answer, a real phone signed in, the real App Store.
 
 **Left, in order**
-1. Owner: push or merge?
-2. Owner: the steps on the checklist, the same as in `plans/engine-server.md` and `plans/engine-paying.md`. First Apple's yes to Screen Time and
+1. Owner: the steps on the checklist, the same as in `plans/engine-server.md` and `plans/engine-paying.md`. First Apple's yes to Screen Time and
    a server with the owner's address alone, to read real answers and see what one costs. Then the price and the numbers.
-3. A privacy page, terms of use, and how Apple's reviewer gets in. Not written.
+2. A privacy page, terms of use, and how Apple's reviewer gets in. Not written.
 
 Traps for whoever goes on: the two about buying in `CLAUDE.md`. Guardrails: g127 (whose process is it), g146 (shared simulator).
 
