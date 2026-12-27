@@ -1,6 +1,43 @@
-# Handoff, 27 Dec 2026: both phones looked at, the 04:00 fix, a plan for the key server
+# Handoff, 27 Dec 2026: Force Engine's server and signing in to it (D49 to D51)
 
-Branch `mc/ec1cd744`, ahead of `main`, **not merged and not pushed** (the repo is public: the owner's word is needed each time).
+Branch `mc/continue-app-testing-phones-server`, ahead of `main` (`bca7e6c`). **Not merged, not pushed: the repo is
+public and the owner's word is needed each time.** Nothing is deployed, no account was made, and no real build has a
+server's address, so both apps on the owner's phones are as they were.
+
+**Done**
+- The server (`server/`, rules in `spec/SERVER.md`): a code by email, sessions, one ask of one model at a time, 15 asks a
+  person and 50 in all a day. `./force server` runs it here with made-up models. It costs nothing.
+- Sign-in on both phones: the words to agree to, the address, the code, `Signed in`, `Sign out`, `Delete account`. A build
+  with no address shows none of it.
+- A real iPhone bug that is on `main` now: Today was stuck under the keyboard. Fixed in `83a2940`.
+- A long talk leaves out its oldest words past 16,000 characters, in all three engines (cases: the group `long`).
+
+**Checks on `b06e045`:** `./force check` exit 0. Server and engine 521, Swift 110 + 53, Android engine 626 with and without an
+address, 0 failed. About 20 rules were broken on purpose in a copy and a test caught each.
+
+**Seen working, against `./force server`:** Android emulator (sign in, line, talks up to the limit, sign out) on `82d6a99`; iPhone
+simulator (sign in, line, talk, sign out) on `e5cc8ce`, and before that delete, no server, and very large text. Both were put
+back as they were. **Not tried:** a real server, a real email, a real model, a real phone signed in.
+
+**Reviews:** Astra at high effort on every round, an Opus agent at high effort on the server, and the leading session.
+The last two rounds were folded in: `e5cc8ce`, `b06e045`, and two lines of the spec after it.
+Looked at and left as it is: someone who knows a listed address can use up its five codes a day; a review tapped while its
+list is being read goes by the settings it finds; a second try over 20,000 characters after a very long first reply; midnight
+inside the counting statement; `What is sent` one old turn off in a very long talk.
+
+**Who built it:** GPT-6.1 Sol the server and both phones, from the spec. Claude the spec, the words, the joining and the
+review fixes. Cursor and Grok were paused, Antigravity had nothing left.
+
+**Left, in order**
+1. Owner: merge and push?
+2. Owner: the steps in `plans/engine-server.md`, What it needs from the owner. Then the deploy steps under it, in order.
+3. Owner: is D51 read right (you pay now, paying for yourself later)? Who signs in first? The first screen's words?
+
+---
+
+# Earlier handoff, 27 Dec 2026: both phones looked at, the 04:00 fix, a plan for the key server
+
+Branch `mc/ec1cd744`, on `main` since 27 Dec 2026 (`bca7e6c`).
 
 **Done**
 - Real phones, opened and looked at: Force and Force Engine on both. Both lists are empty, so neither app has more

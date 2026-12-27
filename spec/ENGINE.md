@@ -174,10 +174,11 @@ Today so far: Floss open, Gym ticked.
 One call is the fixed rules, then one message: the facts and what to write. A talk adds what was
 said so far, and the new message. The words of the rules are in `engine/prompt.js`.
 
-A talk's message is at most 16,000 characters, counted as JavaScript counts them. While it is longer, the
-oldest thing said is left out, whoever said it. The new message always goes, however long. So a talk can go on
-all day, and Force's server, which takes 20,000, has room for a second try unless the first reply was far
-longer than it was asked to be. The cases are the group `long`.
+While a talk's message is over 16,000 characters, counted as JavaScript counts them, the oldest thing said is
+left out, whoever said it, until it fits or nothing said is left. The new message always goes, however long. So a
+talk can go on all day: Force's server takes 20,000, which leaves room for a second try. A new message about that
+long by itself, or a first reply far longer than it was asked to be, can still be too much for the server. The
+cases are the group `long`.
 
 1. Not earned: the answer is nothing, and no model is asked.
 2. Ask the first model that has a key. If it can't answer (no access, limit, down, too slow,
