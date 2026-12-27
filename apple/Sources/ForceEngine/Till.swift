@@ -92,6 +92,8 @@ public final class Till
     @ObservationIgnored private var work: Task<Void, Never>?
     // The App Store can leave a purchase out of `unfinished` for a while after it was made. So it is kept here as well.
     @ObservationIgnored private var kept: [Purchase] = []
+    // Just signed in. The server can know the month and not its number: deleting an account takes the number away.
+    @ObservationIgnored private var newly = false
     // What the words on screen are about, when they are about one purchase.
     @ObservationIgnored private var troubled: Purchase?
 
@@ -111,6 +113,7 @@ public final class Till
     @discardableResult public func accountChanged() -> Task<Void, Never>?
     {
         generation += 1
+        newly = true
         paid = nil
         failed = false
         signedOut = false
@@ -289,19 +292,21 @@ public final class Till
 
     private func again(_ token: String, _ generation: Int) async -> Int
     {
-        let unfinished = await store.unfinished()
+        await store.unfinished().forEach(keep)
         guard current(token, generation) else {
             return 0
         }
-        unfinished.forEach(keep)
         var told = Set<Purchase>()
         for purchase in kept where told.insert(purchase).inserted {
             await tell(purchase, token, generation)
         }
-        if current(token, generation), let paid, !paid.free, paid.until == nil {
+        if current(token, generation), let paid, !paid.free, paid.until == nil || newly || action == .restore {
             let running = await store.runningMonth()
             for purchase in running where purchase.product == .month && told.insert(purchase).inserted {
                 await tell(purchase, token, generation)
+            }
+            if current(token, generation) {
+                newly = false
             }
         }
         return told.count
@@ -377,7 +382,7 @@ public final class Till
                 }
                 if signedOut {
                     problem = .out
-                } else if await again(token, generation) == 0, current(token, generation) {
+                } else if await again(token, generation) == 0, current(token, generation), !failed {
                     problem = .empty
                 }
             } catch is CancellationError {

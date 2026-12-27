@@ -557,7 +557,9 @@ itself who has paid, and keeps no note of it (D8).
   The App Store can leave a purchase out of its own list for a while after it was made, so the app keeps it in hand too until
   it is finished, for as long as the app is open.
 - When the server says no month is running and the App Store says this iPhone has one, it is told as well. So a
-  subscription is found again after deleting the account and signing in anew, with nothing to tap.
+  subscription is found again after deleting the account and signing in anew, with nothing to tap. Just after a sign-in, and at
+  Restore, it is told even when the server knows of a month: deleting an account leaves the month and takes its number away, and without
+  the number the server can't see that it was renewed.
 - `Restore purchases` asks the App Store to look again (`AppStore.sync`), which may ask for the Apple Account's password, and then
   tells everything as above. It is never done without the tap.
 - A purchase the phone itself can't vouch for (StoreKit's `unverified`) is left alone: not told, not finished.

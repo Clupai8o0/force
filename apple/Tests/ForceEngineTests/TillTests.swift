@@ -325,6 +325,33 @@ private actor Count
         #expect(till.problem == nil)
     }
 
+    @Test func aRunningMonthTheServerKnowsIsToldAfterSigningInAndAtRestoreOnly() async throws
+    {
+        let fetch = ServerFetch(Array(repeating: PaidTests.body, count: 8))
+        let shop = TestShop()
+        shop.running = [month]
+        let till = try till(fetch, shop)
+        try await finish(till.refresh())
+        #expect(await fetch.calls.count == 1)
+        try await finish(till.accountChanged())
+        #expect(await fetch.calls.count == 3)
+        try await finish(till.refresh())
+        #expect(await fetch.calls.count == 4)
+        try await finish(till.restore())
+        #expect(await fetch.calls.count == 6)
+        #expect(till.problem == nil)
+    }
+
+    @Test func restoreDoesNotSayNothingWhenTheServerWasNotReached() async throws
+    {
+        let shop = TestShop()
+        let down: Fetcher = { _ in throw URLError(.timedOut) }
+        let till = Till(try #require(Server("https://force.example", fetch: down)), store: shop.store, token: { "made-up-token" })
+        try await finish(till.restore())
+        #expect(till.failed)
+        #expect(till.problem == nil)
+    }
+
     @Test func closingApplesBoxForRestoreSaysNothingAndAsksNothing() async throws
     {
         let fetch = ServerFetch([Self.noMonth])
