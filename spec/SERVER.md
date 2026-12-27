@@ -32,7 +32,7 @@ never checks the words. All of that stays on the phone ([ENGINE.md](ENGINE.md), 
 |---|---|---|
 | `SECRET` | secret | 32 characters or more. Changing it signs everybody out |
 | `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` | secret | the owner's keys. A model with no key, or a blank one, answers `down` |
-| `GUESTS` | secret | who can sign in: addresses, with commas between. `*` alone is anyone. Empty is nobody |
+| `GUESTS` | secret | who can sign in: addresses, with commas between. `*` alone is anyone. Empty is nobody. The owner alone, until people can pay (D52) |
 | `FROM` | plain | the address the code is sent from |
 | `ASKS_EACH` | plain | asks a day for one person. `15` |
 | `ASKS_ALL` | plain | asks a day for everybody together. `50` |

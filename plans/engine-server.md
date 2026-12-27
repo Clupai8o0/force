@@ -1,6 +1,6 @@
 # Turning Force Engine's server on
 
-**Decided on 27 Dec 2026 (D49 to D51). The rules are in [`spec/SERVER.md`](../spec/SERVER.md).** This is only what
+**Decided on 27 Dec 2026 (D49 to D52). The rules are in [`spec/SERVER.md`](../spec/SERVER.md).** This is only what
 is left before a person can sign in. Nothing is running anywhere yet, and no phone has an address for it.
 
 ## What it needs from the owner
@@ -12,7 +12,7 @@ is left before a person can sign in. Nothing is running anywhere yet, and no pho
 | A key each from Anthropic and OpenAI, made for the server alone | so it can be ended without touching any other |
 | A monthly spending limit on both keys' accounts | the last stop, if the server's own limits were wrong |
 | The first screen's words read and agreed | other people will rely on them. They are in [`spec/SCREENS.md`](../spec/SCREENS.md), Signing in |
-| The addresses that may sign in | nobody can until they are listed |
+| Nothing on who may sign in | it is the owner's address alone until people can pay (D52) |
 
 ## Then, in order
 
@@ -22,13 +22,13 @@ is left before a person can sign in. Nothing is running anywhere yet, and no pho
 4. One line, one review and one talk from each phone, read by the owner. These are the first real answers.
 5. Look at the server's log and its three tables: fixed words and scrambled text, nothing else. Open one failed
    request's whole log entry and look for `cf-connecting-ip`. If it is there, turn `observability` off.
-6. Only then add other people to `GUESTS`.
+6. Add nobody else to `GUESTS` until people can pay (D52, [engine-paying.md](engine-paying.md)).
 7. Before `GUESTS` is ever `*`: decide what counts as one person. `me+1@` and `me+2@` are one mailbox and two people
    to the server, each with their own 15 asks. The limit for everybody holds either way.
 
 ## Not decided
 
-- **Paying for yourself** (D51): the price, and how. It comes with the store listings.
+- **How each person pays** (D52), and the price: [engine-paying.md](engine-paying.md).
 - **A privacy page.** Both stores ask for one, and Force Engine would need it before it is listed.
 - **An age limit,** and what people in countries with their own rules on this have to be told.
 - **The same question for a key of your own.** Settings says where the words go, and saving a key is taken as the

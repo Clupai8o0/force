@@ -522,6 +522,8 @@ Taken as the plain choice, not asked: **Cloudflare**, which runs plain JavaScrip
 sends email, so there is one account to open and not three.
 
 ### D51 — The owner pays, up to a limit each day. Paying for yourself comes later
+> **Changed by D52 (27 Dec 2026):** each person pays from the start. The two limits stay.
+
 The owner's call (27 Dec 2026), asked who pays for each ask. They ticked both: *"I pay, with a daily limit: a
 leaked code can't spend freely"* and *"Each person pays: needs accounts and billing."*
 
@@ -533,6 +535,19 @@ leaked code can't spend freely"* and *"Each person pays: needs accounts and bill
 - **At the limit the record's own sentence is shown,** with a note that there are no more asks for now.
 - **Not built: billing.** What it costs a person, and how they pay, is not decided. In the stores it would most
   likely have to go through Apple and Google, so it comes with the listings.
+
+### D52 — Each person pays from the start
+The owner's call (27 Dec 2026), asked what the two ticks under D51 meant: *"Each person pays from the start: billing
+has to be built before anyone else joins."* **Changes D51's reading,** which was ours: the owner does not pay for others.
+
+- **Until people can pay, the server is for the owner alone.** `GUESTS` holds the owner's address and no other. It can
+  go online like that, to be tried.
+- **What is built stays.** Signing in, the first screen and both limits are needed either way. The limits now guard
+  against a fault or a leak, not against people using what they paid for.
+- **A key of your own stays free** (D47), and still wins over the server (D49).
+- **Force is not touched** (D37). Nothing in it sells or mentions paying.
+- **Not decided: how people pay, and the price.** What the stores allow, what an ask may cost and a pick are in
+  [`plans/engine-paying.md`](plans/engine-paying.md). Nothing of it is built.
 
 ---
 

@@ -1,8 +1,27 @@
-# Handoff, 27 Dec 2026: Force Engine's server and signing in to it (D49 to D51)
+# Handoff, 27 Dec 2026, afternoon: each person pays (D52)
 
-Branch `mc/continue-app-testing-phones-server`, ahead of `main` (`bca7e6c`). **Not merged, not pushed: the repo is
-public and the owner's word is needed each time.** Nothing is deployed, no account was made, and no real build has a
-server's address, so both apps on the owner's phones are as they were.
+Branch `mc/continue-app-testing-phones-server`. Everything up to `571e026` is on `main`, pushed (27 Dec 2026, the owner's
+word). The commit with this handoff is not: it is the decision and a plan, no code. The repo is public, so ask first.
+
+**Done**
+- The server and signing in (D49 to D51) merged into `main` and pushed.
+- Force Engine from `571e026` installed over the old copy on the owner's iPhone: the keyboard fix is on it, and no server's
+  address. Installed, not opened. The Android phone was left alone: the bug was the iPhone's.
+- D52 written down: each person pays from the start, so the server is the owner's alone until then. The pick and what the
+  stores allow are in `plans/engine-paying.md`. **No billing is built.**
+
+**Left, in order**
+1. Owner: how people pay. It decides what is built.
+2. Then the rules, the cases, the server and both phones, as `plans/engine-paying.md` says under In order.
+3. Owner: the steps on the checklist, the same as in the two plans. There is no key on this Mac (`engine.env` is not
+   there), so no real answer has been read yet, and what an ask costs is a guess.
+
+---
+
+# Earlier handoff, 27 Dec 2026: Force Engine's server and signing in to it (D49 to D51)
+
+Branch `mc/continue-app-testing-phones-server`, on `main` since 27 Dec 2026 (`571e026`). Nothing is deployed, no
+account was made, and no real build has a server's address.
 
 **Done**
 - The server (`server/`, rules in `spec/SERVER.md`): a code by email, sessions, one ask of one model at a time, 15 asks a
@@ -28,10 +47,7 @@ inside the counting statement; `What is sent` showing old words of a very long t
 **Who built it:** GPT-6.1 Sol the server and both phones, from the spec. Claude the spec, the words, the joining and the
 review fixes. Cursor and Grok were paused, Antigravity had nothing left.
 
-**Left, in order**
-1. Owner: merge and push?
-2. Owner: the steps in `plans/engine-server.md`, What it needs from the owner. Then the deploy steps under it, in order.
-3. Owner: is D51 read right (you pay now, paying for yourself later)? Who signs in first? The first screen's words?
+**Left:** see the handoff above.
 
 ---
 

@@ -7,7 +7,7 @@ on the phones, **Force Engine** (D43), and a command on the Mac. Force itself ne
 
 ## What wins
 
-1. [`FORCE-V2.md`](FORCE-V2.md): the decision record. Section 0b (D25 to D51) is what Force is now. New
+1. [`FORCE-V2.md`](FORCE-V2.md): the decision record. Section 0b (D25 to D52) is what Force is now. New
    decisions go there, numbered, with the reasoning.
 2. [`spec/CORE.md`](spec/CORE.md) and [`spec/SCREENS.md`](spec/SCREENS.md): the rules, files, screens and every
    word on them. [`spec/vectors.json`](spec/vectors.json) is the shared test cases.
@@ -127,7 +127,7 @@ Not decided? Ask, or write it under "Open" below. Don't build it quietly.
 - **Sync.** Each device keeps its own list and ticks. Section 1b of the record says state lives on a server.
 - **App stores.** Apple has to approve Screen Time for a release build; Google reviews Accessibility use, and
   allows `USE_EXACT_ALARM` only for alarm and calendar apps. The other way asks the person for exact alarms.
-  Force Engine would be a second listing, and one where the person brings their own key.
+  Force Engine would be a second listing. People can only pay once both are listed (D52).
 - **Android, a call on silent or vibrate:** only noticed with the Phone permission (D34), which is asked for in
   Settings. Try it once on a real phone with a real call.
 - **Android, installed from a browser:** Android 13+ blocks Accessibility for such an app until "Allow restricted
@@ -139,10 +139,12 @@ Not decided? Ask, or write it under "Open" below. Don't build it quietly.
   screens ever show the line is not decided.
 - **Force Engine, taken as the plain choice and not asked (D43):** its name, and that opening it asks for the
   line.
-- **Force Engine's server (D49 to D51) is built and not deployed.** No build has its address, so no phone shows
-  Sign in. What it needs first is in `plans/engine-server.md`. Taken as the plain choice and not asked: a code by
-  email, Cloudflare, a list of who can sign in, the size of the two limits, and the words of the first screen.
-- **Paying for yourself (D51).** The price and the way. Both stores would want it done through them.
+- **Force Engine's server (D49 to D52) is built and not deployed.** It is for the owner alone until people can
+  pay. No build has its address, so no phone shows Sign in. What it needs first is in `plans/engine-server.md`.
+  Taken as the plain choice and not asked: a code by email, Cloudflare, a list of who can sign in, the size of the
+  two limits, and the words of the first screen.
+- **How each person pays (D52), and the price.** Billing comes before anyone else joins. The pick is in
+  `plans/engine-paying.md`. Nothing of it is built.
 - **The engine for anyone but the owner, on their own key.** The server asks for a yes first (D49). A saved key
   is taken as one, and a store may not agree.
 - **The engine with a real model.** Tested with made-up answers only, on the Mac and on the phones. The
