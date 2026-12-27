@@ -23,7 +23,7 @@ back as they were. **Not tried:** a real server, a real email, a real model, a r
 The last two rounds were folded in: `e5cc8ce`, `b06e045`, and two lines of the spec after it.
 Looked at and left as it is: someone who knows a listed address can use up its five codes a day; a review tapped while its
 list is being read goes by the settings it finds; a second try over 20,000 characters after a very long first reply; midnight
-inside the counting statement; `What is sent` one old turn off in a very long talk.
+inside the counting statement; `What is sent` showing old words of a very long talk that may not be sent.
 
 **Who built it:** GPT-6.1 Sol the server and both phones, from the spec. Claude the spec, the words, the joining and the
 review fixes. Cursor and Grok were paused, Antigravity had nothing left.
