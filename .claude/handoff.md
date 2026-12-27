@@ -22,6 +22,10 @@ nothing is sold.
 - With two subscriptions on one account only the last one told is asked about at its end (in `SERVER.md`).
 - One ask can go from a pack and not the month, or not come back, when a month ends or a second one lands in that very moment.
 - Delete words on one phone can be older than a pack bought on another in the same minute.
+- **Once anyone has paid, never lower `MONTH_ASKS` or `PACK_ASKS` without thinking:** a purchase made before and counted after brings
+  the new number, not the one the person saw.
+- A phone that goes away in the middle of an ask can lose that one ask, if the model then fails after more than 30 seconds:
+  Cloudflare stops the work by then.
 - In `./force server --pay` a renewal looks like a second subscription, so its asks add up. With the real Apple it is one.
 
 **Never tried:** a real server, a real email, a real model's answer, a real phone signed in, the real App Store.
