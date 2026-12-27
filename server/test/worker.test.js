@@ -19,6 +19,7 @@ function visit(t, settings = {})
         SECRET: "a made up secret that is at least 32 characters",
         FROM: "codes@example.test",
         GUESTS: "*",
+        FREE: "*",
         ASKS_EACH: "15",
         ASKS_ALL: "50",
         ANTHROPIC_API_KEY: "made-up-claude-key",
@@ -70,7 +71,7 @@ function visit(t, settings = {})
     async function session(address = "one@example.test")
     {
         const digits = await code(address);
-        const result = await request("/v1/session", { mail: address, code: digits, terms: 1 });
+        const result = await request("/v1/session", { mail: address, code: digits, terms: 2 });
         assert.equal(result.status, 200);
         assert.match(result.body.token, /^[A-Za-z0-9_-]{43}$/);
         return result.body.token;
@@ -136,11 +137,11 @@ test("wrong, right, and used twice are small answers", async t => {
     const v = visit(t);
     const code = await v.code();
     const wrong = code === "000000" ? "000001" : "000000";
-    answer(await v.request("/v1/session", { mail: "one@example.test", code: wrong, terms: 1 }), 401, { why: "code" });
-    const right = await v.request("/v1/session", { mail: "one@example.test", code, terms: 1 });
+    answer(await v.request("/v1/session", { mail: "one@example.test", code: wrong, terms: 2 }), 401, { why: "code" });
+    const right = await v.request("/v1/session", { mail: "one@example.test", code, terms: 2 });
     assert.equal(right.status, 200);
-    answer(await v.request("/v1/session", { mail: "one@example.test", code, terms: 1 }), 401, { why: "code" });
-    answer(await v.request("/v1/session", { mail: "nobody@example.test", code, terms: 1 }), 401, { why: "code" });
+    answer(await v.request("/v1/session", { mail: "one@example.test", code, terms: 2 }), 401, { why: "code" });
+    answer(await v.request("/v1/session", { mail: "nobody@example.test", code, terms: 2 }), 401, { why: "code" });
 });
 
 for (const tries of [4, 5]) {
@@ -149,9 +150,9 @@ for (const tries of [4, 5]) {
         const code = await v.code();
         const wrong = code === "000000" ? "000001" : "000000";
         for (let i = 0; i < tries; i += 1) {
-            answer(await v.request("/v1/session", { mail: "one@example.test", code: wrong, terms: 1 }), 401, { why: "code" });
+            answer(await v.request("/v1/session", { mail: "one@example.test", code: wrong, terms: 2 }), 401, { why: "code" });
         }
-        const result = await v.request("/v1/session", { mail: "one@example.test", code, terms: 1 });
+        const result = await v.request("/v1/session", { mail: "one@example.test", code, terms: 2 });
         assert.equal(result.status, tries === 4 ? 200 : 401);
         assert.equal((await v.rows("codes"))[0].tries, 5);
     });
@@ -162,7 +163,7 @@ for (const elapsed of [599999, 600000]) {
         const v = visit(t);
         const code = await v.code();
         v.advance(elapsed);
-        const result = await v.request("/v1/session", { mail: "one@example.test", code, terms: 1 });
+        const result = await v.request("/v1/session", { mail: "one@example.test", code, terms: 2 });
         assert.equal(result.status, elapsed < 600000 ? 200 : 401);
     });
 }
@@ -178,15 +179,15 @@ test("a new code replaces a live one", async t => {
     v.advance(60000);
     const second = await v.code();
     assert.notEqual(first, second);
-    answer(await v.request("/v1/session", { mail: "one@example.test", code: first, terms: 1 }), 401, { why: "code" });
-    assert.equal((await v.request("/v1/session", { mail: "one@example.test", code: second, terms: 1 })).status, 200);
+    answer(await v.request("/v1/session", { mail: "one@example.test", code: first, terms: 2 }), 401, { why: "code" });
+    assert.equal((await v.request("/v1/session", { mail: "one@example.test", code: second, terms: 2 })).status, 200);
     assert.equal((await v.rows("codes"))[0].count, 2);
 });
 
 test("two sign-ins with one code give one token", async t => {
     const v = visit(t);
     const code = await v.code();
-    const results = await Promise.all(Array.from({ length: 2 }, () => v.request("/v1/session", { mail: "one@example.test", code, terms: 1 })));
+    const results = await Promise.all(Array.from({ length: 2 }, () => v.request("/v1/session", { mail: "one@example.test", code, terms: 2 })));
     assert.deepEqual(results.map(result => result.status).sort(), [200, 401]);
     assert.equal((await v.rows("sessions")).length, 1);
     assert.equal(results.filter(result => result.body.token).length, 1);
@@ -211,7 +212,7 @@ test("forgetting while a code is being used cannot leave a new session behind", 
         }
         return batch(statements);
     };
-    const signing = v.request("/v1/session", { mail: "one@example.test", code, terms: 1 });
+    const signing = v.request("/v1/session", { mail: "one@example.test", code, terms: 2 });
     await waiting;
     answer(await v.request("/v1/forget", {}, token), 200, {});
     resume();
@@ -223,7 +224,7 @@ test("twenty wrong tries spend five at most", async t => {
     const v = visit(t);
     const code = await v.code();
     const wrong = code === "000000" ? "000001" : "000000";
-    const results = await Promise.all(Array.from({ length: 20 }, () => v.request("/v1/session", { mail: "one@example.test", code: wrong, terms: 1 })));
+    const results = await Promise.all(Array.from({ length: 20 }, () => v.request("/v1/session", { mail: "one@example.test", code: wrong, terms: 2 })));
     assert.equal(results.every(result => result.status === 401), true);
     assert.equal((await v.rows("codes"))[0].tries, 5);
 });
@@ -371,18 +372,18 @@ test("fifty guest HMACs are cached, rather than repeated at every ask", async t 
 test("old terms are answered before spending a try; malformed sessions are bad", async t => {
     const v = visit(t);
     const code = await v.code();
-    for (const terms of [0, 2, -1]) {
+    for (const terms of [0, 1, -1]) {
         answer(await v.request("/v1/session", { mail: "one@example.test", code, terms }), 426, { why: "old" });
     }
     assert.equal((await v.rows("codes"))[0].tries, 0);
-    for (const body of [{}, { mail: "one@example.test", code, terms: "1" }, { mail: "one@example.test", code, terms: 1.2 }, { mail: "one@example.test", code: 123456, terms: 1 }]) {
+    for (const body of [{}, { mail: "one@example.test", code, terms: "1" }, { mail: "one@example.test", code, terms: 1.2 }, { mail: "one@example.test", code: 123456, terms: 2 }]) {
         answer(await v.request("/v1/session", body), 400, { why: "bad" });
     }
     for (const typed of ["", "12345", "1234567", "12345a", "१२३४५६"]) {
-        answer(await v.request("/v1/session", { mail: "one@example.test", code: typed, terms: 1 }), 401, { why: "code" });
+        answer(await v.request("/v1/session", { mail: "one@example.test", code: typed, terms: 2 }), 401, { why: "code" });
     }
     assert.equal((await v.rows("codes"))[0].tries, 0);
-    assert.equal((await v.request("/v1/session", { mail: "one@example.test", code, terms: 1 })).status, 200);
+    assert.equal((await v.request("/v1/session", { mail: "one@example.test", code, terms: 2 })).status, 200);
 });
 
 test("sessions expire at 180 days and old wording is out", async t => {
@@ -413,7 +414,7 @@ test("leave ends only that phone; forget ends all phones and preserves both coun
     const pending = await v.code();
     answer(await v.request("/v1/forget", {}, second), 200, {});
     answer(await v.request("/v1/ask", { by: "gpt", message: "Words." }, third), 401, { why: "out" });
-    answer(await v.request("/v1/session", { mail: "one@example.test", code: pending, terms: 1 }), 401, { why: "code" });
+    answer(await v.request("/v1/session", { mail: "one@example.test", code: pending, terms: 2 }), 401, { why: "code" });
     assert.equal((await v.rows("sessions")).length, 1);
     assert.equal((await v.request("/v1/ask", { by: "gpt", message: "Words." }, other)).status, 200);
     v.advance(60000);
@@ -477,7 +478,7 @@ test("a request that is still arriving at midnight belongs to the day it is all 
     assert.equal(v.calls.length, 1);
     // A code that ran out on the way has run out.
     const digits = await v.code("two@example.test");
-    answer(await v.request("/v1/session", {}, null, slowly({ mail: "two@example.test", code: digits, terms: 1 }, 600000)), 401, { why: "code" });
+    answer(await v.request("/v1/session", {}, null, slowly({ mail: "two@example.test", code: digits, terms: 2 }, 600000)), 401, { why: "code" });
 });
 
 test("midnight while the sign-in is looked up belongs to the new day", async t => {
@@ -749,7 +750,7 @@ test("a whole marked visit leaves no private marks in logs or any stored row", a
     }
     const code = await v.code(mail);
     await keep();
-    const signed = await v.request("/v1/session", { mail, code, terms: 1 });
+    const signed = await v.request("/v1/session", { mail, code, terms: 2 });
     const token = signed.body.token;
     assert.equal(typeof token, "string");
     await keep();

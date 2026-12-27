@@ -1,11 +1,7 @@
 import { claude, gpt, ModelError } from "../engine/models.js";
 import { rules } from "../engine/prompt.js";
-
-function limit(value)
-{
-    const count = typeof value === "number" ? value : typeof value === "string" && /^\d+$/.test(value) ? Number(value) : 0;
-    return Number.isSafeInteger(count) && count >= 0 ? count : 0;
-}
+import { allowsHash } from "./door.js";
+import { giveBack, limit, take } from "./paid.js";
 
 export async function ask(body, session, env, now)
 {
@@ -17,15 +13,23 @@ export async function ask(body, session, env, now)
     if (!key?.trim()) {
         return { status: 200, body: { why: "down" } };
     }
-    const day = Math.floor(now / 86400000);
-    const counted = await env.DB.prepare(`
-        INSERT INTO asks (day, mail, count)
-        SELECT ?, ?, 1 WHERE ? > 0 AND (SELECT COALESCE(SUM(count), 0) FROM asks WHERE day = ?) < ?
-        ON CONFLICT(day, mail) DO UPDATE SET count = asks.count + 1 WHERE asks.count < ?
-        RETURNING count
-    `).bind(day, session.mail, limit(env.ASKS_EACH), day, limit(env.ASKS_ALL), limit(env.ASKS_EACH)).first();
-    if (!counted) {
-        return { status: 429, body: { why: "day" } };
+    let taken;
+    if (await allowsHash(session.mail, env, env.FREE ?? "")) {
+        const day = Math.floor(now / 86400000);
+        const counted = await env.DB.prepare(`
+            INSERT INTO asks (day, mail, count)
+            SELECT ?, ?, 1 WHERE ? > 0 AND (SELECT COALESCE(SUM(count), 0) FROM asks WHERE day = ?) < ?
+            ON CONFLICT(day, mail) DO UPDATE SET count = asks.count + 1 WHERE asks.count < ?
+            RETURNING count
+        `).bind(day, session.mail, limit(env.ASKS_EACH), day, limit(env.ASKS_ALL), limit(env.ASKS_EACH)).first();
+        if (!counted) {
+            return { status: 429, body: { why: "day" } };
+        }
+    } else {
+        taken = await take(session, env, now);
+        if (taken.status) {
+            return taken;
+        }
     }
     const options = {
         key,
@@ -43,6 +47,9 @@ export async function ask(body, session, env, now)
     } catch (error) {
         if (!(error instanceof ModelError)) {
             throw error;
+        }
+        if (taken && ["down", "limit", "auth", "pay", "bad"].includes(error.why)) {
+            await giveBack(taken, session, env);
         }
         console.error(`${by}: ${error.why}`);
         return { status: 200, body: { why: error.why === "auth" || error.why === "pay" ? "down" : error.why } };

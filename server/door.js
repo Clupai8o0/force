@@ -1,5 +1,5 @@
 // Which wording of Before you sign in (spec/SCREENS.md) a sign-in has to have agreed to.
-export const terms = 1;
+export const terms = 2;
 
 const utf8 = new TextEncoder();
 let saved;
@@ -35,32 +35,32 @@ export function address(value)
     return labels.length > 1 && labels.every(label => /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(label)) ? mail : null;
 }
 
-function guests(env)
+function guests(setting)
 {
-    return (env.GUESTS ?? "").split(",").map(address).filter(Boolean);
+    return (setting ?? "").split(",").map(address).filter(Boolean);
 }
 
-function anyone(env)
+function anyone(setting)
 {
-    return env.GUESTS?.trim() === "*";
+    return setting?.trim() === "*";
 }
 
 function allows(mail, env)
 {
-    return anyone(env) || guests(env).includes(mail);
+    return anyone(env.GUESTS) || guests(env.GUESTS).includes(mail);
 }
 
-async function allowsHash(mail, env)
+export async function allowsHash(mail, env, setting = env.GUESTS)
 {
-    if (anyone(env)) {
+    if (anyone(setting)) {
         return true;
     }
     const state = secretState(env.SECRET);
-    if (!state.hashes || state.guests !== env.GUESTS) {
-        state.guests = env.GUESTS;
-        state.hashes = Promise.all(guests(env).map(value => scramble(env.SECRET, "mail", value))).then(values => new Set(values));
+    state.lists ??= new Map();
+    if (!state.lists.has(setting)) {
+        state.lists.set(setting, Promise.all(guests(setting).map(value => scramble(env.SECRET, "mail", value))).then(values => new Set(values)));
     }
-    return (await state.hashes).has(mail);
+    return (await state.lists.get(setting)).has(mail);
 }
 
 function digits()
@@ -88,7 +88,7 @@ export async function sendCode(mail, env, ctx, now)
             count = CASE WHEN codes.day = excluded.day THEN codes.count + 1 ELSE 1 END
         WHERE codes.sent <= excluded.sent - 60000 AND (codes.day <> excluded.day OR codes.count < 5)
         RETURNING mail
-    `).bind(hash, scrambled, now + 600000, now, day, anyone(env) ? 1 : 0, day).first();
+    `).bind(hash, scrambled, now + 600000, now, day, anyone(env.GUESTS) ? 1 : 0, day).first();
     if (!sent) {
         return false;
     }
@@ -153,7 +153,8 @@ export async function leave(session, env, forget)
         await env.DB.batch([
             env.DB.prepare("DELETE FROM sessions WHERE mail = ?").bind(session.mail),
             // Keep the day's send count after erasing the waiting code.
-            env.DB.prepare("UPDATE codes SET code = NULL, expires = 0, tries = 5 WHERE mail = ?").bind(session.mail)
+            env.DB.prepare("UPDATE codes SET code = NULL, expires = 0, tries = 5 WHERE mail = ?").bind(session.mail),
+            env.DB.prepare("UPDATE paid SET purchase = NULL, pack = 0, looked = 0 WHERE mail = ?").bind(session.mail)
         ]);
     } else {
         await env.DB.prepare("DELETE FROM sessions WHERE token = ?").bind(session.token).run();

@@ -6,7 +6,7 @@
 # ./force iphone engine    the same for Force Engine, the second app (also: android engine)
 # ./force shots DIR  draw the Mac screens to PNG files, without touching the display
 # ./force engine line   what the engine would say (also: review 7, talk "…", facts line, record)
-# ./force server     run the server here (also: --real, --day N, --each N)
+# ./force server     run the server here (also: --pay, --real, --day N, --each N)
 set -eu
 start="$PWD"
 cd "$(dirname "$0")"

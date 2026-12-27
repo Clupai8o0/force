@@ -28,62 +28,89 @@ for (const [name, make] of [["claude", claude], ["gpt", gpt]]) {
 
 test("local options reject unknown words and unsafe limits before opening a listener", () => {
     for (const args of [["--other"], ["--each"], ["--day", "-1"], ["--each", "1.5"], ["--day", "9007199254740993"]]) {
-        assert.throws(() => serve(args), { message: "usage: ./force server [--real] [--day N] [--each N]" });
+        assert.throws(() => serve(args), { message: "usage: ./force server [--real] [--pay] [--day N] [--each N]" });
     }
 });
 
-test("the local HTTP adapter signs in, asks made-up models and applies its limits", async t => {
-    const bound = [];
-    t.mock.method(Server.prototype, "listen", function (port, host, ready) {
-        bound.push({ port, host });
-        ready();
-        return this;
-    });
-    let delivered;
-    const code = new Promise(resolve => { delivered = resolve; });
-    t.mock.method(console, "log", text => {
-        if (/^[0-9]{6}$/.test(text)) {
-            delivered(text);
-        }
-    });
-    const server = serve(["--each", "1", "--day", "2"]);
-    t.after(() => { server.emit("close"); });
-    assert.deepEqual(bound, [{ port: 8787, host: "127.0.0.1" }]);
-
-    function request(path, body, token)
-    {
-        const bytes = Buffer.from(JSON.stringify(body));
-        const incoming = Readable.from((async function* () {
-            for (let at = 0; at < bytes.length; at += 32000) {
-                yield bytes.subarray(at, at + 32000);
-                await new Promise(resolve => setImmediate(resolve));
-            }
-        })(), { autoDestroy: false });
-        incoming.method = "POST";
-        incoming.url = path;
-        incoming.headers = { "content-type": "application/json", ...(token ? { authorization: `Bearer ${token}` } : {}) };
-        return new Promise(resolve => {
-            const outgoing = {
-                writeHead(status, headers) { this.status = status; this.headers = headers; this.headersSent = true; },
-                end(bytes) { resolve({ status: this.status, headers: this.headers, body: JSON.parse(Buffer.from(bytes).toString()), incoming }); }
-            };
-            server.emit("request", incoming, outgoing);
+for (const pay of [false, true]) {
+    test(`the local HTTP adapter signs in, ${pay ? "buys asks" : "asks for free"}, and applies its limits`, async t => {
+        const bound = [];
+        t.mock.method(Server.prototype, "listen", function (port, host, ready) {
+            bound.push({ port, host });
+            ready();
+            return this;
         });
-    }
+        let delivered;
+        const code = new Promise(resolve => { delivered = resolve; });
+        t.mock.method(console, "log", text => {
+            if (/^[0-9]{6}$/.test(text)) {
+                delivered(text);
+            }
+        });
+        const server = serve([...(pay ? ["--pay"] : []), "--each", "1", "--day", "2"]);
+        t.after(() => { server.emit("close"); });
+        assert.deepEqual(bound, [{ port: 8787, host: "127.0.0.1" }]);
 
-    const sent = await request("/v1/code", { mail: "one@example.test" });
-    assert.equal(sent.status, 200);
-    const session = await request("/v1/session", { mail: "one@example.test", code: await code, terms: 1 });
-    assert.equal(session.status, 200);
-    const asked = await request("/v1/ask", { by: "claude", message: "Facts:\nToday is Sunday 27 December 2026.\n\nWrite a review." }, session.body.token);
-    assert.deepEqual(asked.body, { text: "Today is Sunday 27 December 2026." });
-    const limited = await request("/v1/ask", { by: "gpt", message: "Words." }, session.body.token);
-    assert.equal(limited.status, 429);
-    const oversized = await request("/v1/code", { mail: "two@example.test", extra: "x".repeat(160000) });
-    assert.equal(oversized.status, 400);
-    await new Promise(resolve => setImmediate(resolve));
-    assert.equal(oversized.incoming.destroyed, false);
-});
+        function request(path, body, token)
+        {
+            const bytes = Buffer.from(JSON.stringify(body));
+            const incoming = Readable.from((async function* () {
+                for (let at = 0; at < bytes.length; at += 32000) {
+                    yield bytes.subarray(at, at + 32000);
+                    await new Promise(resolve => setImmediate(resolve));
+                }
+            })(), { autoDestroy: false });
+            incoming.method = "POST";
+            incoming.url = path;
+            incoming.headers = { "content-type": "application/json", ...(token ? { authorization: `Bearer ${token}` } : {}) };
+            return new Promise(resolve => {
+                const outgoing = {
+                    writeHead(status, headers) { this.status = status; this.headers = headers; this.headersSent = true; },
+                    end(bytes) { resolve({ status: this.status, headers: this.headers, body: JSON.parse(Buffer.from(bytes).toString()), incoming }); }
+                };
+                server.emit("request", incoming, outgoing);
+            });
+        }
+
+        const sent = await request("/v1/code", { mail: "one@example.test" });
+        assert.equal(sent.status, 200);
+        const session = await request("/v1/session", { mail: "one@example.test", code: await code, terms: 2 });
+        assert.equal(session.status, 200);
+        if (pay) {
+            const none = await request("/v1/ask", { by: "claude", message: "Words." }, session.body.token);
+            assert.equal(none.status, 402);
+            const month = await request("/v1/paid", { product: "month", purchase: "12345678901234567890" }, session.body.token);
+            assert.equal(month.status, 200);
+            assert.equal(month.body.month, 100);
+            assert.deepEqual(month.body.sizes, { month: 100, pack: 50 });
+            const pack = await request("/v1/paid", { product: "pack", purchase: "22222222222222222222" }, session.body.token);
+            assert.equal(pack.body.pack, 50);
+        } else {
+            const standing = await request("/v1/paid", {}, session.body.token);
+            assert.deepEqual(standing.body, { free: true });
+        }
+        const asked = await request("/v1/ask", { by: "claude", message: "Facts:\nToday is Sunday 27 December 2026.\n\nWrite a review." }, session.body.token);
+        assert.deepEqual(asked.body, { text: "Today is Sunday 27 December 2026." });
+        const limited = await request("/v1/ask", { by: "gpt", message: "Words." }, session.body.token);
+        assert.equal(limited.status, 429);
+        if (pay) {
+            const repeated = await request("/v1/paid", { product: "month", purchase: "12345678901234567890" }, session.body.token);
+            assert.equal(repeated.body.month, 99);
+            const nextCode = new Promise(resolve => { delivered = resolve; });
+            await request("/v1/code", { mail: "two@example.test" });
+            const other = await request("/v1/session", { mail: "two@example.test", code: await nextCode, terms: 2 });
+            assert.equal(other.status, 200);
+            const wrongAccount = await request("/v1/paid", { product: "pack", purchase: "33333333333333333333" }, session.body.token);
+            assert.equal(wrongAccount.status, 403);
+            const lastAccount = await request("/v1/paid", { product: "pack", purchase: "33333333333333333333" }, other.body.token);
+            assert.equal(lastAccount.body.pack, 50);
+        }
+        const oversized = await request("/v1/code", { mail: "two@example.test", extra: "x".repeat(160000) });
+        assert.equal(oversized.status, 400);
+        await new Promise(resolve => setImmediate(resolve));
+        assert.equal(oversized.incoming.destroyed, false);
+    });
+}
 
 test("D1 first, run, all and bind have D1 results", async t => {
     const db = database();

@@ -4,9 +4,11 @@ import { PassThrough, Readable } from "node:stream";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
+import { generateKeyPairSync } from "node:crypto";
 import { keysText, readKeys } from "../engine/cli.js";
 import { database } from "./d1.js";
 import worker from "./worker.js";
+import { buyer } from "./paid.js";
 
 export async function madeUp(url, options)
 {
@@ -26,18 +28,22 @@ export async function madeUp(url, options)
 
 export function serve(args)
 {
-    const settings = { ASKS_EACH: "15", ASKS_ALL: "50" };
+    const settings = { ASKS_EACH: "15", ASKS_ALL: "50", MONTH_ASKS: "100", PACK_ASKS: "50", FREE: "*" };
     let real = false;
     for (let i = 0; i < args.length; i += 1) {
         if (args[i] === "--real") {
             real = true;
+        } else if (args[i] === "--pay") {
+            settings.FREE = "";
         } else if ((args[i] === "--day" || args[i] === "--each") && /^[0-9]+$/.test(args[i + 1] ?? "") && Number.isSafeInteger(Number(args[i + 1]))) {
             settings[args[i] === "--day" ? "ASKS_ALL" : "ASKS_EACH"] = args[++i];
         } else {
-            throw new Error("usage: ./force server [--real] [--day N] [--each N]");
+            throw new Error("usage: ./force server [--real] [--pay] [--day N] [--each N]");
         }
     }
     const keys = real ? readKeys(keysText(join(homedir(), ".config", "force", "engine.env"))) : {};
+    const { privateKey } = generateKeyPairSync("ec", { namedCurve: "prime256v1" });
+    const until = Date.now() + 30 * 86400000;
     const env = {
         ...settings,
         SECRET: Array.from(crypto.getRandomValues(new Uint8Array(32)), byte => byte.toString(16).padStart(2, "0")).join(""),
@@ -47,9 +53,38 @@ export function serve(args)
         DOOR: { async limit() { return { success: true }; } },
         FROM: "codes@example.com",
         GUESTS: "*",
+        APPLE_KEY: privateKey.export({ type: "pkcs8", format: "pem" }),
+        APPLE_KEY_ID: "local",
+        APPLE_ISSUER: "local",
         ANTHROPIC_API_KEY: real ? process.env.ANTHROPIC_API_KEY || keys.ANTHROPIC_API_KEY : "local",
         OPENAI_API_KEY: real ? process.env.OPENAI_API_KEY || keys.OPENAI_API_KEY : "local",
-        fetch: real ? (...values) => globalThis.fetch(...values) : madeUp
+        async fetch(url, options) {
+            const apple = /^https:\/\/api\.storekit(?:-sandbox)?\.apple\.com\/inApps\/v1\/(subscriptions|transactions)\/(\d+)(\/appAccountToken)?$/.exec(url);
+            if (apple) {
+                if (options.method === "PUT") {
+                    return new Response(null, { status: 200 });
+                }
+                const session = await env.DB.prepare("SELECT mail FROM sessions ORDER BY rowid DESC LIMIT 1").first();
+                if (!session) {
+                    return new Response(null, { status: 404 });
+                }
+                const month = apple[1] === "subscriptions";
+                const value = {
+                    transactionId: apple[2], originalTransactionId: apple[2], bundleId: "com.clupai.force.engine",
+                    productId: `com.clupai.force.engine.${month ? "month" : "pack"}`,
+                    type: month ? "Auto-Renewable Subscription" : "Consumable", environment: "Production",
+                    appAccountToken: await buyer(env.SECRET, session.mail), quantity: 1,
+                    ...(month ? { expiresDate: until } : {})
+                };
+                const signed = `e30.${Buffer.from(JSON.stringify(value)).toString("base64url")}.c2ln`;
+                return Response.json(month ? { environment: "Production", bundleId: value.bundleId, data: [{
+                    subscriptionGroupIdentifier: "local", lastTransactions: [{
+                        originalTransactionId: apple[2], status: 1, signedTransactionInfo: signed, signedRenewalInfo: signed
+                    }]
+                }] } : { signedTransactionInfo: signed });
+            }
+            return real ? globalThis.fetch(url, options) : madeUp(url, options);
+        }
     };
     const server = createServer(async (incoming, outgoing) => {
         const waiting = [];
