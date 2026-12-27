@@ -186,10 +186,14 @@ object Models {
             if (body.getOrNull(at) == '"') {
                 return string()
             }
-            // Neither provider uses numbers, booleans or null as words or status.
             val token = scalar.matchAt(body, at) ?: throw ModelException("bad")
             at = token.range.last + 1
-            return JSONObject.NULL
+            return when (token.value) {
+                "true" -> true
+                "false" -> false
+                "null" -> JSONObject.NULL
+                else -> token.value.toBigDecimal()
+            }
         }
 
         fun read(): JSONObject {

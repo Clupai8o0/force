@@ -26,6 +26,8 @@ class EngineApp : Application() {
                 } else {
                     desk.onChange()
                 }
+            }.apply {
+                onPaid = { standing, out -> desk.paid(standing?.hasAsks == true, out) }
             }
         }
     }

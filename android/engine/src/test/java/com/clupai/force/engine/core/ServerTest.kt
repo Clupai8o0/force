@@ -21,7 +21,7 @@ class ServerTest(private val call: String) {
     companion object {
         @JvmStatic
         @Parameterized.Parameters(name = "{0}")
-        fun calls() = listOf("code", "session", "leave", "forget", "claude", "gpt")
+        fun calls() = listOf("code", "session", "leave", "forget", "paid", "claude", "gpt")
     }
 
     private fun call(server: Server): Any = when (call) {
@@ -29,6 +29,7 @@ class ServerTest(private val call: String) {
         "session" -> server.session(MAIL, CODE)
         "leave" -> server.leave(TOKEN)
         "forget" -> server.forget(TOKEN)
+        "paid" -> server.paid(TOKEN)
         else -> server.models(TOKEN).first { it.name == call }.ask("never sent", "the message")
     }
 
@@ -44,19 +45,19 @@ class ServerTest(private val call: String) {
             assertEquals("https://example.invalid/base/v1/$path", url)
             assertEquals(60000, millis)
             val expectedHeaders = mutableMapOf("content-type" to "application/json")
-            if (ending || asking) {
+            if (ending || asking || call == "paid") {
                 expectedHeaders["authorization"] = "Bearer $TOKEN"
             }
             assertEquals(expectedHeaders, headers)
             val expected = when (call) {
                 "code" -> mapOf("mail" to MAIL)
-                "session" -> mapOf("mail" to MAIL, "code" to CODE, "terms" to 1)
-                "leave", "forget" -> emptyMap()
+                "session" -> mapOf("mail" to MAIL, "code" to CODE, "terms" to 2)
+                "leave", "forget", "paid" -> emptyMap()
                 else -> mapOf("by" to call, "message" to "the message")
             }
             val sent = JSONObject(body)
             assertEquals(expected, sent.keys().asSequence().associateWith { sent.get(it) })
-            Reply(200, """{"token":"$TOKEN","text":"  answer  "}""")
+            Reply(200, """{"token":"$TOKEN","text":"  answer  ","free":true}""")
         })
         assertEquals(listOf("claude", "gpt"), server.models(TOKEN).map { it.name })
         val result = call(server)
@@ -64,6 +65,7 @@ class ServerTest(private val call: String) {
             ending -> assertEquals(true, result)
             asking -> assertEquals("answer", result)
             call == "session" -> assertEquals(TOKEN, result)
+            call == "paid" -> assertEquals(Server.Paid(free = true), result)
         }
     }
 
@@ -84,6 +86,7 @@ class ServerTest(private val call: String) {
             }
             val why = when (status) {
                 401 -> "out"
+                402 -> "pay"
                 429 -> "day"
                 else -> if (status >= 500) "down" else "bad"
             }
@@ -223,7 +226,7 @@ class ServerAnswersTest {
     @Test
     fun aServerFailureStopsTheEngineAtTheFirstModel() {
         val record = Record("2026-12-25", listOf(EngineHabit("a", "Floss", "x".repeat(32) + "ooo")))
-        for ((status, why) in mapOf(401 to "out", 429 to "day", 500 to "down", 400 to "bad", 302 to "bad")) {
+        for ((status, why) in mapOf(401 to "out", 402 to "pay", 429 to "day", 500 to "down", 400 to "bad", 302 to "bad")) {
             var calls = 0
             val server = requireNotNull(Server.at("https://example.invalid", Fetcher { _, _, _, _ ->
                 calls++

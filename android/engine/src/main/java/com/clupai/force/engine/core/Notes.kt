@@ -19,6 +19,7 @@ object Notes {
                     val words = when (part.substringAfter(": ")) {
                         "out" -> "You're signed out. Sign in again in Settings."
                         "day" -> "No more asks for now. There will be more by this time tomorrow."
+                        "pay" -> "You have no asks left. See Settings."
                         "down" -> "Couldn't reach Force's server."
                         "timeout" -> "Force's server took too long."
                         else -> "Force's server didn't take the request."

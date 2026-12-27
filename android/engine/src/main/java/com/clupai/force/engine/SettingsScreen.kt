@@ -7,11 +7,15 @@ import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.widget.EditText
 import android.widget.LinearLayout
 import com.clupai.force.Ash
+import com.clupai.force.TITLE
 import com.clupai.force.dp
+import com.clupai.force.engine.core.Days
 import com.clupai.force.engine.core.ModelName
 import com.clupai.force.label
 import com.clupai.force.quietButton
 import com.clupai.force.wideButton
+import java.time.Instant
+import java.time.ZoneId
 
 internal class SettingsScreen(
     context: Context,
@@ -49,6 +53,10 @@ internal class SettingsScreen(
         claude.refresh()
         gpt.refresh()
         session?.refresh()
+    }
+
+    fun opened() {
+        app.account?.opened()
     }
 
     // Built once: a press or the screen reader's place would be lost if an answer landing made it again.
@@ -91,7 +99,25 @@ internal class SettingsScreen(
             state.setText(if (here) R.string.signed_in else if (account.signedIn) R.string.signed_out else R.string.sign_in_help)
             own.visibility = if (here && app.keys.own) VISIBLE else GONE
             open.visibility = if (here) GONE else VISIBLE
-            warning.say(if (here && confirming) R.string.delete_account_help else null)
+            warning.text = if (here && confirming) {
+                buildList {
+                    add(context.getString(R.string.delete_account_help))
+                    val standing = account.standing
+                    if (standing == null) {
+                        add(context.getString(R.string.delete_asks_unknown))
+                    } else if (!standing.free) {
+                        if (standing.until != null) {
+                            add(context.getString(R.string.delete_month))
+                        }
+                        if (standing.pack > 0) {
+                            add(context.getString(if (standing.pack == 1L) R.string.delete_pack_one else R.string.delete_pack, standing.pack))
+                        }
+                    }
+                }.joinToString(" ")
+            } else {
+                ""
+            }
+            warning.visibility = if (warning.text.isEmpty()) GONE else VISIBLE
             out.setText(if (account.ending && !account.deleting) R.string.one_moment else R.string.sign_out)
             delete.setText(
                 when {
@@ -105,11 +131,54 @@ internal class SettingsScreen(
                 button.isEnabled = !account.ending
             }
             error.say(if (here && account.failed) R.string.server_unreachable else null)
+            refreshAsks(here)
         }
 
         fun left() {
             confirming = false
             account.left()
+        }
+
+        private val asksTitle = context.label(context.getText(R.string.asks), TITLE, Ash.INK2, bold = true).apply { isAccessibilityHeading = true }
+        private val month = context.label("", color = Ash.INK2)
+        private val pack = context.label("", color = Ash.INK2)
+        private val none = context.label(context.getText(R.string.no_asks), color = Ash.INK2)
+        private val help = context.label(context.getText(R.string.asks_help), color = Ash.INK2)
+        private val more = context.label(context.getText(R.string.asks_iphone), color = Ash.INK2)
+        private val unavailable = context.label(context.getText(R.string.server_unreachable), color = Ash.INK2)
+        private val retry = context.quietButton(context.getText(R.string.try_again)) { account.paid() }
+
+        init {
+            put(asksTitle, top = 28)
+            put(month, top = 4)
+            put(pack, top = 4)
+            put(none, top = 4)
+            put(help, top = 12)
+            put(more, top = 12)
+            put(unavailable, top = 12)
+            put(retry)
+        }
+
+        private fun refreshAsks(here: Boolean) {
+            val standing = account.standing?.takeIf { here && !it.free }
+            val failed = here && account.paidFailed
+            asksTitle.visibility = if (standing != null) VISIBLE else GONE
+            month.visibility = if (standing?.until != null) VISIBLE else GONE
+            if (standing?.until != null) {
+                val day = Instant.ofEpochMilli(standing.until).atZone(ZoneId.systemDefault())
+                    .toLocalDate().toString()
+                month.text = context.getString(if (standing.month == 1L) R.string.month_ask_one else R.string.month_asks, standing.month, Days.short(day))
+            }
+            pack.visibility = if (standing != null && standing.pack > 0) VISIBLE else GONE
+            if (standing != null && standing.pack > 0) {
+                pack.text = context.getString(if (standing.pack == 1L) R.string.pack_ask_one else R.string.pack_asks, standing.pack)
+            }
+            none.visibility = if (standing != null && standing.until == null && standing.pack == 0L) VISIBLE else GONE
+            for (view in listOf(help, more)) {
+                view.visibility = if (standing != null) VISIBLE else GONE
+            }
+            unavailable.visibility = if (failed) VISIBLE else GONE
+            retry.visibility = unavailable.visibility
         }
     }
 

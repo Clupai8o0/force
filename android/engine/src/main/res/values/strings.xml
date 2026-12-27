@@ -33,13 +33,27 @@
     <string name="what_leaves_help">With a key saved, your habit names, the days each was ticked or left open, and what you write here go to Anthropic or OpenAI. Nothing else does.</string>
 
     <string name="sign_in">Sign in</string>
-    <string name="sign_in_help">Force\'s server asks Claude and GPT for you. No key needed.</string>
+    <string name="sign_in_help">Force\'s server asks Claude and GPT for you. You buy asks on an iPhone and need no key.</string>
     <string name="signed_out">Force\'s server signed this phone out.</string>
     <string name="signed_in">Signed in</string>
     <string name="sign_out">Sign out</string>
     <string name="delete_account">Delete account</string>
     <string name="delete_for_good">Delete it for good</string>
     <string name="delete_account_help">This takes your account off Force\'s server and signs out every phone. Your list stays on this phone.</string>
+    <string name="delete_month">Your subscription goes on until you stop it with Apple.</string>
+    <!-- Not plurals: Android would pick the form by the phone's language, and the words are English on every phone. -->
+    <string name="delete_pack" tools:ignore="PluralsCandidate">The %1$d asks left from packs are lost.</string>
+    <string name="delete_pack_one" tools:ignore="PluralsCandidate">The %1$d ask left from packs is lost.</string>
+    <string name="delete_asks_unknown">A subscription goes on until you stop it with Apple, and asks left from packs are lost.</string>
+    <string name="asks">Asks</string>
+    <string name="month_asks" tools:ignore="PluralsCandidate">%1$d asks left until %2$s.</string>
+    <string name="month_ask_one" tools:ignore="PluralsCandidate">%1$d ask left until %2$s.</string>
+    <string name="pack_asks" tools:ignore="PluralsCandidate">%1$d asks left from packs.</string>
+    <string name="pack_ask_one" tools:ignore="PluralsCandidate">%1$d ask left from packs.</string>
+    <string name="no_asks">You have no asks.</string>
+    <string name="asks_help">An ask is one question to Claude or GPT. Opening the app, a review and a talk each use one, and now and then two.</string>
+    <string name="asks_iphone">More can be bought in Force Engine on an iPhone, with the same sign-in.</string>
+    <string name="try_again">Try again</string>
     <string name="own_key_used">Your own key is used while one is saved.</string>
     <string name="server_unreachable">Couldn\'t reach Force\'s server.</string>
     <string name="models_with_key">These go with a key of your own.</string>
@@ -48,11 +62,11 @@
     <string name="before_sign_in">Before you sign in</string>
     <string name="sign_in_sent">Your habit names, the days each was ticked or left open, and what you write to Force Engine. A habit\'s name can say something private, such as a medicine. Change it in Force first if you\'d rather not send it.</string>
     <string name="where_it_goes">Where it goes</string>
-    <string name="sign_in_where">To Force\'s server, which runs at Cloudflare. From there to Anthropic, for Claude, or OpenAI, for GPT. They write the answer, and may keep what they are sent for a time under their own rules.</string>
+    <string name="sign_in_where">To Force\'s server, which runs at Cloudflare. From there to Anthropic, for Claude, or OpenAI, for GPT. They write the answer, and may keep what they are sent for a time under their own rules. If you buy asks, Apple sells them, and Force\'s server asks Apple about the purchase.</string>
     <string name="what_is_kept">What is kept</string>
-    <string name="sign_in_kept">Force\'s server keeps a scrambled copy of your email address, that you are signed in, the day you agreed, and how many times you asked today. It doesn\'t keep your habits, what you write or the answers. Cloudflare sends you the code, so it sees your address. Its backups can hold what was deleted for up to 30 days.</string>
+    <string name="sign_in_kept">Force\'s server keeps a scrambled copy of your email address, that you are signed in, the day you agreed, and how many times you asked today. If you buy asks, it also keeps how many are left, when the month ends and the number of the subscription, locked. It doesn\'t keep your habits, what you write or the answers. Cloudflare sends you the code, so it sees your address. Its backups can hold what was deleted for up to 30 days.</string>
     <string name="stopping">Stopping</string>
-    <string name="sign_in_stopping">You can sign out or delete the account in Settings, whenever you like.</string>
+    <string name="sign_in_stopping">You can sign out or delete the account in Settings, whenever you like. A subscription is stopped with Apple. After deleting, how many asks were left this month stays until the month ends, and a scrambled number of each pack stays for good, so nothing is counted twice.</string>
     <string name="i_agree">I agree</string>
     <string name="email_address">Email address</string>
     <string name="send_code">Send me a code</string>

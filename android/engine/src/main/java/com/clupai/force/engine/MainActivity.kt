@@ -126,6 +126,7 @@ class MainActivity : Activity() {
         app.desk.onChange = changed
         app.onAccount = account
         app.came()
+        (page as? SettingsScreen)?.opened()
         settle()
         // Each opening, not each new screen: one sent to the back unanswered is asked again when it returns.
         askToNotify()
@@ -143,7 +144,11 @@ class MainActivity : Activity() {
             app.desk.onChange = {}
             app.onAccount = {}
         }
-        (page as? SettingsScreen)?.left()
+        if (showing) {
+            (page as? SettingsScreen)?.left()
+        } else {
+            (page as? SettingsScreen)?.saveNames()
+        }
         if (showing && !isChangingConfigurations) {
             app.left()
         }
@@ -180,6 +185,7 @@ class MainActivity : Activity() {
         }
         setContentView(page)
         catchBack(screen != Screen.TODAY)
+        (page as? SettingsScreen)?.opened()
         page.refresh()
     }
 

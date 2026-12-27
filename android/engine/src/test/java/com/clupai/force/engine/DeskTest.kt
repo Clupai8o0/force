@@ -748,6 +748,123 @@ class DeskTest {
     }
 
     @Test
+    fun asksBecomingAvailableRetryOnlyTheLineHeldForPay() {
+        var status = 402
+        var requests = 0
+        viaServer {
+            requests++
+            if (status == 200) Reply(200, JSONObject().put("text", reply).toString()) else Reply(status, "{}")
+        }
+        val desk = desk()
+        desk.front()
+        desk.open(7)
+        desk.ask("Why?")
+        assertEquals("server: pay", desk.line.answer().why)
+        val review = desk.review(7)
+        val talk = desk.talk.toList()
+        assertEquals(3, requests)
+        desk.paid(false)
+        assertEquals(3, requests)
+        status = 200
+        desk.paid(true)
+        assertEquals(4, requests)
+        assertEquals("model", desk.line.answer().from)
+        assertEquals(review, desk.review(7))
+        assertEquals(talk, desk.talk)
+        desk.paid(true)
+        assertEquals(4, requests)
+    }
+
+    @Test
+    fun asksBecomingAvailableKeepOtherFailuresAndModelAnswers() {
+        for (status in listOf(200, 400, 401, 429, 500)) {
+            var requests = 0
+            viaServer {
+                requests++
+                Reply(status, JSONObject().put("text", reply).toString())
+            }
+            val desk = desk()
+            desk.front()
+            val before = desk.line
+            desk.paid(true)
+            assertEquals(before, desk.line)
+            assertEquals(1, requests)
+        }
+    }
+
+    @Test
+    fun asksBecomingAvailableKeepAProvidersPayAndACombinedWhy() {
+        for (server in listOf(false, true)) {
+            var requests = 0
+            available = if (server) {
+                listOf(
+                    Model("claude", server = true) { _, _ ->
+                        requests++
+                        throw ModelException("down")
+                    },
+                    Model("gpt", server = true) { _, _ ->
+                        requests++
+                        throw ModelException("pay", server = true)
+                    },
+                )
+            } else {
+                listOf(Model("claude") { _, _ ->
+                    requests++
+                    throw ModelException("pay")
+                })
+            }
+            val desk = desk()
+            desk.front()
+            val before = desk.line
+            desk.paid(true)
+            assertEquals(before, desk.line)
+            assertEquals(if (server) 2 else 1, requests)
+        }
+    }
+
+    @Test
+    fun aPayRecoveryReadsAgainAndKeepsTheOtherListInHand() {
+        var status = 402
+        var requests = 0
+        viaServer {
+            requests++
+            Reply(status, JSONObject().put("text", reply).toString())
+        }
+        val reads = Held()
+        val desk = desk(reads = reads)
+        desk.front()
+        reads.next()
+        source = list("x".repeat(31) + "oooo")
+        desk.front()
+        status = 200
+        reads.next()
+        val kept = desk.line
+        assertEquals("model", kept.answer().from)
+        desk.paid(true)
+        assertEquals(2, requests)
+        reads.next()
+        assertEquals(kept, desk.line)
+        source = earned
+        desk.front()
+        reads.next()
+        assertEquals(3, requests)
+    }
+
+    @Test
+    fun paidOutUsesTheExistingSignInAgainStateAndKeepsAnswers() {
+        val desk = desk()
+        desk.front()
+        val before = desk.line
+        desk.paid(false, out = true)
+        assertTrue(desk.signedOut)
+        assertEquals(before, desk.line)
+        desk.paid(true)
+        assertTrue(desk.signedOut)
+        desk.forget(account = true)
+        assertFalse(desk.signedOut)
+    }
+
+    @Test
     fun theServersNoIsKnownUntilItAnswersAgain() {
         var status = 401
         viaServer { if (status == 200) Reply(200, JSONObject().put("text", reply).toString()) else Reply(status, "{}") }

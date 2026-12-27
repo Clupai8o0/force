@@ -2,12 +2,13 @@ package com.clupai.force.engine
 
 import com.clupai.force.engine.core.Model
 import com.clupai.force.engine.core.Server
+import com.clupai.force.engine.core.ServerException
 import java.net.URLEncoder
 import java.util.concurrent.Executor
 
 /**
  * The sign-in on this phone (D49). `work` does one thing at a time: a sign-in and the end of one never overlap.
- * `changed` hears true when a sign-in or a sign-out landed, and false when only `ending` or `failed` did.
+ * `changed` hears true when a sign-in or a sign-out landed, and false for other changes on screen.
  */
 class Account(
     private val server: Server,
@@ -41,6 +42,16 @@ class Account(
     var failed = false
         private set
 
+    var standing: Server.Paid? = null
+        private set
+    var paidFailed = false
+        private set
+    var onPaid: (Server.Paid?, Boolean) -> Unit = { _, _ -> }
+    private var looking = false
+    private var checking = false
+    @Volatile
+    private var checks = 0
+
     fun door() = Door(server, ::save, work, main)
 
     private fun save(token: String): Boolean {
@@ -54,8 +65,11 @@ class Account(
         main.execute {
             shown = saved
             failed = false
+            standing = null
+            paidFailed = false
             changed(true)
             ready = saved
+            paid()
         }
         if (old != null && old != token) {
             work.execute { server.leave(old) }
@@ -94,7 +108,63 @@ class Account(
             main.execute {
                 ending = false
                 failed = !newer && signedIn
+                if (!signedIn) {
+                    checks++
+                    standing = null
+                    paidFailed = false
+                    checking = false
+                }
                 changed(!newer && !failed)
+            }
+        }
+    }
+
+    fun opened() {
+        if (looking) {
+            return
+        }
+        looking = true
+        if (!checking) {
+            paid()
+        }
+    }
+
+    fun paid() {
+        if (!signedIn) {
+            return
+        }
+        val request = ++checks
+        val at = shown
+        checking = true
+        if (looking) {
+            standing = null
+            paidFailed = false
+            changed(false)
+        }
+        work.execute {
+            if (request != checks || at != saves) {
+                return@execute
+            }
+            val token = keys.read(name)
+            var out = false
+            val answer = try {
+                token?.let { server.paid(it) }
+            } catch (error: Exception) {
+                out = (error as? ServerException)?.status == 401
+                null
+            }
+            main.execute show@ {
+                if (request != checks || at != saves || !signedIn) {
+                    return@show
+                }
+                checking = false
+                if (!looking) {
+                    return@show
+                }
+                standing = answer
+                paidFailed = answer == null && !out
+                onPaid(answer, out)
+                changed(false)
             }
         }
     }
@@ -102,5 +172,10 @@ class Account(
     /** Settings was left, and what went wrong there goes with it. */
     fun left() {
         failed = false
+        looking = false
+        checks++
+        standing = null
+        paidFailed = false
+        checking = false
     }
 }
