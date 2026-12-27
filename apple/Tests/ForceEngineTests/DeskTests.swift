@@ -691,4 +691,42 @@ struct DeskTests
         #expect(model.calls.count == 1)
         #expect(try answer(desk.line).from == "model")
     }
+
+    // A failed check is tried again, and a model that is down hands over. Neither for an ask from before the change.
+    @Test(arguments: [nil, "down"], [false, true])
+    func aSettingsChangeDuringAnAskStopsTheSecondTryAndTheNextModel(_ why: String?, _ talks: Bool) async throws
+    {
+        let list = Held(try record(String(repeating: "x", count: 35)))
+        let asked = Held<[String]>([])
+        let change = Held(false)
+        let desk = Held<Desk?>(nil)
+        let models = ["claude", "gpt"].map { name in
+            EngineModel(name: name) { _, _ in
+                try await MainActor.run {
+                    asked.value.append(name)
+                    if change.value {
+                        desk.value?.forget()
+                    }
+                    if let why {
+                        throw ModelError(why)
+                    }
+                    return "Floss was ticked 99 times."
+                }
+            }
+        }
+        let open = Desk(read: { .record(list.value) }, models: { models })
+        desk.value = open
+        #expect(open.front() == nil)
+        if !talks {
+            list.value = try record()
+        }
+        try await finish(talks ? open.ask("Why?") : open.front())
+        #expect(asked.value.count > 1)
+        asked.value = []
+        open.forget()
+        change.value = true
+        try await finish(talks ? open.ask("Why?") : open.front())
+        #expect(asked.value == ["claude"])
+        #expect(!open.busy)
+    }
 }

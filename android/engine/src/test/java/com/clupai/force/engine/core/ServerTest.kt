@@ -12,7 +12,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.junit.runners.Parameterized
 
-private const val TOKEN = "made-up-token"
+private const val TOKEN = "made-up-token-AAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
 private const val MAIL = "someone@example.invalid"
 private const val CODE = "123456"
 
@@ -193,8 +193,15 @@ class ServerAnswersTest {
     }
 
     @Test
-    fun aSessionNeedsANonemptyStringToken() {
-        for (body in listOf("{}", """{"token":12}""", """{"token":null}""", """{"token":" "}""")) {
+    fun aSessionNeedsATokenTheServerWouldTake() {
+        val short = TOKEN.dropLast(1)
+        // 43 characters hold two bits more than 32 bytes do, and those are nothing.
+        for (token in listOf("", " ", "abc", short, "${TOKEN}A", "$short=", "$short+", "${short}B", " $short", "$TOKEN\\n")) {
+            val error = assertThrows(ModelException::class.java) { server("""{"token":"$token"}""").session(MAIL, CODE) }
+            assertEquals("bad", error.why)
+            assertTrue(error.server)
+        }
+        for (body in listOf("{}", """{"token":12}""", """{"token":null}""")) {
             val error = assertThrows(ModelException::class.java) { server(body).session(MAIL, CODE) }
             assertEquals("bad", error.why)
             assertTrue(error.server)

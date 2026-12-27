@@ -493,8 +493,8 @@ the same message. In everything below, `a key` is a key or a sign-in.
 - **A saved key wins.** With one saved, the server is never asked, signed in or not.
 - The server adds the fixed rules and picks the model names. The boxes in Settings go with a key.
 - A second try, and whether the next model is asked, are decided on the phone as they are for a key.
-- **Looked at again before every request**: a key saved, or a sign-in changed, since the ask began calls it off,
-  and nothing more is sent.
+- **Looked at again before every request**, with a key as well: a key, a model's name or a sign-in that changed
+  since the ask began calls it off, and nothing more is sent.
 - What went wrong at a model comes back as the same words as with a key. What went wrong at the server
   itself is noted as `server: …`, and **no other model is asked**: it would meet the same thing.
 
@@ -510,6 +510,7 @@ the same message. In everything below, `a key` is a key or a sign-in.
   sign-in is on the phone: not the address, not a code. It is kept under the server's address and is only ever
   sent there: a build with another address is not signed in. After `out` the token stays until the person
   signs in again or out: a fault at the server must not sign a phone out. Settings offers `Sign in` meanwhile.
+  An answer to a sign-in whose token is not 32 bytes in base64url is an answer that can't be read.
 - A sign-in or a sign-out that lands drops the answers in hand, as a change of key does. On Today the line is
   then asked for as on coming to the front.
 - `Sign out` and `Delete account` take the token off the phone once the server has answered 200 or 401.
@@ -517,7 +518,7 @@ the same message. In everything below, `a key` is a key or a sign-in.
   holding the sign-in. What is ended is the sign-in there was at the tap: a newer one is left alone. A sign-in
   that takes another's place ends the old one at the server, and nobody is told if that fails.
 - **The server's address is part of the build.** A build without one has no sign-in: every screen and
-  word is as it was before D49. An address is `https`, or this Mac's own for a test build.
+  word is as it was before D49. An address is `https`, or this Mac's own (`127.0.0.1`) in a test build only.
 - Agreeing, the address and the code are steps of one screen. Leaving it forgets all of them. A sign-in
   under way as it is left still counts if the code was right: the person tapped `Sign in`.
 - The wording agreed to is `terms` `1`, a number in the app beside its words. New words, a new number,

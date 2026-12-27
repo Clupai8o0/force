@@ -3,6 +3,7 @@ package com.clupai.force.engine
 import com.clupai.force.engine.core.Answer
 import com.clupai.force.engine.core.Engine
 import com.clupai.force.engine.core.Model
+import com.clupai.force.engine.core.ModelException
 import com.clupai.force.engine.core.Record
 import com.clupai.force.engine.core.Turn
 import com.clupai.force.engine.core.jsTrim
@@ -164,7 +165,7 @@ class Desk(
                 main.execute { rest() }
                 return@execute
             }
-            val (answer, server) = calledOffAfter(left) { available ->
+            val (answer, server) = calledOffAfter(left, started) { available ->
                 if (span == null) {
                     Engine.line(about, available)
                 } else {
@@ -203,7 +204,8 @@ class Desk(
             sent()
             val started = generation
             asks.execute {
-                val (answer, server) = calledOffAfter(left) { available -> Engine.talk(now, message, earlier, available) }
+                // A talk outlives a settings change, so it goes by the settings it finds here.
+                val (answer, server) = calledOffAfter(left, generation) { available -> Engine.talk(now, message, earlier, available) }
                 main.execute {
                     entries.add(Entry.Back(answer))
                     talking = false
@@ -239,10 +241,15 @@ class Desk(
 
     // A call the phone cut short looks like a model that is down. The next model would be paid for an
     // answer nobody is looking at, so the ask is called off, and the engine asks nobody else.
+    // So is an ask from before a settings change, second try and next model alike: nothing more is sent for it.
     // With the answer comes whether it was asked for through the server.
-    private fun calledOffAfter(left: Long, ask: (List<Model>) -> Answer): Pair<Answer, Boolean> {
+    private fun calledOffAfter(left: Long, started: Long, ask: (List<Model>) -> Answer): Pair<Answer, Boolean> {
         val available = models().map { model ->
             Model(model.name, model.server) { system, user ->
+                if (started != generation) {
+                    Thread.currentThread().interrupt()
+                    throw ModelException("timeout", model.server)
+                }
                 try {
                     model.ask(system, user)
                 } catch (error: Exception) {

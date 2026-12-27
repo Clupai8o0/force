@@ -27,6 +27,10 @@ class Account(
     var shown = 0
         private set
 
+    // The last of them whose old answers are gone. Until then an ask from before it could use it, and be paid for again.
+    @Volatile
+    private var ready = 0
+
     val signedIn: Boolean get() = keys.has(name)
     var ending = false
         private set
@@ -41,14 +45,17 @@ class Account(
 
     private fun save(token: String): Boolean {
         val old = keys.read(name)
-        if (!keys.save(name, token)) {
-            return false
+        val saved = synchronized(keys) {
+            if (!keys.save(name, token)) {
+                return false
+            }
+            ++saves
         }
-        val saved = ++saves
         main.execute {
             shown = saved
             failed = false
             changed(true)
+            ready = saved
         }
         if (old != null && old != token) {
             work.execute { server.leave(old) }
@@ -58,6 +65,9 @@ class Account(
 
     /** The server's models, for as long as no key and no sign-in has been saved or removed since. */
     fun models(): List<Model> = synchronized(keys) {
+        if (saves != ready) {
+            return emptyList()
+        }
         val token = keys.read(name) ?: return emptyList()
         val at = keys.changes
         server.models(token) { keys.changes == at }

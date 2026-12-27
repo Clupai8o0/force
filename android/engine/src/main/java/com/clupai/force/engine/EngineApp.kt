@@ -16,9 +16,9 @@ class EngineApp : Application() {
     private val names by lazy { getSharedPreferences("names", MODE_PRIVATE) }
     private val main = Handler(Looper.getMainLooper())
 
-    /** Null in a build without a server's address. */
+    /** Null in a build without a server's address. This Mac's own counts only in a test build. */
     val account by lazy {
-        Server.at(BuildConfig.SERVER)?.let { server ->
+        Server.at(BuildConfig.SERVER)?.takeIf { BuildConfig.DEBUG || it.address.startsWith("https:") }?.let { server ->
             Account(server, keys, Executors.newSingleThreadExecutor(), { main.post(it) }) { landed ->
                 if (landed) {
                     desk.forget(account = true)

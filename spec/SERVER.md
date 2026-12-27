@@ -20,7 +20,7 @@ never checks the words. All of that stays on the phone ([ENGINE.md](ENGINE.md), 
 - **Scrambled** is HMAC-SHA-256 with the server's `SECRET`, over the kind of thing and the thing itself
   (`mail:…`, `code:…`, `token:…`), so one can't stand in for another. Nothing in the database can be read
   back into an address, a code or a token without the secret.
-- A day is a day in UTC.
+- A day is a day in UTC. An ask counts on the day it is counted, not the day it started to arrive.
 - **Never kept, and never logged:** a message, an answer, a habit name, an address, a code, a token, a network
   address, a key, or a provider's own text.
 - **The log** holds fixed words only: which part failed and how, such as `claude: pay` or `mail: failed`. The

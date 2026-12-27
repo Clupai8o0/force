@@ -16,6 +16,8 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
+private const val TOKEN = "made-up-token-AAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+
 class DoorTest {
     private val now = Executor { it.run() }
 
@@ -127,7 +129,7 @@ class DoorTest {
         assertEquals(Door.Step.MAIL, door.step)
         main.next()
         assertEquals(Door.Step.CODE, door.step)
-        reply = Reply(200, """{"token":"made-up-token"}""")
+        reply = Reply(200, """{"token":"$TOKEN"}""")
         door.enter(" \n12 3 456 \t")
         assertFalse(saving)
         assertTrue(door.busy)
@@ -144,7 +146,7 @@ class DoorTest {
         assertEquals(Door.Step.DONE, door.step)
         assertFalse(door.busy)
         assertNull(door.problem)
-        assertEquals(listOf("made-up-token"), tokens)
+        assertEquals(listOf(TOKEN), tokens)
         assertEquals(listOf(Door.Step.MAIL, Door.Step.MAIL, Door.Step.CODE, Door.Step.CODE, Door.Step.DONE), changes)
         val count = calls.size
         door.agree()
@@ -164,11 +166,11 @@ class DoorTest {
         door.send("someone@example.invalid")
         work.next()
         main.next()
-        reply = Reply(200, """{"token":"made-up-token"}""")
+        reply = Reply(200, """{"token":"$TOKEN"}""")
         door.enter("123456")
         door.onChange = {}
         work.next()
-        assertEquals(listOf("made-up-token"), tokens)
+        assertEquals(listOf(TOKEN), tokens)
         main.next()
         assertEquals(Door.Step.DONE, door.step)
         assertEquals(Door.Step.TERMS, door().step)
@@ -233,7 +235,7 @@ class DoorTest {
                 false
             })
             door.ready()
-            reply = Reply(200, """{"token":"made-up-token"}""")
+            reply = Reply(200, """{"token":"$TOKEN"}""")
             door.enter("123456")
             assertEquals(Door.Problem.SAVE, door.problem)
             assertEquals(Door.Step.CODE, door.step)
@@ -249,7 +251,7 @@ class DoorTest {
             false
         })
         door.ready()
-        reply = Reply(200, """{"token":"made-up-token"}""")
+        reply = Reply(200, """{"token":"$TOKEN"}""")
         door.enter("123456")
         assertEquals(Door.Problem.SAVE, door.problem)
         assertEquals("leave", calls.last().path)
@@ -285,7 +287,7 @@ class DoorTest {
         door.agree()
         door.send("someone@example.invalid")
         work.next()
-        reply = Reply(200, """{"token":"made-up-token"}""")
+        reply = Reply(200, """{"token":"$TOKEN"}""")
         val ready = CountDownLatch(2)
         val start = CountDownLatch(1)
         val taps = List(2) {
@@ -302,6 +304,6 @@ class DoorTest {
         assertEquals(1, work.size)
         work.next()
         assertEquals(listOf("code", "session"), calls.map { it.path })
-        assertEquals(listOf("made-up-token"), tokens)
+        assertEquals(listOf(TOKEN), tokens)
     }
 }

@@ -459,6 +459,27 @@ for (const name of ["ASKS_EACH", "ASKS_ALL"]) {
     });
 }
 
+test("a request that is still arriving at midnight belongs to the day it is all there", async t => {
+    const v = visit(t, { ASKS_EACH: "1", ASKS_ALL: "1" });
+    const slowly = (body, ms) => ({ raw: new ReadableStream({
+        pull(controller) {
+            v.advance(ms);
+            controller.enqueue(new TextEncoder().encode(JSON.stringify(body)));
+            controller.close();
+        }
+    }, { highWaterMark: 0 }) });
+    const token = await v.session();
+    // From noon to one second before midnight, and two seconds on the way.
+    v.advance(12 * 3600000 - 1000);
+    const words = { by: "claude", message: "The message." };
+    answer(await v.request("/v1/ask", {}, token, slowly(words, 2000)), 200, { text: "A sentence." });
+    answer(await v.request("/v1/ask", words, token), 429, { why: "day" });
+    assert.equal(v.calls.length, 1);
+    // A code that ran out on the way has run out.
+    const digits = await v.code("two@example.test");
+    answer(await v.request("/v1/session", {}, null, slowly({ mail: "two@example.test", code: digits, terms: 1 }, 600000)), 401, { why: "code" });
+});
+
 test("whole numeric limits work too", async t => {
     const v = visit(t, { ASKS_EACH: 1, ASKS_ALL: 2 });
     const token = await v.session();

@@ -1,6 +1,11 @@
 import { address, leave, sendCode, signedIn, signIn, terms } from "./door.js";
 import { ask } from "./asks.js";
 
+function clock(env)
+{
+    return env.now?.() ?? Date.now();
+}
+
 function settings(env)
 {
     if (typeof env.SECRET !== "string" || env.SECRET.length < 32 || !address(env.FROM)
@@ -15,7 +20,7 @@ function settings(env)
             throw new Error("settings: down");
         }
     }
-    const now = env.now?.() ?? Date.now();
+    const now = clock(env);
     if (!Number.isSafeInteger(now) || now < 0) {
         throw new Error("settings: down");
     }
@@ -77,7 +82,7 @@ async function readBody(request)
 export default {
     async fetch(request, env, ctx) {
         try {
-            const now = settings(env);
+            let now = settings(env);
             const path = new URL(request.url).pathname;
             const door = path === "/v1/code" || path === "/v1/session";
             if (request.method !== "POST" || !(door || ["/v1/ask", "/v1/leave", "/v1/forget"].includes(path))) {
@@ -104,6 +109,8 @@ export default {
             if (body === null) {
                 return reply(400, { why: "bad" });
             }
+            // What was sent can take a while to arrive, past midnight too. A day's limit is about the day it is asked.
+            now = clock(env);
             if (door) {
                 const mail = address(body.mail);
                 if (!mail || (path === "/v1/session" && (typeof body.code !== "string" || !Number.isSafeInteger(body.terms)))) {
@@ -129,7 +136,7 @@ export default {
     scheduled(event, env, ctx) {
         ctx.waitUntil(Promise.resolve().then(async () => {
             // The clearing needs the database and nothing else, so another setting that is wrong can't stop it.
-            const now = env.now?.() ?? Date.now();
+            const now = clock(env);
             const day = Math.floor(now / 86400000);
             await env.DB.batch([
                 env.DB.prepare("DELETE FROM codes WHERE day < ? AND expires <= ?").bind(day, now),

@@ -118,7 +118,7 @@ public final class Desk
         }
         asking.insert(sent)
         let call = generation
-        let models = calledOff(models())
+        let models = calledOff(models(), after: call)
         return Task {
             // The settings changed before this ask began. Its answer would be dropped, so nobody is asked.
             guard call == generation else {
@@ -192,7 +192,7 @@ public final class Desk
         let earlier = said
         talk.append(.yours(words))
         talking = true
-        let models = calledOff(models())
+        let models = calledOff(models(), after: call)
         let task = Task {
             let answer = await Engine.talk(record, message: words, said: earlier, models: models)
             talk.append(.back(answer))
@@ -227,11 +227,16 @@ public final class Desk
 
     // A call the phone cut short looks like a model that is down. The next model would be paid for an
     // answer nobody is looking at, so the ask is called off, and the engine asks nobody else.
-    private func calledOff(_ models: [EngineModel]) -> [EngineModel]
+    // So is an ask from before a settings change, second try and next model alike: nothing more is sent for it.
+    private func calledOff(_ models: [EngineModel], after call: Int) -> [EngineModel]
     {
         let left = aways
         return models.map { model in
             EngineModel(name: model.name, server: model.server) { [weak self] system, user in
+                guard await self?.generation == call else {
+                    withUnsafeCurrentTask { $0?.cancel() }
+                    throw ModelError("timeout", server: model.server)
+                }
                 do {
                     return try await model.ask(system, user)
                 } catch {

@@ -15,6 +15,9 @@ class Server private constructor(val address: String, private val fetcher: Fetch
     companion object {
         const val TERMS = 1
 
+        // 32 bytes in base64url. Anything else the server would turn away at every ask.
+        private val token = Regex("[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]")
+
         fun at(text: String, fetcher: Fetcher = web): Server? {
             val uri = try {
                 URI(text)
@@ -85,7 +88,7 @@ class Server private constructor(val address: String, private val fetcher: Fetch
 
     fun session(mail: String, code: String): String {
         val answer = answer("session", JSONObject().put("mail", mail).put("code", code).put("terms", TERMS))
-        return (answer.opt("token") as? String)?.takeIf { it.jsTrim().isNotEmpty() }
+        return (answer.opt("token") as? String)?.takeIf { token.matches(it) }
             ?: throw ModelException("bad", server = true)
     }
 

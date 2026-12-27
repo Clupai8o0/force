@@ -15,11 +15,18 @@ enum Keys
     }
 
     private static let serverText = Bundle.main.object(forInfoDictionaryKey: "ForceServer") as? String ?? ""
-    static let server = Server(serverText)
+    // This Mac's own address counts only in a test build.
+    static let server: Server? = {
+        #if !DEBUG
+        guard serverText.lowercased().hasPrefix("https:") else {
+            return nil
+        }
+        #endif
+        return Server(serverText)
+    }()
     static let signedInChanged = Notification.Name("ForceEngineSignIn")
     static let account = Account()
     private static var signingIn = 0
-    private static var generation = 0
 
     private static func query(_ account: String) -> [String: Any]
     {
@@ -59,11 +66,7 @@ enum Keys
 
     static func save(_ text: String, for key: Settings.ModelKey) -> Bool
     {
-        let saved = save(text, account: key.rawValue)
-        if saved {
-            generation += 1
-        }
-        return saved
+        save(text, account: key.rawValue)
     }
 
     private static func save(_ text: String, account: String) -> Bool
@@ -85,7 +88,6 @@ enum Keys
     static func remove(_ key: Settings.ModelKey)
     {
         SecItemDelete(query(key.rawValue) as CFDictionary)
-        generation += 1
     }
 
     static var signedIn: Bool {
@@ -113,7 +115,6 @@ enum Keys
         guard attempt == signingIn, save(token, account: "server") else {
             return false
         }
-        generation += 1
         account.failed = false
         desk.forget(account: true)
         NotificationCenter.default.post(name: signedInChanged, object: nil)
@@ -152,7 +153,6 @@ enum Keys
             account.failed = true
             return false
         }
-        generation += 1
         desk.forget(account: true)
         NotificationCenter.default.post(name: signedInChanged, object: nil)
         return true
@@ -183,17 +183,7 @@ enum Keys
             return models
         }
         if let server, let token = read("server") {
-            let version = generation
-            return server.models(token).map { model in
-                EngineModel(name: model.name, server: true) { system, user in
-                    let current = await MainActor.run { generation == version }
-                    guard current else {
-                        withUnsafeCurrentTask { $0?.cancel() }
-                        throw ModelError("timeout", server: true)
-                    }
-                    return try await model.ask(system, user)
-                }
-            }
+            return server.models(token)
         }
         return []
     }

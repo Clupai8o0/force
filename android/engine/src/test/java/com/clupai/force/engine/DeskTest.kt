@@ -831,6 +831,42 @@ class DeskTest {
     }
 
     @Test
+    fun aSettingsChangeDuringAnAskStopsTheSecondTryAndTheNextModel() {
+        // A failed check is tried again, and a model that is down hands over. Neither for an ask from before the change.
+        for (failure in listOf<() -> String>({ "Floss was ticked 99 times." }, { throw ModelException("down") })) {
+            for (talks in listOf(false, true)) {
+                val asked = mutableListOf<String>()
+                lateinit var desk: Desk
+                var change = false
+                available = listOf("claude", "gpt").map { name ->
+                    Model(name) { _, _ ->
+                        asked.add(name)
+                        if (change) {
+                            desk.forget()
+                        }
+                        failure()
+                    }
+                }
+                desk = desk()
+                source = quiet
+                desk.front()
+                assertTrue(asked.isEmpty())
+                source = if (talks) quiet else earned
+                fun go() = if (talks) assertTrue(desk.ask("Why?")) else desk.front()
+                go()
+                assertTrue(asked.size > 1)
+                asked.clear()
+                desk.forget()
+                change = true
+                go()
+                assertEquals(listOf("claude"), asked)
+                assertFalse(desk.busy)
+                assertFalse(Thread.currentThread().isInterrupted)
+            }
+        }
+    }
+
+    @Test
     fun aModelFailureThroughTheServerAfterLeavingDoesNotTryGpt() {
         val requested = mutableListOf<String>()
         val server = requireNotNull(Server.at("https://example.invalid", Fetcher { _, _, body, _ ->
