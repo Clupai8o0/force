@@ -91,7 +91,7 @@ struct ServerTests
         try #require(calls.count == 6)
         let paths = ["code", "session", "leave", "forget", "ask", "ask"]
         let bodies: [[String: Any]] = [
-            ["mail": "person@example.test"], ["mail": "person@example.test", "code": "123456", "terms": 1],
+            ["mail": "person@example.test"], ["mail": "person@example.test", "code": "123456", "terms": 2],
             [:], [:], ["by": "claude", "message": "question"], ["by": "gpt", "message": "question"],
         ]
         for index in calls.indices {
@@ -122,7 +122,7 @@ struct ServerTests
             await #expect(throws: ModelError(session, server: true)) { try await server.session("person@example.test", "123456") }
             #expect(await server.leave(token) == (status == 401))
             #expect(await server.forget(token) == (status == 401))
-            let ask = status == 401 ? "out" : (status == 429 ? "day" : general)
+            let ask = status == 401 ? "out" : (status == 402 ? "pay" : (status == 429 ? "day" : general))
             for model in server.models(token) {
                 await #expect(throws: ModelError(ask, server: true)) { try await model.ask("rules", "question") }
             }
@@ -238,7 +238,7 @@ struct ServerTests
 
     @Test func serverFailureEndsAskingAndKeepsEarlierNotes() async throws
     {
-        for why in ["out", "day", "down", "timeout", "bad", "private words"] {
+        for why in ["out", "day", "pay", "down", "timeout", "bad", "private words"] {
             let earlier = EngineModel(name: "claude") { _, _ in throw ModelError("timeout") }
             let failed = EngineModel(name: "gpt") { _, _ in throw ModelError(why, server: true) }
             let unused = ServerFetch()

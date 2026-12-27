@@ -22,6 +22,7 @@ public enum Notes
                     switch word {
                     case "out": phrase = "You're signed out. Sign in again in Settings."
                     case "day": phrase = "No more asks for now. There will be more by this time tomorrow."
+                    case "pay": phrase = "You have no asks left. See Settings."
                     case "down": phrase = "Couldn't reach Force's server."
                     case "timeout": phrase = "Force's server took too long."
                     default: phrase = "Force's server didn't take the request."

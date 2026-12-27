@@ -4,16 +4,38 @@ import SwiftUI
 @main
 struct EngineApp: App
 {
-    @State private var desk = Desk(read: Reading.list, models: Keys.models)
+    @State private var desk: Desk
+    @State private var till: Till?
+    private let shop: Shop?
     @Environment(\.scenePhase) private var scenePhase
+
+    init()
+    {
+        let desk = Desk(read: Reading.list, models: Keys.models)
+        _desk = State(initialValue: desk)
+        if let server = Keys.server {
+            let shop = Shop()
+            self.shop = shop
+            _till = State(initialValue: Till(server, store: shop.store, token: { Keys.token }, available: { desk.paid() }))
+        } else {
+            shop = nil
+            _till = State(initialValue: nil)
+        }
+    }
 
     var body: some Scene {
         WindowGroup {
-            EngineRoot(desk: desk)
+            EngineRoot(desk: desk, till: till)
                 .preferredColorScheme(.dark)
                 .background(Ash.bg.ignoresSafeArea())
+                .task {
+                    if let shop, let till {
+                        await shop.listen(till)
+                    }
+                }
                 .onChange(of: scenePhase, initial: true) { _, phase in
                     if phase == .active {
+                        till?.refresh()
                         desk.front()
                     } else if phase == .background {
                         desk.away()
@@ -56,12 +78,13 @@ enum Hold
 
 enum EngineScreen: Hashable
 {
-    case review(Int), settings, sent, signIn
+    case review(Int), settings, sent, signIn, buying
 }
 
 private struct EngineRoot: View
 {
     let desk: Desk
+    let till: Till?
     @Environment(\.scenePhase) private var scenePhase
     @State private var path: [EngineScreen] = []
 
@@ -82,12 +105,17 @@ private struct EngineRoot: View
                     case .review(let span):
                         ReviewView(desk: desk, span: span)
                     case .settings:
-                        EngineSettingsView(desk: desk, showSent: { path.append(.sent) }, signIn: { path.append(.signIn) })
+                        EngineSettingsView(desk: desk, till: till, showSent: { path.append(.sent) },
+                            signIn: { path.append(.signIn) }, buy: { path.append(.buying) })
                     case .sent:
                         SentView(desk: desk)
                     case .signIn:
                         if let server = Keys.server {
                             SignInView(server: server, desk: desk)
+                        }
+                    case .buying:
+                        if let till {
+                            BuyingView(till: till, desk: desk)
                         }
                     }
                 }
@@ -95,6 +123,7 @@ private struct EngineRoot: View
         .tint(Ash.ink2)
         .onAppear { desk.front() }
         .onReceive(NotificationCenter.default.publisher(for: Keys.signedInChanged)) { _ in
+            till?.accountChanged()
             if path.isEmpty, scenePhase == .active {
                 desk.front()
             }

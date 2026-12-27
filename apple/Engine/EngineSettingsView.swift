@@ -1,12 +1,15 @@
 import ForceCore
 import ForceEngine
+import StoreKit
 import SwiftUI
 
 struct EngineSettingsView: View
 {
     let desk: Desk
+    let till: Till?
     let showSent: () -> Void
     let signIn: () -> Void
+    let buy: () -> Void
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
     @FocusState private var focused: Settings.ModelKey?
@@ -14,16 +17,21 @@ struct EngineSettingsView: View
     @State private var signedIn = false
     @State private var own = false
     @State private var deleting = false
+    @State private var managing = false
+    @State private var visible = false
 
     private var busy: Bool { Keys.account.busy }
     private var failed: Bool { Keys.account.failed }
-    private var here: Bool { signedIn && !desk.signedOut }
+    private var here: Bool { signedIn && !desk.signedOut && till?.signedOut != true }
 
     var body: some View {
         VStack(spacing: 0) {
             EnginePage {
                 if Keys.server != nil {
                     signingIn
+                }
+                if here, let till {
+                    asks(till)
                 }
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Keys")
@@ -55,6 +63,10 @@ struct EngineSettingsView: View
                         ? "With a key saved, your habit names, the days each was ticked or left open, and what you write here go to Anthropic or OpenAI. Nothing else does."
                         : "Your habit names, the days each was ticked or left open, and what you write here. With a key of your own they go straight to Anthropic or OpenAI. Signed in, they go to Force's server, which passes them on to Anthropic or OpenAI and keeps none of them. With neither, nothing is sent.")
                         .foregroundStyle(Ash.ink2)
+                    if Keys.server != nil {
+                        Text("If you buy asks, the server is told the number of the purchase and asks Apple about it.")
+                            .foregroundStyle(Ash.ink2)
+                    }
                     Button("What is sent") {
                         saveNames()
                         showSent()
@@ -76,8 +88,10 @@ struct EngineSettingsView: View
         .navigationBarBackButtonHidden()
         .toolbar(.hidden, for: .navigationBar)
         .onAppear {
+            visible = true
             signedIn = Keys.signedIn
             own = Keys.own
+            till?.refresh()
             for key in Settings.ModelKey.allCases {
                 names[key] = ModelNames.read(key) ?? ""
             }
@@ -102,6 +116,19 @@ struct EngineSettingsView: View
                 AccessibilityNotification.Announcement("Couldn't reach Force's server.").post()
             }
         }
+        .onChange(of: till?.failed) { _, failed in
+            if visible, failed == true {
+                AccessibilityNotification.Announcement("Couldn't reach Force's server.").post()
+            }
+        }
+        .onChange(of: till?.paid) { _, paid in
+            if visible, let paid {
+                let words = AsksLeft.words(paid).joined(separator: " ")
+                if !words.isEmpty {
+                    AccessibilityNotification.Announcement(words).post()
+                }
+            }
+        }
         // Leaving the app saves what was typed, as closing this screen does.
         .onChange(of: scenePhase) { _, phase in
             if phase != .active {
@@ -109,6 +136,7 @@ struct EngineSettingsView: View
             }
         }
         .onDisappear {
+            visible = false
             deleting = false
             Keys.account.failed = false
             // Today may have asked already, with the names as they were. That answer is gone now.
@@ -134,7 +162,7 @@ struct EngineSettingsView: View
                     .buttonStyle(QuietButton())
                     .disabled(busy)
                 if deleting {
-                    Text("This takes your account off Force's server and signs out every phone. Your list stays on this phone.")
+                    Text(deleteWords)
                         .foregroundStyle(Ash.ink2)
                     Button(busy && Keys.account.deleting ? "One moment…" : "Delete it for good") { end(true) }
                         .buttonStyle(QuietButton())
@@ -149,7 +177,7 @@ struct EngineSettingsView: View
                         .foregroundStyle(Ash.ink2)
                 }
             } else {
-                Text(signedIn ? "Force's server signed this phone out." : "Force's server asks Claude and GPT for you. No key needed.")
+                Text(signedIn ? "Force's server signed this phone out." : "Force's server asks Claude and GPT for you. You buy asks and need no key.")
                     .foregroundStyle(Ash.ink2)
                 Button("Sign in") {
                     saveNames()
@@ -157,6 +185,54 @@ struct EngineSettingsView: View
                 }
                 .buttonStyle(WideButton())
             }
+        }
+    }
+
+    private var deleteWords: String {
+        var words = "This takes your account off Force's server and signs out every phone. Your list stays on this phone."
+        if let paid = till?.paid {
+            if !paid.free {
+                if paid.until != nil {
+                    words += " Your subscription goes on until you stop it with Apple."
+                }
+                if paid.pack > 0 {
+                    words += " The \(paid.pack) \(paid.pack == 1 ? "ask left from packs is" : "asks left from packs are") lost."
+                }
+            }
+        } else {
+            words += " A subscription goes on until you stop it with Apple, and asks left from packs are lost."
+        }
+        return words
+    }
+
+    @ViewBuilder private func asks(_ till: Till) -> some View
+    {
+        if till.failed || till.paid?.free == false {
+            VStack(alignment: .leading, spacing: 12) {
+                Text("Asks")
+                    .font(Face.title)
+                    .foregroundStyle(Ash.ink)
+                    .accessibilityAddTraits(.isHeader)
+                if till.failed {
+                    Text("Couldn't reach Force's server.")
+                    Button("Try again") { till.refresh() }
+                        .buttonStyle(QuietButton())
+                        .disabled(till.busy)
+                } else if let paid = till.paid {
+                    AsksLeft(paid: paid)
+                    Text("An ask is one question to Claude or GPT. Opening the app, a review and a talk each use one, and now and then two.")
+                    if paid.monthSize > 0 || paid.packSize > 0 {
+                        Button("Buy asks", action: buy)
+                            .buttonStyle(QuietButton())
+                    }
+                    if paid.until != nil {
+                        Button("Manage subscription") { managing = true }
+                            .buttonStyle(QuietButton())
+                    }
+                }
+            }
+            .foregroundStyle(Ash.ink2)
+            .manageSubscriptionsSheet(isPresented: $managing)
         }
     }
 
