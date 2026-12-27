@@ -554,6 +554,8 @@ itself who has paid, and keeps no note of it (D8).
 - **Told again:** purchases not finished are told when the app opens, when Settings asks how it stands, after a sign-in,
   and when the App Store sends one while the app is open, as it does when a parent says yes later. Each is told once at each of those,
   one after another. With nobody signed in they wait.
+  The App Store can leave a purchase out of its own list for a while after it was made, so the app keeps it in hand too until
+  it is finished, for as long as the app is open.
 - When the server says no month is running and the App Store says this iPhone has one, it is told as well. So a
   subscription is found again after deleting the account and signing in anew, with nothing to tap.
 - `Restore purchases` asks the App Store to look again (`AppStore.sync`), which may ask for the Apple Account's password, and then

@@ -52,6 +52,9 @@ struct WideButton: ButtonStyle
         configuration.label
             .font(Face.body.weight(.medium))
             .foregroundStyle(filled ? Ash.bg : Ash.ink)
+            .multilineTextAlignment(.center)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 6)
             .frame(maxWidth: .infinity, minHeight: 50)
             .background(filled ? Ash.ink : Ash.bg2, in: RoundedRectangle(cornerRadius: 12))
             .contentShape(Rectangle())

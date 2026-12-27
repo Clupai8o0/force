@@ -90,6 +90,8 @@ public final class Till
     @ObservationIgnored private var generation = 0
     @ObservationIgnored private var events: [Event] = []
     @ObservationIgnored private var work: Task<Void, Never>?
+    // The App Store can leave a purchase out of `unfinished` for a while after it was made. So it is kept here as well.
+    @ObservationIgnored private var kept: [Purchase] = []
 
     private enum Event
     {
@@ -239,7 +241,7 @@ public final class Till
                 problem = nil
                 problemAt = nil
             }
-            await store.finish(purchase)
+            await finish(purchase)
         } catch {
             guard current(token, generation) else {
                 return
@@ -248,7 +250,7 @@ public final class Till
             switch (error as? ModelError)?.why {
             case "over":
                 problem = .over
-                await store.finish(purchase)
+                await finish(purchase)
             case "out":
                 signedOut = true
                 problem = .out
@@ -259,6 +261,19 @@ public final class Till
         }
     }
 
+    private func finish(_ purchase: Purchase) async
+    {
+        kept.removeAll { $0 == purchase }
+        await store.finish(purchase)
+    }
+
+    private func keep(_ purchase: Purchase)
+    {
+        if !kept.contains(purchase) {
+            kept.append(purchase)
+        }
+    }
+
     private func again(_ token: String, _ generation: Int) async -> Int
     {
         let unfinished = await store.unfinished()
@@ -266,7 +281,7 @@ public final class Till
             return 0
         }
         var told = Set<Purchase>()
-        for purchase in unfinished where told.insert(purchase).inserted {
+        for purchase in kept + unfinished where told.insert(purchase).inserted {
             await tell(purchase, token, generation)
         }
         if current(token, generation), let paid, !paid.free, paid.until == nil {
@@ -297,6 +312,7 @@ public final class Till
             }
         case .update(let purchase):
             action = .refresh
+            keep(purchase)
             await tell(purchase, token, generation)
         case .prices:
             action = .prices
@@ -314,6 +330,9 @@ public final class Till
             action = product == .month ? .month : .pack
             do {
                 let bought = try await store.buy(product, buyer)
+                if case .purchase(let purchase) = bought {
+                    keep(purchase)
+                }
                 guard current(token, generation) else {
                     return
                 }
@@ -344,6 +363,8 @@ public final class Till
                 } else if await again(token, generation) == 0, current(token, generation) {
                     problem = .empty
                 }
+            } catch is CancellationError {
+                // Closing Apple's box is not a fault.
             } catch {
                 if current(token, generation) {
                     problem = .store

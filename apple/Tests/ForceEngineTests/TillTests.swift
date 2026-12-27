@@ -14,6 +14,7 @@ import Testing
     var looks = 0
     var monthLooks = 0
     var failure = false
+    var closed = false
     var hold = false
     private var waiting: CheckedContinuation<Void, Never>?
 
@@ -42,6 +43,9 @@ import Testing
             self.finished.append($0)
         }, restore: {
             self.restores += 1
+            if self.closed {
+                throw CancellationError()
+            }
             if self.failure {
                 throw ModelError("private store text")
             }
@@ -196,6 +200,50 @@ private actor Count
         #expect(till.problem == .down)
         #expect(till.problemAt == .pack)
         #expect(shop.finished.isEmpty)
+    }
+
+    // The App Store's own list of what isn't finished can be empty for a while after a purchase.
+    @Test func aPurchaseNotCountedIsToldAgainThoughTheStoreDoesNotListItYet() async throws
+    {
+        let shop = TestShop()
+        let fetch = ServerFetch([Self.noMonth, Self.noMonth, Self.noMonth, Self.noMonth])
+        let up = Count()
+        let sending: Fetcher = { request in
+            let body = try Models.object(#require(request.httpBody))
+            if body["purchase"] != nil {
+                await up.add()
+                if await up.value == 1 {
+                    throw URLError(.timedOut)
+                }
+            }
+            return try await fetch.fetch(request)
+        }
+        let server = try #require(Server("https://force.example", fetch: sending))
+        let till = Till(server, store: shop.store, token: { "made-up-token" })
+        try await finish(till.refresh())
+        try await finish(till.loadPrices())
+        try await finish(till.buy(.pack))
+        #expect(till.problem == .down)
+        #expect(shop.finished.isEmpty)
+        try await finish(till.refresh())
+        #expect(till.problem == nil)
+        #expect(shop.finished == [pack])
+        #expect(await up.value == 2)
+        try await finish(till.refresh())
+        #expect(await up.value == 2)
+    }
+
+    @Test func closingApplesBoxForRestoreSaysNothingAndAsksNothing() async throws
+    {
+        let fetch = ServerFetch([Self.noMonth])
+        let shop = TestShop()
+        shop.closed = true
+        let till = try till(fetch, shop)
+        try await finish(till.restore())
+        #expect(shop.restores == 1)
+        #expect(till.problem == nil)
+        #expect(await fetch.calls.isEmpty)
+        #expect(!till.busy)
     }
 
     @Test func pricesAndBackgroundTellingKeepTheResultUnderItsPurchaseButton() async throws

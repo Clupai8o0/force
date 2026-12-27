@@ -46,7 +46,11 @@ final class Shop
                 self.transactions.removeValue(forKey: purchase)
             }
         }, restore: {
-            try await AppStore.sync()
+            do {
+                try await AppStore.sync()
+            } catch StoreKitError.userCancelled {
+                throw CancellationError()
+            }
         })
     }
 
