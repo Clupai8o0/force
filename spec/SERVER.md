@@ -125,7 +125,7 @@ characters as JavaScript counts them.
   first, while the month lasts, then the packs'. None left is `pay`. Some left, but the day's limit reached, is `day`.
 - **When the month is over** and the subscription's number is known, Apple is asked first whether it goes on, at most once an
   hour while the answer is no. If Apple can't be asked, it is 500 `down` and nothing is counted: a pack is not spent on what
-  the month may have paid for.
+  the month may have paid for. A subscription taken up again with another sign-in is that one's now, so here the answer is no.
 - **A bought ask is given back** when the model could not be used at all: `down`, `limit`, `auth`, `pay` or `bad`. It goes back where it
   came from. Not after `timeout`, `refused`, `cut` or `empty`, which cost the owner money. The day's count is never given back.
 

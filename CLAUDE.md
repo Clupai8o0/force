@@ -83,6 +83,10 @@ Not decided? Ask, or write it under "Open" below. Don't build it quietly.
 - **The server keeps nothing that was asked** (D49, `spec/SERVER.md`): no message, answer, habit name, address,
   code, token or key in its tables or its log. It asks one model once, counts before it asks, and is shut when a
   setting is wrong. Everything else is decided on the phone.
+- **Only the server says who has paid, and only by asking Apple** (D53). A phone sends the number of a purchase,
+  never a claim about it. The iPhone ends a purchase with Apple only once the server has counted it, so money is
+  never taken for asks that did not arrive. Android sells nothing and has no link to where it is sold. `SECRET`
+  never changes once anyone has paid: what they bought is filed under it.
 - **Force Engine asks a model only when the rules say so** (`spec/ENGINE.md`, On the phones): never without
   a key, never when nothing is earned, never twice for the same message while its answer is in hand. Each
   ask spends the person's money. `Desk` decides, and it is tested on both phones. The Android service that
@@ -127,7 +131,8 @@ Not decided? Ask, or write it under "Open" below. Don't build it quietly.
 - **Sync.** Each device keeps its own list and ticks. Section 1b of the record says state lives on a server.
 - **App stores.** Apple has to approve Screen Time for a release build; Google reviews Accessibility use, and
   allows `USE_EXACT_ALARM` only for alarm and calendar apps. The other way asks the person for exact alarms.
-  Force Engine would be a second listing. People can only pay once both are listed (D52).
+  Force Engine would be a second listing. People can only pay once both are listed (D52). Not written yet: a
+  privacy page, terms of use, and how Apple's reviewer signs in without the code in the email (D53).
 - **Android, a call on silent or vibrate:** only noticed with the Phone permission (D34), which is asked for in
   Settings. Try it once on a real phone with a real call.
 - **Android, installed from a browser:** Android 13+ blocks Accessibility for such an app until "Allow restricted
@@ -139,12 +144,13 @@ Not decided? Ask, or write it under "Open" below. Don't build it quietly.
   screens ever show the line is not decided.
 - **Force Engine, taken as the plain choice and not asked (D43):** its name, and that opening it asks for the
   line.
-- **Force Engine's server (D49 to D52) is built and not deployed.** It is for the owner alone until people can
+- **Force Engine's server (D49 to D53) is built and not deployed.** It is for the owner alone until people can
   pay. No build has its address, so no phone shows Sign in. What it needs first is in `plans/engine-server.md`.
   Taken as the plain choice and not asked: a code by email, Cloudflare, a list of who can sign in, the size of the
   two limits, and the words of the first screen.
-- **How each person pays (D52), and the price.** Billing comes before anyone else joins. The pick is in
-  `plans/engine-paying.md`. Nothing of it is built.
+- **Paying (D53) is built and has never met Apple.** Tried with a made-up Apple only. Not decided: the price,
+  and how many asks a month and a pack bring. Both are `0` until then, so nothing is sold. A pack that Apple
+  gives the money back for keeps its asks. What selling needs first is in `plans/engine-paying.md`.
 - **The engine for anyone but the owner, on their own key.** The server asks for a yes first (D49). A saved key
   is taken as one, and a store may not agree.
 - **The engine with a real model.** Tested with made-up answers only, on the Mac and on the phones. The

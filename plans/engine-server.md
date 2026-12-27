@@ -1,6 +1,6 @@
 # Turning Force Engine's server on
 
-**Decided on 27 Dec 2026 (D49 to D52). The rules are in [`spec/SERVER.md`](../spec/SERVER.md).** This is only what
+**Decided on 27 Dec 2026 (D49 to D53). The rules are in [`spec/SERVER.md`](../spec/SERVER.md).** This is only what
 is left before a person can sign in. Nothing is running anywhere yet, and no phone has an address for it.
 
 ## What it needs from the owner
@@ -17,10 +17,11 @@ is left before a person can sign in. Nothing is running anywhere yet, and no pho
 ## Then, in order
 
 1. Make the database, put its id in `server/wrangler.jsonc`, and run `server/schema.sql` on it.
-2. Set the secrets: `SECRET`, both keys, `GUESTS` with the owner's address only. Set `FROM`.
+2. Set the secrets: `SECRET`, both keys, and the owner's address in `GUESTS` and in `FREE` (without it in `FREE`,
+   the owner is asked to pay). Set `FROM`. Keep `SECRET` somewhere safe: once anyone has paid it can't change.
 3. Deploy, and put the address in both apps' builds.
 4. One line, one review and one talk from each phone, read by the owner. These are the first real answers.
-5. Look at the server's log and its three tables: fixed words and scrambled text, nothing else. Open one failed
+5. Look at the server's log and its five tables: fixed words and scrambled text, nothing else. Open one failed
    request's whole log entry and look for `cf-connecting-ip`. If it is there, turn `observability` off.
 6. Add nobody else to `GUESTS` until people can pay (D52, [engine-paying.md](engine-paying.md)).
 7. Before `GUESTS` is ever `*`: decide what counts as one person. `me+1@` and `me+2@` are one mailbox and two people
@@ -28,7 +29,7 @@ is left before a person can sign in. Nothing is running anywhere yet, and no pho
 
 ## Not decided
 
-- **How each person pays** (D52), and the price: [engine-paying.md](engine-paying.md).
+- **The price,** and how many asks a month and a pack bring (D53): [engine-paying.md](engine-paying.md).
 - **A privacy page.** Both stores ask for one, and Force Engine would need it before it is listed.
 - **An age limit,** and what people in countries with their own rules on this have to be told.
 - **The same question for a key of your own.** Settings says where the words go, and saving a key is taken as the
