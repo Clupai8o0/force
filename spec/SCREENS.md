@@ -192,6 +192,7 @@ or a review, and `No answer.` in a talk. Then why:
 | `check` and any word after it | `Claude: its words didn't pass the check.` |
 | `server: out` | `You're signed out. Sign in again in Settings.` |
 | `server: day` | `No more asks for now. There will be more by this time tomorrow.` |
+| `server: pay` | `You have no asks left. See Settings.` |
 | `server: down` | `Couldn't reach Force's server.` |
 | `server: timeout` | `Force's server took too long.` |
 | `server: bad` | `Force's server didn't take the request.` |
@@ -221,17 +222,31 @@ two buttons and the talk are not shown:
 ### Settings
 
 - Only in a build with a server (D49), first on the screen: title `Sign in`. Under it, in `ink2`: `Force's server
-  asks Claude and GPT for you. No key needed.` Then one wide button, `Sign in`, which opens Signing in. Signed in,
+  asks Claude and GPT for you. You buy asks and need no key.` On Android: `Force's server asks Claude and GPT for you. You
+  buy asks on an iPhone and need no key.` Then one wide button, `Sign in`, which opens Signing in. Signed in,
   the title stays, and under it are `Signed in` in `ink2` and two quiet buttons, `Sign out` and `Delete account`.
   - `Delete account` asks once more in its own place: it becomes `Delete it for good`, with `This takes your
     account off Force's server and signs out every phone. Your list stays on this phone.` in `ink2` over it. Leaving
-    Settings puts it back.
+    Settings puts it back. For someone who isn't let in free, more words follow in the same paragraph:
+    - a month is running: `Your subscription goes on until you stop it with Apple.`
+    - asks are left from packs: `The 40 asks left from packs are lost.` One: `The 1 ask left from packs is lost.`
+    - how it stands is not known: `A subscription goes on until you stop it with Apple, and asks left from packs are lost.`
   - While either is under way its button reads `One moment…` and both do nothing. If it can't be done: `Couldn't reach Force's server.` in `ink2`, and
     the phone stays signed in. Leaving Settings takes the line away.
   - The server has answered an ask with `out`, and has not passed on a model's answer since: `Force's server signed
     this phone out.` in `ink2` and the button `Sign in`, in place of all of that. The person can sign in again from
     there without signing out first. It is known only while the app is open.
   - With a key saved as well, under `Signed in`: `Your own key is used while one is saved.` in `ink2`.
+- `Asks` (D53), a title of its own under all of that, only while signed in, and not for someone the server lets in free. Not
+  there until the server has said how it stands. All of it in `ink2`:
+  - What is left, a line each: `63 asks left until 27 January.` while a month is running, and `40 asks left from packs.` when
+    there are any. One is `1 ask left …`. With no month and nothing from packs: `You have no asks.`
+  - The day is by the phone's own clock and time zone, written as under the weekday on Today: `27 January`. The year is not said.
+  - `An ask is one question to Claude or GPT. Opening the app, a review and a talk each use one, and now and then two.`
+  - iPhone: a quiet button, `Buy asks`, which opens Buying asks. With `sizes` both `0` it is not there. While a month is running,
+    under it, `Manage subscription`, which opens Apple's own sheet.
+  - Android: `More can be bought in Force Engine on an iPhone, with the same sign-in.`
+  - If it can't be asked: `Couldn't reach Force's server.` in place of all of it, and a quiet button, `Try again`.
 - Title `Keys`. Under it, in `ink2`: `Your own, from Anthropic or OpenAI. Kept on this phone, and never
   shown again.`
 - `Claude key` and `GPT key`, a row each. No key saved: a box that hides what is typed, and `Save`. A key
@@ -247,9 +262,40 @@ two buttons and the talk are not shown:
   button, `What is sent`. In a build with a server the words are: `Your habit names, the days each was ticked or
   left open, and what you write here. With a key of your own they go straight to Anthropic or OpenAI. Signed in,
   they go to Force's server, which passes them on to Anthropic or OpenAI and keeps none of them. With neither,
-  nothing is sent.`
+  nothing is sent.` On the iPhone, then: `If you buy asks, the server is told the number of the purchase and asks Apple about it.`
 - iPhone: one wide button at the bottom, `Done`, closes it, as Force's own Settings does. On Android the
   phone's own Back closes it.
+
+### Buying asks
+
+iPhone only, in a build with a server (D53). Opened by `Buy asks` in Settings and by nothing else. The phone's own way back
+closes it, and so does signing out.
+
+- Title `Buy asks`. Under it, in `ink2`, what is left, as in Settings.
+- `Every month`, a name in `ink`. Under it, in `ink2`: `100 asks each month for $4.99. It goes on until you stop it with Apple.
+  Asks left when a month ends are gone.` Then one wide button, `Subscribe for $4.99 a month`. While a month is running the button is not
+  there, and in its place is the quiet one, `Manage subscription`.
+- `A pack`, the same way: `50 more asks, once, for $2.99. They are used after the month's and don't run out.` One wide button,
+  `Buy 50 asks for $2.99`.
+- A price is the store's own words for it, in the person's own money. A part whose size is `0`, or that the store doesn't sell, is
+  not there. With neither: `Couldn't reach the App Store.` in `ink2` and a quiet button, `Try again`. While the store is asked: `One moment…`.
+- Last, a quiet button, `Restore purchases`.
+
+While something is under way its button reads `One moment…` and nothing on the screen can be tapped but the way back. Leaving
+does not stop a purchase. Under the button that was tapped, in `ink2`:
+
+| | Words |
+|---|---|
+| counted | nothing: what is left, at the top, has gone up. VoiceOver is told it |
+| the person closed Apple's sheet | nothing |
+| Apple waits for someone's yes | `Apple is waiting for a yes. Your asks come once it has one.` |
+| the App Store refused, or failed | `The App Store couldn't do that.` |
+| bought, and the server can't be reached or won't answer now | `Bought. Force's server couldn't be reached, so your asks come the next time you open the app.` |
+| bought, and Apple doesn't know the number yet | `Bought, but Apple hasn't told Force's server yet. Your asks come the next time you open the app.` |
+| it belongs to another account | `That was bought with another sign-in. Sign in with that address to use it.` |
+| it is over, or was paid back | `That purchase is over.` |
+| this phone was signed out | `Sign in again to use what you bought.` |
+| Restore found nothing to tell | `There was nothing to restore.` |
 
 ### Signing in
 
@@ -261,11 +307,15 @@ phone's own way back leaves it from any step, and leaving forgets all of it.
 - `What is sent`: `Your habit names, the days each was ticked or left open, and what you write to Force Engine. A
   habit's name can say something private, such as a medicine. Change it in Force first if you'd rather not send it.`
 - `Where it goes`: `To Force's server, which runs at Cloudflare. From there to Anthropic, for Claude, or OpenAI, for
-  GPT. They write the answer, and may keep what they are sent for a time under their own rules.`
+  GPT. They write the answer, and may keep what they are sent for a time under their own rules. If you buy asks, Apple
+  sells them, and Force's server asks Apple about the purchase.`
 - `What is kept`: `Force's server keeps a scrambled copy of your email address, that you are signed in, the day you
-  agreed, and how many times you asked today. It doesn't keep your habits, what you write or the answers.
+  agreed, and how many times you asked today. If you buy asks, it also keeps how many are left, when the month ends and
+  the number of the subscription, locked. It doesn't keep your habits, what you write or the answers.
   Cloudflare sends you the code, so it sees your address. Its backups can hold what was deleted for up to 30 days.`
-- `Stopping`: `You can sign out or delete the account in Settings, whenever you like.`
+- `Stopping`: `You can sign out or delete the account in Settings, whenever you like. A subscription is stopped with
+  Apple. After deleting, how many asks were left this month stays until the month ends, and a scrambled number of each pack
+  stays for good, so nothing is counted twice.`
 
 One wide button, `I agree`. Nothing has left the phone until it is tapped, and nothing but the address and the code
 leaves it before step 3 is done.

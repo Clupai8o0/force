@@ -5617,6 +5617,27 @@
    "words": "From your record. Force's server didn't take the request."
   },
   {
+   "name": "no asks left",
+   "ask": "line",
+   "why": "server: pay",
+   "server": true,
+   "words": "From your record. You have no asks left. See Settings."
+  },
+  {
+   "name": "no asks left, in a talk",
+   "ask": "talk",
+   "why": "server: pay",
+   "server": true,
+   "words": "No answer. You have no asks left. See Settings."
+  },
+  {
+   "name": "the person's own account has no credit, which is not the same",
+   "ask": "line",
+   "why": "claude: pay",
+   "server": true,
+   "words": "From your record. Claude: the account has no credit."
+  },
+  {
    "name": "a model failed, then the limit",
    "ask": "line",
    "why": "claude: down, server: day",

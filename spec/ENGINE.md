@@ -508,6 +508,7 @@ the same message. In everything below, `a key` is a key or a sign-in.
 |---|---|
 | `out` | 401 |
 | `day` | 429 |
+| `pay` | 402: this sign-in has no asks left |
 | `bad` | 400, any other status not named here, a redirect, or an answer that can't be read: a word for a model that is not one of those above included |
 | `down` | 500 and up, or the request did not get through |
 | `timeout` | no answer in 60 seconds, one that stopped arriving, or the ask was called off |
@@ -527,8 +528,39 @@ the same message. In everything below, `a key` is a key or a sign-in.
   word is as it was before D49. An address is `https`, or this Mac's own (`127.0.0.1`) in a test build only.
 - Agreeing, the address and the code are steps of one screen. Leaving it forgets all of them. A sign-in
   under way as it is left still counts if the code was right: the person tapped `Sign in`.
-- The wording agreed to is `terms` `1`, a number in the app beside its words. New words, a new number,
+- The wording agreed to is `terms` `2`, a number in the app beside its words. New words, a new number,
   there and at the server.
+
+**Buying asks (D53).** Someone signed in needs asks, unless the server lets them in free. The server alone knows how many
+there are ([SERVER.md](SERVER.md), `/v1/paid`), and the phone shows what it answered. The phone never works out for
+itself who has paid, and keeps no note of it (D8).
+
+- **Settings asks how it stands** each time it opens with this phone signed in, and after a sign-in. No model is asked and
+  no ask is used. An answer with a part missing or of another kind, or a `buyer` that is not a UUID, can't be read, and is as if
+  the server had not answered. `{ "free": true }` needs nothing else.
+- When it says there are asks, a line in hand whose `why` is `server: pay` is dropped, and is asked for again as on coming to
+  the front. Other answers stay.
+- **Only the iPhone sells,** and only in a build with a server. A build without one never talks to the App Store. On Android
+  nothing is bought, and nothing leads out of the app to a place where it is.
+- **A purchase is made with the server's `buyer`** as its mark (`appAccountToken`). So nothing can be bought before the server has
+  answered, or while its `sizes` for it is `0`.
+- **Bought, the phone tells the server** the product and Apple's number, and only then tells Apple it was handed over (`finish`):
+
+| The server's answer | The purchase |
+|---|---|
+| 200, or 410 `over` | finished |
+| 401 `out`, 403 `other`, 409 `none`, 429 `wait`, 500 `down`, or no answer | kept, and told again |
+
+- **Told again:** purchases not finished are told when the app opens, when Settings asks how it stands, after a sign-in,
+  and when the App Store sends one while the app is open, as it does when a parent says yes later. Each is told once at each of those,
+  one after another. With nobody signed in they wait.
+- When the server says no month is running and the App Store says this iPhone has one, it is told as well. So a
+  subscription is found again after deleting the account and signing in anew, with nothing to tap.
+- `Restore purchases` asks the App Store to look again (`AppStore.sync`), which may ask for the Apple Account's password, and then
+  tells everything as above. It is never done without the tap.
+- A purchase the phone itself can't vouch for (StoreKit's `unverified`) is left alone: not told, not finished.
+- What is told goes to the sign-in there is at that moment. If that changed before the answer came, the answer is
+  not shown and the purchase is not finished by it.
 
 **When a model is asked.** Never without a key, and never when nothing is earned.
 

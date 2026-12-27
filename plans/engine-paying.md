@@ -1,7 +1,7 @@
 # Each person pays for Force Engine
 
-**Decided on 27 Dec 2026 (D52): nobody but the owner uses the server until people can pay for themselves.** How they
-pay is not decided. This is the pick, why, and what it needs. **Nothing of it is built.**
+**Decided on 27 Dec 2026: nobody but the owner uses the server until people can pay for themselves (D52), and they pay in the
+App Store, by the month or by the pack (D53).** This is why, and what it still needs.
 
 ## What the stores allow (their own pages, read 27 Dec 2026)
 
@@ -23,47 +23,48 @@ Not known yet: no real model has answered. The rules and a week of habits are ab
 one ask can ever cost is about 35 cents (Claude) or 1.05 dollars (GPT). **Read real answers, and what they cost, before
 setting a price.**
 
-## The pick
+## What was decided (D53)
 
-- **One monthly subscription, sold on the iPhone first.** One thing to buy, no sizes, no trial. A pack of asks fits worse:
-  opening the app asks for the day's line, so a pack would run down without a tap, and Apple says bought credits may not
-  run out by date.
-- **Android uses what was bought on the iPhone,** by signing in with the same address, and sells nothing yet. That keeps
+- **A monthly subscription and packs of asks, side by side, sold on the iPhone first.** The owner ticked both. The month's asks
+  are used first, then the pack's.
+- **Android uses what was bought on the iPhone,** by signing in with the same address, and sells nothing. That keeps
   "no libraries" true. Someone with only an Android phone uses a key of their own until that is looked at again.
 - **A number of asks a month, not a day.** At 4.99 US dollars about 4.24 is left. 100 asks at 4 cents is about 4. The number is a
   setting of the server and the price is set in the store, so neither holds up the building.
+- **Said on the screen before anyone pays:** opening the app uses an ask. So a pack runs down on its own.
 - **The owner is let in free,** by a list in the server's settings. A key of your own stays free for everyone.
 - **Force never asks anyone to pay.** The one way to the paying screen is a tap in Force Engine's Settings. With no asks
   left the record's own sentence is shown, as at today's limit.
 
-## How it would work
+## How it works
 
-1. Signed in, Settings shows what a month costs, as the store says it, with `Subscribe` and `Restore`.
-2. The phone buys it from Apple, marked with a number the server made from the account, so it can't be used for a second one.
-3. The phone sends the purchase's number to the server (`/v1/paid`). The server asks Apple if it is real, for this app and
-   this account, and until when. Web Crypto can sign that question, so there are still no packages.
-4. The server keeps the end date, the count of asks this month, and the purchase's number locked with `SECRET`, which it
-   needs to ask Apple again after each month. It keeps no name, card or price.
-5. `/v1/ask` looks at that before it asks a model. Not paid is its own answer.
-
-What changes with it: the first screen's words (what is kept), so `terms` becomes `2`; `Delete account` has to say that it
-does not end the subscription, and open where that is done; the limit for everybody has to grow with who pays, or it shuts
-out people who have.
+The rules are in `spec/SERVER.md` (`/v1/paid`, Counting), `spec/ENGINE.md` (Buying asks) and `spec/SCREENS.md` (Buying asks).
+In short: the phone buys from Apple with a mark that ties the purchase to the account, tells the server Apple's number for it,
+the server asks Apple, and only then is the purchase marked as handed over. Web Crypto signs the question to Apple, so there
+are still no packages.
 
 ## In order
 
-1. Owner: how people pay (below). Owner: ask Apple for Screen Time in a release build. It can be asked for now.
+1. Owner: ask Apple for Screen Time in a release build. It can be asked for now.
 2. The rules in `spec/SERVER.md`, `spec/ENGINE.md` and `spec/SCREENS.md`, then the cases, then the server and both phones,
    tested here against a made-up Apple and Xcode's pretend store.
 3. The server online with the owner's address alone ([engine-server.md](engine-server.md)). Real answers read and their cost seen.
 4. The listing of Force, then of Force Engine with the subscription, the privacy page and the terms.
 5. `GUESTS` opened to anyone.
 
+## What selling needs at Apple
+
+- The Paid Apps agreement, with bank and tax details, and the Small Business Program.
+- Two things to sell, named exactly `com.clupai.force.engine.month` (a subscription, one month, Family Sharing and the grace period
+  off) and `com.clupai.force.engine.pack` (a consumable).
+- A key for in-app purchases, for the server: `APPLE_KEY`, `APPLE_KEY_ID`, `APPLE_ISSUER`.
+- A privacy page and terms of use, on the listing and linked from the paying screen. Neither is written.
+- **A way in for Apple's reviewer.** They can't read a code sent by email, and their purchases are pretend ones. They need an
+  address they can open, in `GUESTS` and `TESTERS`, or another way that is not decided.
+
 ## Not decided
 
-- **How people pay.** The pick is above. The others: packs of asks in the stores; or a web page that takes cards, for
-  people the owner knows, before any listing. The page is the quickest to build, and a listed app could not point to it
-  outside the US.
-- **The price and the number of asks.** After real answers.
+- **The price, and the number of asks in a month and in a pack.** After real answers. Both numbers are `0` in the settings until then.
 - **Android selling it too,** with Google's library in Force Engine. Force would stay without.
-- **A refund.** The server would hear of it only when the month ends.
+- **Refunds.** The server hears of one only when the month ends, and never of a pack's. Apple can tell it. Not built.
+- **How Apple's reviewer gets in** (above).

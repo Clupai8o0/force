@@ -547,7 +547,38 @@ has to be built before anyone else joins."* **Changes D51's reading,** which was
 - **A key of your own stays free** (D47), and still wins over the server (D49).
 - **Force is not touched** (D37). Nothing in it sells or mentions paying.
 - **Not decided: how people pay, and the price.** What the stores allow, what an ask may cost and a pick are in
-  [`plans/engine-paying.md`](plans/engine-paying.md). Nothing of it is built.
+  [`plans/engine-paying.md`](plans/engine-paying.md). Nothing of it is built. **How they pay is decided in D53.**
+
+### D53 — Asks are sold in the App Store: by the month, and in packs
+The owner's call (27 Dec 2026), asked where to sell first: *"iPhone first: it also works on Android with the same
+sign-in, but Android-only people need their own key for now."* Asked how people pay, they ticked two of the choices:
+*"Monthly subscription in the store: one price, a set number of asks a month"* and *"Packs of asks in the store: these
+run down on their own, because opening the app uses one."* **Carries D52 on.**
+
+- **Read as: sell both, side by side.** That reading is ours. Someone who never wants a subscription buys a pack.
+  Someone whose month has run out early adds one.
+- **Only Force Engine on the iPhone sells.** Android shows what is left and says where more is sold. It has no way to pay,
+  so it needs no library of Google's.
+- **What was bought belongs to the sign-in,** not to the phone. The same address on an Android phone has the same asks.
+- **The server decides who has paid, by asking Apple.** The phone passes on the purchase's number and shows what the server
+  answers. It is never believed on its own.
+- **The owner is let in free,** by a list in the server's settings. Everyone else needs asks.
+- **Force never asks anyone to pay.** Selling is one screen, opened by a tap in Force Engine's Settings. With no asks left
+  the record's own sentence is shown, with a note, as at a limit.
+
+Taken as the plain choice, not asked:
+
+- **The month's asks are used first, then the pack's.** Asks left when a month ends are gone. A pack's never run out by date:
+  Apple allows no end date on them.
+- **A model that couldn't be reached costs nothing.** The ask is given back. It still counts toward the day's limit (D51).
+- **The day's limit for one person holds for people who pay too.** The one for everybody counts free asks only, so a
+  stranger's use can't shut out someone who has paid.
+- **Deleting the account ends what is left of a pack,** and does not stop the subscription, which only Apple can. Both are
+  said before the tap that does it.
+- **The words of the paying screen.** Read them before anything is sold.
+
+Not decided: the price, and how many asks a month and a pack bring. The first is set in the store and the others are
+settings of the server, so none of them holds up the building. All are `0` until then, and with `0` nothing is offered.
 
 ---
 
