@@ -23,6 +23,10 @@ class Account(
     @Volatile
     private var saves = 0
 
+    /** The last of them the screens were told of: the sign-in a tap in Settings is about. */
+    var shown = 0
+        private set
+
     val signedIn: Boolean get() = keys.has(name)
     var ending = false
         private set
@@ -40,8 +44,9 @@ class Account(
         if (!keys.save(name, token)) {
             return false
         }
-        saves++
+        val saved = ++saves
         main.execute {
+            shown = saved
             failed = false
             changed(true)
         }
@@ -62,8 +67,7 @@ class Account(
         if (ending) {
             return
         }
-        // Counted before anything else: a sign-in can be saved while the screen is told.
-        val at = saves
+        val at = shown
         ending = true
         this.deleting = deleting
         failed = false

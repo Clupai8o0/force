@@ -89,6 +89,7 @@ struct EngineSettingsView: View
         }
         .onReceive(NotificationCenter.default.publisher(for: Keys.signedInChanged)) { _ in
             signedIn = Keys.signedIn
+            deleting = false
         }
         .onChange(of: here) { _, here in
             // The question was about the sign-in that is gone. The next one is asked about again.
@@ -139,7 +140,7 @@ struct EngineSettingsView: View
                         .buttonStyle(QuietButton())
                         .disabled(busy)
                 } else {
-                    Button("Delete account") { deleting = true }
+                    Button(busy && Keys.account.deleting ? "One moment…" : "Delete account") { deleting = true }
                         .buttonStyle(QuietButton())
                         .disabled(busy)
                 }

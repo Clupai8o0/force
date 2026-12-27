@@ -63,11 +63,13 @@ internal class SettingsScreen(
                 account.end(deleting = true)
             } else {
                 confirming = true
+                about = account.shown
                 refresh()
             }
         }
         private val error = messageLine().apply { setTextColor(Ash.INK2) }
         private var confirming = false
+        private var about = 0
 
         init {
             title(R.string.sign_in)
@@ -83,7 +85,7 @@ internal class SettingsScreen(
         fun refresh() {
             val here = account.signedIn && !app.desk.signedOut
             // The question was about the sign-in that is gone. The next one is asked about again.
-            if (!here) {
+            if (!here || about != account.shown) {
                 confirming = false
             }
             state.setText(if (here) R.string.signed_in else if (account.signedIn) R.string.signed_out else R.string.sign_in_help)

@@ -199,28 +199,30 @@ class AccountTest {
     }
 
     @Test
-    fun aSignInThatLandsWhileTheTapIsBeingShownIsLeftAlone() {
+    fun aSignInTheScreenHasNotShownYetIsLeftAlone() {
         account().signIn("old-token")
         val work = Held()
-        var land = {}
-        val account = Account(server, keys, work, now) { land() }
+        val main = Held()
+        val account = Account(server, keys, work, main) { landings.add(it) }
         val door = account.door()
         door.agree()
         door.send("someone@example.invalid")
         work.next()
+        main.next()
         door.enter("123456")
         calls.clear()
         reply = { Reply(200, """{"token":"new-token"}""") }
-        land = {
-            land = {}
-            work.next()
-        }
+        // Saved, but the tap is made on a screen that still shows the old one.
+        work.next()
         account.end(deleting = true)
         work.next()
         work.next()
         assertEquals(sent("session" to null, "leave" to "old-token"), calls)
         assertEquals("new-token", keys.read(SIGN_IN))
         assertTrue(account.signedIn)
+        assertEquals(0, account.shown)
+        main.next()
+        assertEquals(1, account.shown)
     }
 
     @Test
