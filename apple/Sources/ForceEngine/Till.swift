@@ -92,6 +92,8 @@ public final class Till
     @ObservationIgnored private var work: Task<Void, Never>?
     // The App Store can leave a purchase out of `unfinished` for a while after it was made. So it is kept here as well.
     @ObservationIgnored private var kept: [Purchase] = []
+    // What the words on screen are about, when they are about one purchase.
+    @ObservationIgnored private var troubled: Purchase?
 
     private enum Event
     {
@@ -114,6 +116,7 @@ public final class Till
         signedOut = false
         problem = nil
         problemAt = nil
+        troubled = nil
         // Queued taps belonged to the old sign-in. Its request in flight must land before the next one starts.
         events.removeAll()
         return refresh()
@@ -129,6 +132,7 @@ public final class Till
 
     @discardableResult public func updated(_ purchase: Purchase) -> Task<Void, Never>?
     {
+        keep(purchase)
         guard token() != nil else {
             return nil
         }
@@ -149,6 +153,7 @@ public final class Till
         if !busy, [.waiting, .store, .over, .empty].contains(problem) {
             problem = nil
             problemAt = nil
+            troubled = nil
         }
     }
 
@@ -237,7 +242,8 @@ public final class Till
             }
             show(answer)
             counted += 1
-            if action == .refresh {
+            if action == .refresh, troubled == nil || troubled == purchase {
+                troubled = nil
                 problem = nil
                 problemAt = nil
             }
@@ -246,6 +252,7 @@ public final class Till
             guard current(token, generation) else {
                 return
             }
+            troubled = purchase
             problemAt = action == .restore ? .restore : (purchase.product == .month ? .month : .pack)
             switch (error as? ModelError)?.why {
             case "over":
@@ -280,8 +287,9 @@ public final class Till
         guard current(token, generation) else {
             return 0
         }
+        unfinished.forEach(keep)
         var told = Set<Purchase>()
-        for purchase in kept + unfinished where told.insert(purchase).inserted {
+        for purchase in kept where told.insert(purchase).inserted {
             await tell(purchase, token, generation)
         }
         if current(token, generation), let paid, !paid.free, paid.until == nil {
@@ -301,6 +309,7 @@ public final class Till
         case .buy, .restore:
             problem = nil
             problemAt = nil
+            troubled = nil
         default: break
         }
         switch event {
@@ -312,7 +321,6 @@ public final class Till
             }
         case .update(let purchase):
             action = .refresh
-            keep(purchase)
             await tell(purchase, token, generation)
         case .prices:
             action = .prices

@@ -141,12 +141,12 @@ async function renew(session, env, now, wait)
 export async function paid(body, session, env, now)
 {
     const free = await allowsHash(session.mail, env, env.FREE ?? "");
-    if (free && !body?.product && !body?.purchase) {
-        return { status: 200, body: { free: true } };
-    }
     if (!body || ((body.product !== undefined || body.purchase !== undefined)
         && (!["month", "pack"].includes(body.product) || typeof body.purchase !== "string" || !/^\d{1,40}$/.test(body.purchase)))) {
         return failure("bad");
+    }
+    if (free && !body.product) {
+        return { status: 200, body: { free: true } };
     }
     const result = body.product ? await check(body.product, body.purchase, session, env, now) : await renew(session, env, now, false);
     if (result) {

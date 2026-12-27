@@ -425,6 +425,8 @@ test("whoever is free is asked nothing of Apple, but what they bought is counted
     assert.equal(v.appleCalls().length, 0);
     assert.equal((await v.rows("paid")).length, 0);
     answer(await v.buy(account, "wrong", "not a number"), 400, "bad");
+    answer(await v.request("paid", { purchase: "" }, account), 400, "bad");
+    answer(await v.request("paid", {}, account, "{"), 400, "bad");
     answer(await v.buy(account, "pack"), 500, "down");
     v.env.APPLE_KEY = key;
     assert.deepEqual(await v.buy(account, "pack"), { status: 200, body: { free: true } });

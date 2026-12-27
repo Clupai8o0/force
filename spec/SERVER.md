@@ -178,6 +178,8 @@ doesn't know the number then, it is `down`.
 
 **What is left open:** a purchase that is paid back is heard of only when its month ends, and a pack that was counted keeps its
 asks. Apple can tell a server of refunds. That is not built.
+With two subscriptions on one account, only the number told last is asked about again as the month ends. The other's renewal is
+counted when the iPhone it was bought on tells it.
 
 **`/v1/leave`** signs this phone out. **`/v1/forget`** deletes the account: every session of that address, any code
 waiting, the subscription's number and the asks left from packs. The day's counts stay until the day after, and the month's asks

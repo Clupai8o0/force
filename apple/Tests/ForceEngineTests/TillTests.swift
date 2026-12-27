@@ -233,6 +233,58 @@ private actor Count
         #expect(await up.value == 2)
     }
 
+    @Test func aPurchaseThatCameWhileSignedOutIsToldAfterSigningInThoughTheStoreDoesNotListIt() async throws
+    {
+        var token: String?
+        let fetch = ServerFetch([Self.noMonth, PaidTests.body])
+        let shop = TestShop()
+        let till = Till(try #require(Server("https://force.example", fetch: fetch.fetch)), store: shop.store, token: { token })
+        #expect(till.updated(pack) == nil)
+        #expect(await fetch.calls.isEmpty)
+        token = "made-up-token"
+        try await finish(till.accountChanged())
+        #expect(shop.finished == [pack])
+    }
+
+    @Test func aPurchaseTheStoreListedOnceIsStillToldWhenItNoLongerDoes() async throws
+    {
+        let shop = TestShop()
+        shop.unfinished = [pack]
+        var up = false
+        let down: Fetcher = { _ in throw URLError(.timedOut) }
+        let fetch = ServerFetch([Self.noMonth, Self.noMonth])
+        let sending: Fetcher = { request in
+            try await (await MainActor.run { up } ? fetch.fetch : down)(request)
+        }
+        let till = Till(try #require(Server("https://force.example", fetch: sending)), store: shop.store, token: { "made-up-token" })
+        try await finish(till.refresh())
+        #expect(till.problem == .down)
+        shop.unfinished = []
+        up = true
+        try await finish(till.refresh())
+        #expect(shop.finished == [pack])
+        #expect(till.problem == nil)
+    }
+
+    @Test func oneCountedPurchaseDoesNotHideThatAnotherWasNot() async throws
+    {
+        let shop = TestShop()
+        let second = Till.Purchase(.pack, "124")
+        shop.unfinished = [pack, second]
+        let fetch = ServerFetch([Self.noMonth, Self.noMonth])
+        let sending: Fetcher = { request in
+            let body = try Models.object(#require(request.httpBody))
+            if body["purchase"] as? String == "123" {
+                return Reply(status: 500, body: Data())
+            }
+            return try await fetch.fetch(request)
+        }
+        let till = Till(try #require(Server("https://force.example", fetch: sending)), store: shop.store, token: { "made-up-token" })
+        try await finish(till.refresh())
+        #expect(shop.finished == [second])
+        #expect(till.problem == .down)
+    }
+
     @Test func closingApplesBoxForRestoreSaysNothingAndAsksNothing() async throws
     {
         let fetch = ServerFetch([Self.noMonth])
