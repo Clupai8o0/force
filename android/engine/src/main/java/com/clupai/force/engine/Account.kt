@@ -2,10 +2,11 @@ package com.clupai.force.engine
 
 import com.clupai.force.engine.core.Model
 import com.clupai.force.engine.core.Server
+import java.net.URLEncoder
 import java.util.concurrent.Executor
 
 /**
- * The sign-in on this phone (D49). Only `models` and what it returns are used off the main thread.
+ * The sign-in on this phone (D49). `work` does one thing at a time: a sign-in and the end of one never overlap.
  * `changed` hears true when a sign-in or a sign-out landed, and false when only `ending` or `failed` did.
  */
 class Account(
@@ -15,63 +16,64 @@ class Account(
     private val main: Executor,
     private val changed: (Boolean) -> Unit,
 ) {
-    val signedIn: Boolean get() = keys.has(NAME)
+    // Kept under the address it is for: a build with another address neither sees it nor sends it.
+    private val name = "server " + URLEncoder.encode(server.address, "UTF-8")
+
+    // How many sign-ins have been saved, so the end of one knows a newer one when it meets it.
+    @Volatile
+    private var saves = 0
+
+    val signedIn: Boolean get() = keys.has(name)
     var ending = false
         private set
     var failed = false
         private set
 
-    // Kept with the address it is for: a build with another address must not send it there.
-    private fun token(): String? = synchronized(keys) {
-        val saved = keys.read(NAME) ?: return null
-        val start = server.address + " "
-        if (saved.startsWith(start)) {
-            return saved.removePrefix(start)
+    fun door() = Door(server, ::save, work, main)
+
+    private fun save(token: String): Boolean {
+        val old = keys.read(name)
+        if (!keys.save(name, token)) {
+            return false
         }
-        keys.remove(NAME)
-        return null
+        saves++
+        main.execute {
+            failed = false
+            changed(true)
+        }
+        if (old != null && old != token) {
+            work.execute { server.leave(old) }
+        }
+        return true
     }
 
-    private fun save(token: String): Boolean = keys.save(NAME, "${server.address} $token")
-
-    fun door() = Door(server, save = { token ->
-        save(token).also { saved ->
-            if (saved) {
-                main.execute {
-                    failed = false
-                    changed(true)
-                }
-            }
-        }
-    }, work, main)
-
-    /** The server's models, for as long as this sign-in is the one here and no key has been saved since. */
-    fun models(): List<Model> {
-        val token = token() ?: return emptyList()
-        return server.models(token) { !keys.own && token() == token }
+    /** The server's models, for as long as no key and no sign-in has been saved or removed since. */
+    fun models(): List<Model> = synchronized(keys) {
+        val token = keys.read(name) ?: return emptyList()
+        val at = keys.changes
+        server.models(token) { keys.changes == at }
     }
 
     fun end(deleting: Boolean) {
         if (ending) {
             return
         }
-        // The sign-in the person is looking at. A newer one can land before this is sent, and it is left alone.
-        val token = token()
         ending = true
         failed = false
         changed(false)
+        val at = saves
         work.execute {
-            val gone = token != null && if (deleting) server.forget(token) else server.leave(token)
-            val newer = synchronized(keys) {
-                val saved = token()
-                if (gone && saved == token) {
-                    keys.remove(NAME)
+            // A sign-in that landed since the tap is not the one the person was looking at. It is left alone.
+            val newer = saves != at
+            if (!newer) {
+                val token = keys.read(name)
+                if (token != null && if (deleting) server.forget(token) else server.leave(token)) {
+                    keys.remove(name)
                 }
-                gone && saved != null && saved != token
             }
             main.execute {
                 ending = false
-                failed = !newer && (!gone || signedIn)
+                failed = !newer && signedIn
                 changed(!newer && !failed)
             }
         }
@@ -80,9 +82,5 @@ class Account(
     /** Settings was left, and what went wrong there goes with it. */
     fun left() {
         failed = false
-    }
-
-    private companion object {
-        const val NAME = "server"
     }
 }
