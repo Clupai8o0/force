@@ -125,6 +125,10 @@ Not decided? Ask, or write it under "Open" below. Don't build it quietly.
   keyboard is up, so what is under the keyboard can't be reached. Force Engine's pages leave it out.
 - **Force Engine:** a review's screen never asks by being shown. Only the tap does, and `Desk` keeps the list
   that tap read. A screen that asks on appear pays again each time the phone brings it back.
+- **iPhone, buying in tests:** the made-up shop (`EngineTests/Force.storekit`) has to be on the scheme in `project.yml`.
+  Without it a test's purchase goes to Apple and waits for ever on a box to sign in.
+- **iPhone, buying:** `Transaction.unfinished` can be empty for some time after a purchase. So `Till` keeps what the server
+  has not counted in hand as well. Tests with a made-up store never show this; only the simulator or a phone does.
 
 ## Open
 

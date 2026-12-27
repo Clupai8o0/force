@@ -21,7 +21,7 @@ is left before a person can sign in. Nothing is running anywhere yet, and no pho
    the owner is asked to pay). Set `FROM`. Keep `SECRET` somewhere safe: once anyone has paid it can't change.
 3. Deploy, and put the address in both apps' builds.
 4. One line, one review and one talk from each phone, read by the owner. These are the first real answers.
-5. Look at the server's log and its five tables: fixed words and scrambled text, nothing else. Open one failed
+5. Look at the server's log and its six tables: fixed words and scrambled text, nothing else. Open one failed
    request's whole log entry and look for `cf-connecting-ip`. If it is there, turn `observability` off.
 6. Add nobody else to `GUESTS` until people can pay (D52, [engine-paying.md](engine-paying.md)).
 7. Before `GUESTS` is ever `*`: decide what counts as one person. `me+1@` and `me+2@` are one mailbox and two people
