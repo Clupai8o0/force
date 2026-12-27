@@ -1,3 +1,4 @@
+import Foundation
 import Observation
 
 public enum Listed: Equatable, Sendable
@@ -23,6 +24,8 @@ public final class Desk
     public private(set) var listed: Listed?
     public private(set) var talk: [Entry] = []
     public private(set) var talking = false
+    /// The server's last word was that nobody is signed in. Only for as long as this is open (D49).
+    public private(set) var signedOut = false
 
     private var answers: [String: Answer] = [:]
     private var asking: Set<String> = []
@@ -117,6 +120,10 @@ public final class Desk
         let call = generation
         let models = calledOff(models())
         return Task {
+            // The settings changed before this ask began. Its answer would be dropped, so nobody is asked.
+            guard call == generation else {
+                return
+            }
             let answer: Answer
             if let span {
                 answer = await Engine.review(record, span: span, models: models)
@@ -129,6 +136,7 @@ public final class Desk
             }
             asking.remove(sent)
             answers[sent] = answer
+            heard(answer)
         }
     }
 
@@ -180,6 +188,7 @@ public final class Desk
         guard !words.isEmpty, !talking, case .record = listed, let record = fresh() else {
             return nil
         }
+        let call = generation
         let earlier = said
         talk.append(.yours(words))
         talking = true
@@ -188,10 +197,23 @@ public final class Desk
             let answer = await Engine.talk(record, message: words, said: earlier, models: models)
             talk.append(.back(answer))
             talking = false
+            // Signed in again since, an old no is not about this sign-in.
+            if call == generation {
+                heard(answer)
+            }
         }
         // Today is showing, so a list that changed gets its line as it would on coming to the front.
         _ = want(record, nil)
         return task
+    }
+
+    private func heard(_ answer: Answer)
+    {
+        if answer.from == "model" {
+            signedOut = false
+        } else if (answer.why ?? "").components(separatedBy: ", ").contains("server: out") {
+            signedOut = true
+        }
     }
 
     /// The app left the front. An ask under way goes on, but a model that fails from now is the last one asked.
@@ -219,11 +241,15 @@ public final class Desk
         }
     }
 
-    public func forget()
+    /// The settings changed. What the server last said of the sign-in stands, unless that is what changed.
+    public func forget(account: Bool = false)
     {
         generation += 1
         answers.removeAll()
         asking.removeAll()
         reviews.removeAll()
+        if account {
+            signedOut = false
+        }
     }
 }

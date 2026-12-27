@@ -56,12 +56,13 @@ enum Hold
 
 enum EngineScreen: Hashable
 {
-    case review(Int), settings, sent
+    case review(Int), settings, sent, signIn
 }
 
 private struct EngineRoot: View
 {
     let desk: Desk
+    @Environment(\.scenePhase) private var scenePhase
     @State private var path: [EngineScreen] = []
 
     var body: some View {
@@ -81,14 +82,28 @@ private struct EngineRoot: View
                     case .review(let span):
                         ReviewView(desk: desk, span: span)
                     case .settings:
-                        EngineSettingsView(desk: desk) { path.append(.sent) }
+                        EngineSettingsView(desk: desk, showSent: { path.append(.sent) }, signIn: { path.append(.signIn) })
                     case .sent:
                         SentView(desk: desk)
+                    case .signIn:
+                        if let server = Keys.server {
+                            SignInView(server: server, desk: desk)
+                        }
                     }
                 }
         }
         .tint(Ash.ink2)
         .onAppear { desk.front() }
+        .onReceive(NotificationCenter.default.publisher(for: Keys.signedInChanged)) { _ in
+            if path.isEmpty, scenePhase == .active {
+                desk.front()
+            }
+        }
+        .onChange(of: Keys.account.failed) { _, failed in
+            if failed, path.isEmpty, scenePhase == .active {
+                AccessibilityNotification.Announcement("Couldn't reach Force's server.").post()
+            }
+        }
         .onChange(of: path) { old, new in
             if !old.isEmpty, new.isEmpty {
                 desk.front()
@@ -143,7 +158,7 @@ struct EngineAnswer: View
                         .font(Face.small)
                         .foregroundStyle(Ash.ink3)
                 }
-            } else if let note = Notes.words(ask, why: answer.why) {
+            } else if let note = Notes.words(ask, why: answer.why, server: Keys.server != nil) {
                 Text(note)
                     .font(Face.small)
                     .foregroundStyle(Ash.ink2)

@@ -121,7 +121,7 @@ struct CasesTests
         for row in rows {
             let askName = try #require(row["ask"] as? String)
             let ask = try #require(Ask(rawValue: askName))
-            #expect(Notes.words(ask, why: row["why"] as? String) == row["words"] as? String,
+            #expect(Notes.words(ask, why: row["why"] as? String, server: row["server"] as? Bool ?? false) == row["words"] as? String,
                 "\(row["name"] as? String ?? "unnamed")")
         }
     }
