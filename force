@@ -1,11 +1,12 @@
 #!/bin/sh
-# ./force check      rules on both sides, lint, then the engine
+# ./force check      rules on both sides, lint, the engine and the server
 # ./force mac        build Force and put it in /Applications
 # ./force iphone     build Force and install it on the connected iPhone
 # ./force android    build Force and install it on the connected Android phone
 # ./force iphone engine    the same for Force Engine, the second app (also: android engine)
 # ./force shots DIR  draw the Mac screens to PNG files, without touching the display
 # ./force engine line   what the engine would say (also: review 7, talk "…", facts line, record)
+# ./force server     run the server here (also: --real, --day N, --each N)
 set -eu
 start="$PWD"
 cd "$(dirname "$0")"
@@ -191,6 +192,10 @@ case "${1:-}" in
             printf '%s\n' "$tests"
             exit 1
         }
+        tests="$(node --test "server/test/*.test.js" 2>&1)" || {
+            printf '%s\n' "$tests"
+            exit 1
+        }
         joined
         echo "All checks passed."
         ;;
@@ -200,6 +205,10 @@ case "${1:-}" in
     engine)
         shift
         engine "$@"
+        ;;
+    server)
+        shift
+        node server/local.js "$@"
         ;;
     shots)
         out="${2:?Usage: ./force shots DIR}"
@@ -212,7 +221,7 @@ case "${1:-}" in
         apple/build/Shots/Build/Products/Debug/Shots "$out"
         ;;
     *)
-        sed -n '2,8s/^# //p' "$0"
+        sed -n '2,9s/^# //p' "$0"
         exit 1
         ;;
 esac

@@ -53,6 +53,9 @@ dist/
 .env
 .env.*
 !.env*.example
+# The server's secrets and database when it is tried with Cloudflare's own tool.
+.dev.vars*
+.wrangler/
 
 # OS / editor
 .DS_Store

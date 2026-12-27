@@ -31,7 +31,7 @@ never checks the words. All of that stays on the phone ([ENGINE.md](ENGINE.md), 
 | Name | Kind | What |
 |---|---|---|
 | `SECRET` | secret | 32 characters or more. Changing it signs everybody out |
-| `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` | secret | the owner's keys. A model with no key answers `down` |
+| `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` | secret | the owner's keys. A model with no key, or a blank one, answers `down` |
 | `GUESTS` | secret | who can sign in: addresses, with commas between. `*` alone is anyone. Empty is nobody |
 | `FROM` | plain | the address the code is sent from |
 | `ASKS_EACH` | plain | asks a day for one person. `15` |
@@ -60,7 +60,8 @@ else asked of the server is 404. There is no web page and nothing for a browser:
 | `/v1/leave` | nothing | `{}` | 401 `out` |
 | `/v1/forget` | nothing | `{}` | 401 `out` |
 
-The last three carry `authorization: Bearer <token>`. A fault of the server's own is 500 `down`.
+The last three carry `authorization: Bearer <token>`, and `out` comes before `bad`. For the last two nothing that is
+sent is read. A fault of the server's own is 500 `down`.
 
 **An address** is trimmed and made lower case. It is letters, digits and the usual marks, one `@`, and a name with
 a dot in it, 254 characters at most. Anything else is `bad`, so nothing typed can reach an email's headers.
@@ -68,8 +69,10 @@ a dot in it, 254 characters at most. Anything else is `bad`, so nothing typed ca
 **`/v1/code`** sends six digits, from the system's own random source, each number as likely as another.
 
 - A code works once, for 10 minutes, for 5 tries. A new one ends the one before.
-- For one address: one a minute, five a day. For everybody: 100 a day. By network address: 10 requests a minute,
-  shared with `/v1/session`. Past any of them it is `wait`.
+- For one address: one a minute, five a day. For everybody: 100 a day when anyone can sign in. With a list only the
+  listed are sent any, so it is 10,000, or a stranger could use up the day's codes and shut everyone out. By network
+  address: 10 requests a minute, shared with `/v1/session`, and an IPv6 address counts by its first half, since one
+  home has all of the second. Past any of them it is `wait`.
 - **An address that can't sign in gets the same answer, at the same speed.** The email is sent after the answer
   has gone, so neither the words nor the wait say who is on the list. It counts as a code sent, and none is.
 - A mail that fails to send is not told to the person: they send another.
@@ -79,6 +82,7 @@ a dot in it, 254 characters at most. Anything else is `bad`, so nothing typed ca
 **`/v1/session`** trades a code for a token: 32 random bytes, base64url. `terms` is the wording that was agreed to,
 a whole number. It has to be the server's own, which is `1`. Another is `old`, and is answered before the code is
 looked at, so the try is not spent. A code that is wrong, used, too old or tried too often is one answer, `code`.
+One that isn't six digits is `code` too, and costs no try.
 A try is counted before the code is compared, and the comparing takes the same time whatever was typed. Two
 requests with one right code get one token between them.
 
@@ -104,7 +108,7 @@ An ask is never given back once counted, whatever came of it. Two at once can't 
 waiting. The day's counts stay until the day after, scrambled as they were, or deleting the account would be a
 way round the limits.
 
-**Once a day** the server clears what the table above says is over.
+**Once a day** the server clears what the table above says is over, whatever else is wrong with its settings.
 
 ## On this Mac
 

@@ -1,0 +1,5 @@
+{
+    "name": "force-server",
+    "private": true,
+    "type": "module"
+}
