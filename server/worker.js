@@ -24,7 +24,6 @@ function settings(env)
     if (!Number.isSafeInteger(now) || now < 0) {
         throw new Error("settings: down");
     }
-    return now;
 }
 
 // One home on IPv6 has a whole /64 of addresses, so that much of one counts as one.
@@ -82,35 +81,35 @@ async function readBody(request)
 export default {
     async fetch(request, env, ctx) {
         try {
-            let now = settings(env);
+            settings(env);
             const path = new URL(request.url).pathname;
             const door = path === "/v1/code" || path === "/v1/session";
             if (request.method !== "POST" || !(door || ["/v1/ask", "/v1/leave", "/v1/forget"].includes(path))) {
                 return reply(404, { why: "bad" });
             }
-            let session;
             if (door) {
                 const asked = await env.DOOR.limit({ key: network(request.headers.get("cf-connecting-ip") ?? "local") });
                 if (!asked.success) {
                     return reply(429, { why: "wait" });
                 }
-            } else {
-                session = await signedIn(request, env, now);
-                if (!session) {
-                    return reply(401, { why: "out" });
-                }
-                // Signing out and deleting the account need nothing sent.
-                if (path !== "/v1/ask") {
-                    await leave(session, env, path === "/v1/forget");
-                    return reply(200, {});
-                }
             }
-            const body = await readBody(request);
+            // Signing out and deleting the account need nothing sent.
+            const leaving = path === "/v1/leave" || path === "/v1/forget";
+            const body = leaving ? null : await readBody(request);
+            // What was sent can take a while to arrive, past midnight or past signing out. So the time, and who is
+            // signed in, are looked at once it is all here.
+            const now = clock(env);
+            const session = door ? null : await signedIn(request, env, now);
+            if (!door && !session) {
+                return reply(401, { why: "out" });
+            }
+            if (leaving) {
+                await leave(session, env, path === "/v1/forget");
+                return reply(200, {});
+            }
             if (body === null) {
                 return reply(400, { why: "bad" });
             }
-            // What was sent can take a while to arrive, past midnight too. A day's limit is about the day it is asked.
-            now = clock(env);
             if (door) {
                 const mail = address(body.mail);
                 if (!mail || (path === "/v1/session" && (typeof body.code !== "string" || !Number.isSafeInteger(body.terms)))) {

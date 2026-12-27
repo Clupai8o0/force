@@ -19,7 +19,7 @@ private func engineCases() throws -> [EngineCase]
     var cases: [EngineCase] = []
     for file in files {
         let root = try #require(JSONSerialization.jsonObject(with: Data(contentsOf: file)) as? [String: Any])
-        for group in ["days", "records", "findings", "lines", "reviews", "talks", "checks"] {
+        for group in ["days", "records", "findings", "lines", "reviews", "talks", "long", "checks"] {
             guard let values = root[group] else {
                 continue
             }
@@ -93,6 +93,17 @@ struct CasesTests
             #expect(Fallback.review(record, span: span) == value["fallback"] as? String, "\(label)")
         case "talks":
             #expect(try Findings.talkFacts(record(value)) == value["facts"] as? String, "\(label)")
+        case "long":
+            let of = try #require(value["of"] as? String)
+            let facts = try #require(value["facts"] as? String)
+            let message = String(repeating: of, count: try #require(value["message"] as? Int))
+            let said = try #require(value["said"] as? [[String: Any]]).map { turn in
+                Turn(who: try #require(Turn.Who(rawValue: turn["who"] as? String ?? "")),
+                    text: String(repeating: of, count: try #require(turn["times"] as? Int)))
+            }
+            let kept = Prompt.recent(facts: facts, said: said, message: message)
+            #expect(kept == said.suffix(try #require(value["kept"] as? Int)), "\(label)")
+            #expect(Prompt.talkAsk(facts: facts, said: kept, message: message).utf16.count == value["length"] as? Int, "\(label)")
         case "checks":
             let askName = try #require(value["ask"] as? String)
             let ask = try #require(Ask(rawValue: askName))
@@ -110,7 +121,7 @@ struct CasesTests
         let path = URL(filePath: #filePath).appending(path: "../../../../engine/cases.json").standardized
         let root = try #require(JSONSerialization.jsonObject(with: Data(contentsOf: path)) as? [String: Any])
         // `notes` is run by its own test.
-        #expect(Set(root.keys) == ["days", "records", "findings", "lines", "reviews", "talks", "checks", "notes"])
+        #expect(Set(root.keys) == ["days", "records", "findings", "lines", "reviews", "talks", "long", "checks", "notes"])
     }
 
     @Test func notes() throws

@@ -174,6 +174,10 @@ Today so far: Floss open, Gym ticked.
 One call is the fixed rules, then one message: the facts and what to write. A talk adds what was
 said so far, and the new message. The words of the rules are in `engine/prompt.js`.
 
+A talk's message is at most 16,000 characters, counted as JavaScript counts them. While it is longer, the
+oldest thing said is left out, whoever said it. The new message always goes, however long. So a talk can go on
+all day, and Force's server, which takes 20,000, has room for the second try. The cases are the group `long`.
+
 1. Not earned: the answer is nothing, and no model is asked.
 2. Ask the first model that has a key. If it can't answer (no access, limit, down, too slow,
    refused), ask the next.
@@ -186,7 +190,7 @@ said so far, and the new message. The words of the rules are in `engine/prompt.j
 habit. For a review, the habits with a line in its facts. For a talk, those of the 28 days and the
 ones in `Today so far`. A habit the facts don't name lends its name to nothing: one called `Monday`
 that was taken off the list weeks ago can't let a Monday into a review. For a talk, `facts` also
-holds everything the person wrote, so their own numbers pass.
+holds everything the person wrote that the message holds, so their own numbers pass.
 
 **What it proves, and what it doesn't.** Every number and every day in the words is somewhere in the
 facts, and nothing in the words praises, grades or advises. It does not prove the sentence is true:

@@ -207,15 +207,15 @@ public final class Desk
         return task
     }
 
-    // An answer that came with the person's own key says nothing about the sign-in.
+    // An answer that came with the person's own key says nothing about the sign-in. One through the server does,
+    // whether its words passed the check or not: the server let this phone in.
     private func heard(_ answer: Answer, _ models: [EngineModel])
     {
-        if answer.from == "model" {
-            if models.contains(where: \.server) {
-                signedOut = false
-            }
-        } else if (answer.why ?? "").components(separatedBy: ", ").contains("server: out") {
+        let why = (answer.why ?? "").components(separatedBy: ", ")
+        if why.contains("server: out") {
             signedOut = true
+        } else if models.contains(where: \.server), answer.from == "model" || why.contains(where: { $0.contains(": check ") }) {
+            signedOut = false
         }
     }
 

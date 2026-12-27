@@ -642,6 +642,20 @@ struct DeskTests
         #expect(desk.talk.count == 2)
     }
 
+    @Test func wordsThatFailTheCheckStillSayTheServerLetThisPhoneIn() async throws
+    {
+        let record = try record()
+        let reply = Held(Reply(status: 401, body: Data()))
+        let models = try viaServer(reply)
+        let desk = Desk(read: { .record(record) }, models: { models })
+        try await finish(desk.front())
+        #expect(desk.signedOut)
+        reply.value = Reply(status: 200, body: try JSONSerialization.data(withJSONObject: ["text": "Floss was ticked 99 times."]))
+        try await finish(desk.again(nil))
+        #expect(try answer(desk.line).why == "claude: check number")
+        #expect(!desk.signedOut)
+    }
+
     @Test func anAnswerWithAKeyOfOnesOwnSaysNothingOfTheSignIn() async throws
     {
         let record = try record()

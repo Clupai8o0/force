@@ -278,6 +278,20 @@ struct EngineTests
         #expect(await force.calls.count == 2)
     }
 
+    @Test func aLongTalkLeavesOutItsOldestWords() async throws
+    {
+        let words = "You wrote 40 minutes. Floss was open on Wednesday and Thursday."
+        var said = [Turn(who: .you, text: "I did 40 minutes."), Turn(who: .force, text: "Noted."),
+            Turn(who: .you, text: String(repeating: "x", count: 15000))]
+        #expect(await Engine.talk(record, message: "why", said: said, models: [fake(words).model]).from == "model")
+        said[2] = Turn(who: .you, text: String(repeating: "x", count: 16000))
+        let left = fake(words, words)
+        #expect(await Engine.talk(record, message: "why", said: said, models: [left.model]).why == "claude: check number")
+        let user = try #require(await left.calls.first).user
+        #expect(user == Prompt.talkAsk(facts: Findings.talkFacts(record), said: [], message: "why"))
+        #expect(Engine.sent(record, ask: .talk, message: "why", said: said) == user)
+    }
+
     @Test func inventedNumberFailsTwice() async
     {
         let words = "You did 40 minutes. Floss was open on Wednesday and Thursday."

@@ -2501,6 +2501,181 @@
    "facts": "Today is Friday 25 December 2026.\nThe 28 days before today: Friday 27 November to Thursday 24 December (yesterday).\nFloss: on the list 28 days, ticked 26, left open 2: Sunday 20 December and Wednesday 23 December.\nToday so far: Floss open."
   }
  ],
+ "long": [
+  {
+   "name": "everything said fits",
+   "facts": "Today is Friday 25 December 2026.",
+   "of": "x",
+   "said": [
+    {
+     "who": "you",
+     "times": 100
+    },
+    {
+     "who": "force",
+     "times": 900
+    },
+    {
+     "who": "you",
+     "times": 100
+    }
+   ],
+   "message": 50,
+   "kept": 3,
+   "length": 1532
+  },
+  {
+   "name": "exactly the most",
+   "facts": "Today is Friday 25 December 2026.",
+   "of": "x",
+   "said": [
+    {
+     "who": "you",
+     "times": 15598
+    }
+   ],
+   "message": 50,
+   "kept": 1,
+   "length": 16000
+  },
+  {
+   "name": "one over the most",
+   "facts": "Today is Friday 25 December 2026.",
+   "of": "x",
+   "said": [
+    {
+     "who": "you",
+     "times": 15599
+    }
+   ],
+   "message": 50,
+   "kept": 0,
+   "length": 375
+  },
+  {
+   "name": "the oldest goes first, and only as many as it takes",
+   "facts": "Today is Friday 25 December 2026.",
+   "of": "x",
+   "said": [
+    {
+     "who": "you",
+     "times": 6000
+    },
+    {
+     "who": "force",
+     "times": 900
+    },
+    {
+     "who": "you",
+     "times": 6000
+    },
+    {
+     "who": "force",
+     "times": 900
+    },
+    {
+     "who": "you",
+     "times": 6000
+    }
+   ],
+   "message": 50,
+   "kept": 4,
+   "length": 14249
+  },
+  {
+   "name": "the oldest left can be Force's",
+   "facts": "Today is Friday 25 December 2026.",
+   "of": "x",
+   "said": [
+    {
+     "who": "you",
+     "times": 9000
+    },
+    {
+     "who": "force",
+     "times": 900
+    },
+    {
+     "who": "you",
+     "times": 9000
+    },
+    {
+     "who": "force",
+     "times": 900
+    }
+   ],
+   "message": 50,
+   "kept": 3,
+   "length": 11236
+  },
+  {
+   "name": "a long one just before goes, and all before it",
+   "facts": "Today is Friday 25 December 2026.",
+   "of": "x",
+   "said": [
+    {
+     "who": "you",
+     "times": 10
+    },
+    {
+     "who": "force",
+     "times": 10
+    },
+    {
+     "who": "you",
+     "times": 16000
+    }
+   ],
+   "message": 50,
+   "kept": 0,
+   "length": 375
+  },
+  {
+   "name": "an emoji counts as two",
+   "facts": "Today is Friday 25 December 2026.",
+   "of": "😀",
+   "said": [
+    {
+     "who": "you",
+     "times": 4000
+    },
+    {
+     "who": "force",
+     "times": 4000
+    }
+   ],
+   "message": 10,
+   "kept": 1,
+   "length": 8376
+  },
+  {
+   "name": "a long new message goes alone",
+   "facts": "Today is Friday 25 December 2026.",
+   "of": "x",
+   "said": [
+    {
+     "who": "you",
+     "times": 10
+    },
+    {
+     "who": "force",
+     "times": 10
+    }
+   ],
+   "message": 17000,
+   "kept": 0,
+   "length": 17325
+  },
+  {
+   "name": "nothing said before",
+   "facts": "Today is Friday 25 December 2026.",
+   "of": "x",
+   "said": [],
+   "message": 17000,
+   "kept": 0,
+   "length": 17325
+  }
+ ],
  "checks": [
   {
    "name": "a plain line",

@@ -62,6 +62,19 @@ Reply with only the words the person will read.
             + "when there is nothing to say about it. You may end with one question. No advice."
     }
 
+    // A talk's message stays under what Force's server takes, with room for a second try.
+    private static let most = 16000
+
+    /// What was said that still fits, the newest of it.
+    public static func recent(facts: String, said: [Turn], message: String) -> [Turn]
+    {
+        var kept = said[...]
+        while !kept.isEmpty, talkAsk(facts: facts, said: Array(kept), message: message).utf16.count > most {
+            kept.removeFirst()
+        }
+        return Array(kept)
+    }
+
     public static func talkAsk(facts: String, said: [Turn], message: String) -> String
     {
         let before = said.map { "\($0.who == .you ? "They wrote" : "Force answered"): \($0.text)" }

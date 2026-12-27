@@ -45,6 +45,19 @@ export function reviewAsk(facts)
         + "when there is nothing to say about it. You may end with one question. No advice.";
 }
 
+// A talk's message stays under what Force's server takes, with room for a second try.
+const most = 16000;
+
+// What was said that still fits, the newest of it.
+export function recent(facts, said, message)
+{
+    let from = 0;
+    while (from < said.length && talkAsk(facts, said.slice(from), message).length > most) {
+        from += 1;
+    }
+    return said.slice(from);
+}
+
 export function talkAsk(facts, said, message)
 {
     const before = said.map((turn) => `${turn.who === "you" ? "They wrote" : "Force answered"}: ${turn.text}`);

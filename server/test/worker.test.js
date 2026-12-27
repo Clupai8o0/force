@@ -269,11 +269,11 @@ test("strangers cannot use up the codes of the people on the list", async t => {
     assert.equal(v.mail.length, 0);
     await v.session();
     assert.equal(v.mail.length, 1);
-    // The table still has an end.
-    await v.db.prepare("UPDATE codes SET count = 9849 WHERE mail = (SELECT mail FROM codes LIMIT 1)").run();
-    assert.equal(await v.count("codes"), 9999);
-    answer(await v.request("/v1/code", { mail: "last@example.test" }), 200, {});
-    answer(await v.request("/v1/code", { mail: "over@example.test" }), 429, { why: "wait" });
+    // However many they ask for.
+    await v.db.prepare("UPDATE codes SET count = 1000000 WHERE mail = (SELECT mail FROM codes LIMIT 1)").run();
+    v.advance(60000);
+    await v.session();
+    assert.equal(v.mail.length, 2);
 });
 
 test("when anyone can sign in, one hundred codes a day is the most", async t => {
@@ -478,6 +478,23 @@ test("a request that is still arriving at midnight belongs to the day it is all 
     // A code that ran out on the way has run out.
     const digits = await v.code("two@example.test");
     answer(await v.request("/v1/session", {}, null, slowly({ mail: "two@example.test", code: digits, terms: 1 }, 600000)), 401, { why: "code" });
+});
+
+test("a request that is still arriving when the account goes is not asked", async t => {
+    for (const path of ["/v1/leave", "/v1/forget"]) {
+        const v = visit(t);
+        const token = await v.session();
+        const raw = new ReadableStream({
+            async pull(controller) {
+                assert.equal((await v.request(path, {}, token)).status, 200);
+                controller.enqueue(new TextEncoder().encode(JSON.stringify({ by: "claude", message: "Words." })));
+                controller.close();
+            }
+        }, { highWaterMark: 0 });
+        answer(await v.request("/v1/ask", {}, token, { raw }), 401, { why: "out" });
+        assert.equal(v.calls.length, 0);
+        assert.equal(await v.count("asks"), 0);
+    }
 });
 
 test("whole numeric limits work too", async t => {

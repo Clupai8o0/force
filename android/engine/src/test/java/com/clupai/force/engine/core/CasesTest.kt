@@ -28,7 +28,7 @@ class CasesTest(private val group: String, private val name: String, private val
         @JvmStatic
         @Parameterized.Parameters(name = "{0}: {1}")
         fun cases(): List<Array<Any>> = buildList {
-            val groups = listOf("days", "records", "findings", "lines", "reviews", "talks", "checks", "notes")
+            val groups = listOf("days", "records", "findings", "lines", "reviews", "talks", "long", "checks", "notes")
             val files = mutableListOf(sharedCases())
             val extra = System.getenv("FORCE_ENGINE_MORE_CASES")
             if (!extra.isNullOrEmpty()) {
@@ -120,6 +120,18 @@ class CasesTest(private val group: String, private val name: String, private val
                 assertEquals(label, item.text("fallback"), Fallback.review(record, span))
             }
             "talks" -> assertEquals(label, item.getString("facts"), Findings.talkFacts(item.record()))
+            "long" -> {
+                val of = item.getString("of")
+                val turns = item.getJSONArray("said")
+                val said = List(turns.length()) { index ->
+                    val turn = turns.getJSONObject(index)
+                    Turn(turn.getString("who"), of.repeat(turn.getInt("times")))
+                }
+                val message = of.repeat(item.getInt("message"))
+                val kept = Prompt.recent(item.getString("facts"), said, message)
+                assertEquals(label, said.takeLast(item.getInt("kept")), kept)
+                assertEquals(label, item.getInt("length"), Prompt.talkAsk(item.getString("facts"), kept, message).length)
+            }
             "notes" -> assertEquals(label, item.text("words"), Notes.words(item.getString("ask"), item.text("why"), item.optBoolean("server", false)))
             "checks" -> {
                 val actual = Check.check(

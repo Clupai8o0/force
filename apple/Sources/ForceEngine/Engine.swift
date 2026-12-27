@@ -98,9 +98,10 @@ public enum Engine: Sendable
             return nothing(key)
         }
         let facts = Findings.talkFacts(record)
+        let kept = Prompt.recent(facts: facts, said: said, message: message)
         // Only the person's own numbers and days count as extra facts.
-        let theirs = said.filter { $0.who == .you }.map(\.text) + [message]
-        let reply = await say(.talk, Prompt.talkAsk(facts: facts, said: said, message: message),
+        let theirs = kept.filter { $0.who == .you }.map(\.text) + [message]
+        let reply = await say(.talk, Prompt.talkAsk(facts: facts, said: kept, message: message),
             ([facts] + theirs).joined(separator: "\n"), Findings.talkNames(record), models)
         return answer(reply, key, nil)
     }
@@ -113,7 +114,11 @@ public enum Engine: Sendable
         case .review:
             return Findings.reviewFacts(record, span: span).map { Prompt.reviewAsk(facts: $0) }
         case .talk:
-            return EngineText.trim(message).isEmpty ? nil : Prompt.talkAsk(facts: Findings.talkFacts(record), said: said, message: message)
+            if EngineText.trim(message).isEmpty {
+                return nil
+            }
+            let facts = Findings.talkFacts(record)
+            return Prompt.talkAsk(facts: facts, said: Prompt.recent(facts: facts, said: said, message: message), message: message)
         }
     }
 }

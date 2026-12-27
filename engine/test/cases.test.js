@@ -8,6 +8,7 @@ import { readRecord } from "../record.js";
 import { findings, lineFacts, pick, reviewFacts, talkFacts } from "../findings.js";
 import { fallbackLine, fallbackReview } from "../fallback.js";
 import { check } from "../check.js";
+import { recent, talkAsk } from "../prompt.js";
 
 for (const item of cases.days) {
     test(`days: ${item.day} back ${item.back}`, () => {
@@ -57,6 +58,16 @@ for (const item of cases.reviews) {
 for (const item of cases.talks) {
     test(`talks: ${item.name}`, () => {
         assert.equal(talkFacts({ today: item.today, habits: item.habits }), item.facts);
+    });
+}
+
+for (const item of cases.long) {
+    test(`long: ${item.name}`, () => {
+        const said = item.said.map(({ who, times }) => ({ who, text: item.of.repeat(times) }));
+        const message = item.of.repeat(item.message);
+        const kept = recent(item.facts, said, message);
+        assert.deepEqual(kept, said.slice(said.length - item.kept));
+        assert.equal(talkAsk(item.facts, kept, message).length, item.length);
     });
 }
 

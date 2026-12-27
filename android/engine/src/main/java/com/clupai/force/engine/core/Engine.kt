@@ -73,10 +73,11 @@ object Engine {
             return nothing(key)
         }
         val facts = Findings.talkRows(record)
+        val kept = Prompt.recent(facts.text, said, message)
         // Only the person's own words add numbers and days to the facts.
-        val theirs = said.filter { it.who == "you" }.map { it.text } + message
+        val theirs = kept.filter { it.who == "you" }.map { it.text } + message
         val known = (listOf(facts.text) + theirs).joinToString("\n")
-        return say("talk", Prompt.talkAsk(facts.text, said, message), known, facts.names, models, key, null)
+        return say("talk", Prompt.talkAsk(facts.text, kept, message), known, facts.names, models, key, null)
     }
 
     fun sent(
@@ -88,6 +89,11 @@ object Engine {
     ): String? = when (ask) {
         "line" -> Findings.pick(record)?.let { Prompt.lineAsk(it, Findings.lineFacts(record, it)) }
         "review" -> Findings.reviewFacts(record, span)?.let(Prompt::reviewAsk)
-        else -> if (message.jsTrim().isEmpty()) null else Prompt.talkAsk(Findings.talkFacts(record), said, message)
+        else -> if (message.jsTrim().isEmpty()) {
+            null
+        } else {
+            val facts = Findings.talkFacts(record)
+            Prompt.talkAsk(facts, Prompt.recent(facts, said, message), message)
+        }
     }
 }

@@ -778,6 +778,19 @@ class DeskTest {
     }
 
     @Test
+    fun wordsThatFailTheCheckStillSayTheServerLetThisPhoneIn() {
+        var status = 401
+        viaServer { Reply(status, JSONObject().put("text", "Floss was ticked 99 times.").toString()) }
+        val desk = desk()
+        desk.front()
+        assertTrue(desk.signedOut)
+        status = 200
+        desk.again(null)
+        assertEquals("claude: check number", desk.line.answer().why)
+        assertFalse(desk.signedOut)
+    }
+
+    @Test
     fun anAnswerWithAKeyOfOnesOwnSaysNothingOfTheSignIn() {
         viaServer { Reply(401, "{}") }
         val desk = desk()
@@ -969,6 +982,16 @@ class DeskTest {
         reply = "Floss was ticked."
         val asks = Held()
         val desk = desk(asks = asks)
+        var change = true
+        available = listOf(Model("claude") { _, message ->
+            calls.add(message)
+            // The keys change while the first answer is on its way.
+            if (change) {
+                change = false
+                desk.forget()
+            }
+            reply
+        })
         desk.front()
         assertFalse(desk.ask("  "))
         assertFalse(desk.ask("\uFEFF\u00a0"))
@@ -976,8 +999,8 @@ class DeskTest {
         assertTrue(desk.talking)
         assertFalse(desk.ask("wait"))
         assertEquals(listOf(Entry.Yours("why?")), desk.talk)
-        desk.forget()
         asks.next()
+        assertFalse(change)
         assertFalse(desk.talking)
         assertEquals(reply, (desk.talk.last() as Entry.Back).answer.text)
 
@@ -997,6 +1020,21 @@ class DeskTest {
         assertEquals(2, calls.size)
         assertEquals(3, loads)
         assertEquals(6, desk.talk.size)
+    }
+
+    @Test
+    fun aTalkFromBeforeASettingsChangeIsNotSentAfterIt() {
+        val asks = Held()
+        val desk = desk(asks = asks)
+        source = quiet
+        desk.front()
+        assertTrue(desk.ask("Why?"))
+        desk.forget()
+        asks.next()
+        assertTrue(calls.isEmpty())
+        assertEquals("claude: timeout", (desk.talk.last() as Entry.Back).answer.why)
+        assertFalse(desk.busy)
+        assertFalse(Thread.currentThread().isInterrupted)
     }
 
     @Test

@@ -232,6 +232,18 @@ test("talk accepts numbers from earlier messages by the person only", async () =
     assert.equal(force.calls.length, 2);
 });
 
+test("talk leaves out the oldest words of a long talk, for the model and for the check", async () => {
+    const words = "You wrote 40 minutes. Floss was open on Wednesday and Thursday.";
+    const said = [{ who: "you", text: "I did 40 minutes." }, { who: "force", text: "Noted." }, { who: "you", text: "x".repeat(15000) }];
+    const kept = fake("claude", [words]);
+    assert.equal((await talk(record, "why", said, [kept.model])).from, "model");
+    said[2] = { who: "you", text: "x".repeat(16000) };
+    const left = fake("claude", [words, words]);
+    assert.equal((await talk(record, "why", said, [left.model])).why, "claude: check number");
+    assert.equal(left.calls[0].user, talkAsk(talkFacts(record), [], "why"));
+    assert.equal(sent(record, "talk", "why", said), left.calls[0].user);
+});
+
 test("talk rejects a number invented by the model twice", async () => {
     const f = fake("claude", ["You did 40 minutes. Floss was open on Wednesday and Thursday.", "You did 40 minutes. Floss was open on Wednesday and Thursday."]);
     const answer = await talk(record, "why is Floss open", [], [f.model]);

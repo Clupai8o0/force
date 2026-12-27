@@ -44,6 +44,18 @@ Reply with only the words the person will read."""
             "anything those days have in common, such as the same weekday or days in a row. Leave out a habit " +
             "when there is nothing to say about it. You may end with one question. No advice."
 
+    // A talk's message stays under what Force's server takes, with room for a second try.
+    private const val MOST = 16000
+
+    /** What was said that still fits, the newest of it. */
+    fun recent(facts: String, said: List<Turn>, message: String): List<Turn> {
+        var kept = said
+        while (kept.isNotEmpty() && talkAsk(facts, kept, message).length > MOST) {
+            kept = kept.drop(1)
+        }
+        return kept
+    }
+
     fun talkAsk(facts: String, said: List<Turn>, message: String): String = buildString {
         append("Facts:\n$facts\n\n")
         if (said.isNotEmpty()) {

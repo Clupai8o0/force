@@ -329,6 +329,19 @@ class EngineTest {
     }
 
     @Test
+    fun aLongTalkLeavesOutItsOldestWords() {
+        val words = "You wrote 40 minutes. Floss was open on Wednesday and Thursday."
+        val said = listOf(Turn("you", "I did 40 minutes."), Turn("force", "Noted."), Turn("you", "x".repeat(15000)))
+        assertEquals("model", Engine.talk(record, "why", said, listOf(Fake(words).model)).from)
+        val longer = said.dropLast(1) + Turn("you", "x".repeat(16000))
+        val left = Fake(words, words)
+        assertEquals("claude: check number", Engine.talk(record, "why", longer, listOf(left.model)).why)
+        val user = left.calls.first().user
+        assertEquals(Prompt.talkAsk(Findings.talkFacts(record), emptyList(), "why"), user)
+        assertEquals(user, Engine.sent(record, "talk", message = "why", said = longer))
+    }
+
+    @Test
     fun talkRejectsANumberInventedTwice() {
         val words = "You did 40 minutes. Floss was open on Wednesday and Thursday."
         val fake = Fake(words, words)

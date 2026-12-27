@@ -204,8 +204,7 @@ class Desk(
             sent()
             val started = generation
             asks.execute {
-                // A talk outlives a settings change, so it goes by the settings it finds here.
-                val (answer, server) = calledOffAfter(left, generation) { available -> Engine.talk(now, message, earlier, available) }
+                val (answer, server) = calledOffAfter(left, started) { available -> Engine.talk(now, message, earlier, available) }
                 main.execute {
                     entries.add(Entry.Back(answer))
                     talking = false
@@ -223,14 +222,14 @@ class Desk(
         return true
     }
 
-    // An answer that came with the person's own key says nothing about the sign-in.
+    // An answer that came with the person's own key says nothing about the sign-in. One through the server does,
+    // whether its words passed the check or not: the server let this phone in.
     private fun heard(answer: Answer, server: Boolean) {
-        if (answer.from == "model") {
-            if (server) {
-                signedOut = false
-            }
-        } else if (answer.why.orEmpty().split(", ").contains("server: out")) {
+        val why = answer.why.orEmpty().split(", ")
+        if ("server: out" in why) {
             signedOut = true
+        } else if (server && (answer.from == "model" || why.any { ": check " in it })) {
+            signedOut = false
         }
     }
 

@@ -70,9 +70,12 @@ a dot in it, 254 characters at most. Anything else is `bad`, so nothing typed ca
 
 - A code works once, for 10 minutes, for 5 tries. A new one ends the one before.
 - For one address: one a minute, five a day. For everybody: 100 a day when anyone can sign in. With a list only the
-  listed are sent any, so it is 10,000, or a stranger could use up the day's codes and shut everyone out. By network
+  listed are sent any, so there is no limit for everybody: a stranger could use it up and shut everyone out. By network
   address: 10 requests a minute, shared with `/v1/session`, and an IPv6 address counts by its first half, since one
-  home has all of the second. Past any of them it is `wait`.
+  home has all of the second. Cloudflare counts that one for each of its places and not to the last request. Past any
+  of them it is `wait`.
+- **What is left open:** someone who knows a listed address can ask for its five codes a day, and then its owner can't
+  sign in until the day after. Whoever is signed in stays signed in, and a key of your own works as before.
 - **An address that can't sign in gets the same answer, at the same speed.** The email is sent after the answer
   has gone, so neither the words nor the wait say who is on the list. It counts as a code sent, and none is.
 - A mail that fails to send is not told to the person: they send another.
@@ -90,10 +93,12 @@ requests with one right code get one token between them.
 still sign in. Any of these failing is `out`. So taking an address out of `GUESTS` ends its sessions at the next
 ask, and new wording signs everybody out.
 
-**`/v1/ask`** asks one model once. `by` is `claude` or `gpt`. `message` is text, not blank, at most 20,000
+**`/v1/ask`** asks one model once. Anthropic may have another Claude answer when the one asked for can't, within that
+one ask ([ENGINE.md](ENGINE.md), The models). `by` is `claude` or `gpt`. `message` is text, not blank, at most 20,000
 characters as JavaScript counts them.
 
-1. Signed in, or `out`.
+1. Signed in, or `out`. It is looked at once all of the request is there, so one still arriving when the person signs
+   out or deletes the account is not asked.
 2. The request is one that can be asked, or `bad`. Nothing is counted.
 3. The model has a key, or 200 with `why` `down`. Nothing is counted.
 4. The ask is counted, in one step that also looks at both limits. At either, `day`, and nobody is asked.

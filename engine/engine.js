@@ -3,7 +3,7 @@
 import { check } from "./check.js";
 import { fallbackLine, fallbackReview } from "./fallback.js";
 import { lineFacts, pick, reviewFacts, reviewNames, talkFacts, talkNames } from "./findings.js";
-import { again, lineAsk, reviewAsk, rules, talkAsk } from "./prompt.js";
+import { again, lineAsk, recent, reviewAsk, rules, talkAsk } from "./prompt.js";
 
 const wrongs = ["auth", "pay", "limit", "down", "bad", "timeout", "refused", "cut", "empty"];
 
@@ -77,9 +77,10 @@ export async function talk(record, message, said, models)
         return nothing(key);
     }
     const facts = talkFacts(record);
+    const kept = recent(facts, said, message);
     // The person's own numbers and days pass the check, so their words count as facts for it.
-    const theirs = [...said.filter((turn) => turn.who === "you").map((turn) => turn.text), message];
-    const reply = await say("talk", talkAsk(facts, said, message), [facts, ...theirs].join("\n"), talkNames(record), models);
+    const theirs = [...kept.filter((turn) => turn.who === "you").map((turn) => turn.text), message];
+    const reply = await say("talk", talkAsk(facts, kept, message), [facts, ...theirs].join("\n"), talkNames(record), models);
     return answer(reply, key, null);
 }
 
@@ -94,5 +95,9 @@ export function sent(record, ask, option, said = [])
         const facts = reviewFacts(record, option);
         return facts === null ? null : reviewAsk(facts);
     }
-    return option.trim() === "" ? null : talkAsk(talkFacts(record), said, option);
+    if (option.trim() === "") {
+        return null;
+    }
+    const facts = talkFacts(record);
+    return talkAsk(facts, recent(facts, said, option), option);
 }
