@@ -3,10 +3,12 @@ import Foundation
 public struct ModelError: Error, Equatable, Sendable
 {
     public let why: String
+    public let server: Bool
 
-    public init(_ why: String)
+    public init(_ why: String, server: Bool = false)
     {
         self.why = why
+        self.server = server
     }
 }
 
@@ -90,7 +92,7 @@ public enum Models: Sendable
         return Reply(status: 200, body: body)
     }
 
-    private static func statusWhy(_ status: Int) -> String
+    static func statusWhy(_ status: Int) -> String
     {
         switch status {
         case 401, 403: return "auth"
@@ -101,18 +103,19 @@ public enum Models: Sendable
         }
     }
 
-    private static func send(_ request: URLRequest, _ fetch: @escaping Fetcher, _ milliseconds: Int,
+    static func send(_ request: URLRequest, _ fetch: @escaping Fetcher, _ milliseconds: Int,
+                             server: Bool = false, statusWhy: @escaping @Sendable (Int) -> String = Models.statusWhy,
                              read: @escaping @Sendable (Data) throws -> String) async throws -> String
     {
         if Task.isCancelled {
-            throw ModelError("timeout")
+            throw ModelError("timeout", server: server)
         }
         let deadline = ContinuousClock.now.advanced(by: .milliseconds(milliseconds))
-        let race = Deadline()
+        let race = Deadline(server: server)
         return try await withTaskCancellationHandler {
             try await withCheckedThrowingContinuation { continuation in
                 if Task.isCancelled {
-                    continuation.resume(throwing: ModelError("timeout"))
+                    continuation.resume(throwing: ModelError("timeout", server: server))
                     return
                 }
                 Task {
@@ -125,10 +128,10 @@ public enum Models: Sendable
                         } catch {
                             let timeout = error is CancellationError
                                 || (error as? URLError).map { $0.code == .timedOut || $0.code == .cancelled } == true
-                            throw ModelError(timeout ? "timeout" : "down")
+                            throw ModelError(timeout ? "timeout" : "down", server: server)
                         }
                         if reply.status != 200 {
-                            throw ModelError(statusWhy(reply.status))
+                            throw ModelError(statusWhy(reply.status), server: server)
                         }
                         return try read(reply.body)
                     }
@@ -147,12 +150,18 @@ public enum Models: Sendable
         private var timer: Task<Void, Never>?
         private var finished = false
         private var deadline: ContinuousClock.Instant?
+        private let server: Bool
+
+        init(server: Bool)
+        {
+            self.server = server
+        }
 
         func start(_ continuation: CheckedContinuation<String, any Error>, deadline: ContinuousClock.Instant,
                    operation: @escaping @Sendable () async throws -> String)
         {
             if finished || ContinuousClock.now >= deadline {
-                continuation.resume(throwing: ModelError("timeout"))
+                continuation.resume(throwing: ModelError("timeout", server: server))
                 return
             }
             self.deadline = deadline
@@ -167,7 +176,7 @@ public enum Models: Sendable
             timer = Task {
                 do {
                     try await Task.sleep(until: deadline, clock: .continuous)
-                    complete(.failure(ModelError("timeout")))
+                    complete(.failure(ModelError("timeout", server: server)))
                 } catch {
                     // The answer won, so the timer has no more work.
                 }
@@ -176,7 +185,7 @@ public enum Models: Sendable
 
         func cancel()
         {
-            complete(.failure(ModelError("timeout")))
+            complete(.failure(ModelError("timeout", server: server)))
         }
 
         private func complete(_ result: Result<String, any Error>)
@@ -192,7 +201,7 @@ public enum Models: Sendable
             worker = nil
             timer = nil
             if let deadline, ContinuousClock.now >= deadline {
-                waiting?.resume(throwing: ModelError("timeout"))
+                waiting?.resume(throwing: ModelError("timeout", server: server))
             } else {
                 waiting?.resume(with: result)
             }
@@ -360,7 +369,7 @@ public enum Models: Sendable
         }
     }
 
-    private static func object(_ body: Data) throws -> [String: Any]
+    static func object(_ body: Data) throws -> [String: Any]
     {
         // Fetch decodes as UTF-8, drops its BOM, and replaces invalid byte sequences.
         var text = String(decoding: body, as: UTF8.self)
@@ -375,7 +384,7 @@ public enum Models: Sendable
         return object
     }
 
-    private static func request(_ address: String, _ headers: [String: String], _ body: [String: Any], _ seconds: Double) throws -> URLRequest
+    static func request(_ address: String, _ headers: [String: String], _ body: [String: Any], _ seconds: Double) throws -> URLRequest
     {
         guard let url = URL(string: address) else {
             throw ModelError("bad")

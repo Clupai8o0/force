@@ -2,14 +2,14 @@ import Foundation
 
 public enum Notes
 {
-    public static func words(_ ask: Ask, why: String?) -> String?
+    public static func words(_ ask: Ask, why: String?, server: Bool = false) -> String?
     {
         guard let why, why != "nothing" else {
             return nil
         }
         var sentences = [ask == .talk ? "No answer." : "From your record."]
         if why == "no key" {
-            sentences.append("No key yet. Add one in Settings.")
+            sentences.append(server ? "Sign in, or add a key, in Settings." : "No key yet. Add one in Settings.")
         } else {
             for part in why.components(separatedBy: ", ") {
                 guard let colon = part.range(of: ": ") else {
@@ -17,6 +17,18 @@ public enum Notes
                 }
                 let name = String(part[..<colon.lowerBound])
                 let word = String(part[colon.upperBound...])
+                if name == "server" {
+                    let phrase: String
+                    switch word {
+                    case "out": phrase = "You're signed out. Sign in again in Settings."
+                    case "day": phrase = "No more asks for now. There will be more by this time tomorrow."
+                    case "down": phrase = "Couldn't reach Force's server."
+                    case "timeout": phrase = "Force's server took too long."
+                    default: phrase = "Force's server didn't take the request."
+                    }
+                    sentences.append(phrase)
+                    continue
+                }
                 let shown = name == "claude" ? "Claude" : (name == "gpt" ? "GPT" : name)
                 let phrase: String
                 switch word {

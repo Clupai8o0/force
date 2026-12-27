@@ -43,9 +43,9 @@ private final class DeskModel
         waiting.removeValue(forKey: index)?.resume(returning: words ?? reply)
     }
 
-    func fail(_ index: Int, _ why: String)
+    func fail(_ index: Int, _ why: String, server: Bool = false)
     {
-        waiting.removeValue(forKey: index)?.resume(throwing: ModelError(why))
+        waiting.removeValue(forKey: index)?.resume(throwing: ModelError(why, server: server))
     }
 }
 
@@ -601,5 +601,77 @@ struct DeskTests
         #expect(try answer(desk.line).why == "claude: auth")
         #expect(desk.front() == nil)
         #expect(model.calls.count == 1)
+    }
+
+    // What the server answers next: a status, or the words.
+    private func viaServer(_ reply: Held<Reply>) throws -> [EngineModel]
+    {
+        let server = Server("https://force.example", fetch: { _ in await reply.value })
+        return try #require(server).models("made-up-token")
+    }
+
+    @Test func theServersNoIsKnownUntilItAnswersAgain() async throws
+    {
+        let record = try record()
+        let words = try JSONSerialization.data(withJSONObject: ["text": "Floss was left open on Wednesday and Thursday."])
+        let reply = Held(Reply(status: 401, body: Data()))
+        let models = try viaServer(reply)
+        let desk = Desk(read: { .record(record) }, models: { models })
+        #expect(!desk.signedOut)
+        try await finish(desk.front())
+        #expect(try answer(desk.line).why == "server: out")
+        #expect(desk.signedOut)
+        // Not getting through says nothing about the sign-in.
+        reply.value = Reply(status: 500, body: Data())
+        try await finish(desk.again(nil))
+        #expect(try answer(desk.line).why == "server: down")
+        #expect(desk.signedOut)
+        reply.value = Reply(status: 200, body: words)
+        try await finish(desk.again(nil))
+        #expect(try answer(desk.line).from == "model")
+        #expect(!desk.signedOut)
+        // A talk hears it as well, and signing in again forgets it, though the talk still stands.
+        reply.value = Reply(status: 401, body: Data())
+        try await finish(desk.ask("Why?"))
+        #expect(desk.signedOut)
+        // A key or a model's name is not the sign-in.
+        desk.forget()
+        #expect(desk.signedOut)
+        desk.forget(account: true)
+        #expect(!desk.signedOut)
+        #expect(desk.talk.count == 2)
+    }
+
+    @Test func aNoFromBeforeSigningInAgainIsNotAboutThisSignIn() async throws
+    {
+        let record = try record()
+        let model = DeskModel()
+        model.held = true
+        let desk = Desk(read: { .record(record) }, models: { [model.model] })
+        let line = desk.front()
+        let talk = desk.ask("Why?")
+        try await until { model.calls.count == 2 }
+        desk.forget(account: true)
+        model.fail(0, "out", server: true)
+        model.fail(1, "out", server: true)
+        try await finish(line)
+        try await finish(talk)
+        #expect(!desk.signedOut)
+        #expect(!desk.busy)
+    }
+
+    @Test func anAskFromBeforeASettingsChangeIsNotSentAfterIt() async throws
+    {
+        let record = try record()
+        let model = DeskModel()
+        let desk = Desk(read: { .record(record) }, models: { [model.model] })
+        let old = desk.front()
+        desk.forget()
+        try await finish(old)
+        #expect(model.calls.isEmpty)
+        #expect(!desk.busy)
+        try await finish(desk.front())
+        #expect(model.calls.count == 1)
+        #expect(try answer(desk.line).from == "model")
     }
 }

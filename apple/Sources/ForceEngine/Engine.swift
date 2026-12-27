@@ -23,7 +23,7 @@ public enum Engine: Sendable
         let text: String?, by: String?, why: String?
     }
 
-    private static let wrongs = ["auth", "pay", "limit", "down", "bad", "timeout", "refused", "cut", "empty"]
+    static let wrongs = ["auth", "pay", "limit", "down", "bad", "timeout", "refused", "cut", "empty"]
 
     private static func say(_ ask: Ask, _ user: String, _ facts: String, _ names: [String], _ models: [EngineModel]) async -> Said
     {
@@ -42,6 +42,11 @@ public enum Engine: Sendable
                 notes.append("\(model.name): check \(result.why ?? "undefined")")
                 break
             } catch {
+                if let error = error as? ModelError, error.server {
+                    let words = ["out", "day", "down", "timeout", "bad"]
+                    notes.append("server: \(words.contains(error.why) ? error.why : "bad")")
+                    break
+                }
                 let why = (error as? ModelError)?.why ?? "bad"
                 notes.append("\(model.name): \(wrongs.contains(why) ? why : "bad")")
                 // Called off: nobody else is asked, and the why names only the models that were.

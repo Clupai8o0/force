@@ -54,10 +54,16 @@ targets:
       SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
       TARGETED_DEVICE_FAMILY: "1"
       ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+      FORCE_SERVER: ""
     info:
       path: Generated/Engine.plist
       properties:
         CFBundleDisplayName: Force Engine
+        ForceServer: $(FORCE_SERVER)
+        NSAppTransportSecurity:
+          NSExceptionDomains:
+            "127.0.0.1":
+              NSExceptionAllowsInsecureHTTPLoads: true
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         UILaunchScreen: { UIColorName: Launch }
