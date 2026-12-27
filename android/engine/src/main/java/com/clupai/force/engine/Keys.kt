@@ -45,6 +45,11 @@ interface Locker {
 }
 
 class Keys(private val folder: File, private val locker: Locker) {
+    /** How many times something was saved or removed. An ask can tell by it that its key may not be the one here now. */
+    @get:Synchronized
+    var changes = 0
+        private set
+
     /** A key of the person's own is saved. */
     val own: Boolean get() = has("claude") || has("gpt")
 
@@ -94,6 +99,7 @@ class Keys(private val folder: File, private val locker: Locker) {
                 Files.deleteIfExists(temporary)
                 return false
             }
+            changes++
             true
         } catch (_: Exception) {
             false
@@ -119,6 +125,7 @@ class Keys(private val folder: File, private val locker: Locker) {
     @Synchronized
     fun remove(name: String) {
         File(folder, name).delete()
+        changes++
     }
 }
 

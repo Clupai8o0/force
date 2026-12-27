@@ -56,6 +56,12 @@ class AccountTest {
 
     private fun account(server: Server = this.server, work: Executor = now) = Account(server, keys, work, now) { landings.add(it) }
 
+    private fun sent(vararg calls: Pair<String, String?>) = calls.map { (path, token) -> path to token?.let { "Bearer $it" } }
+
+    private companion object {
+        const val SIGN_IN = "server https%3A%2F%2Fexample.invalid"
+    }
+
     private fun Account.signIn(token: String) {
         reply = { Reply(200, JSONObject().put("token", token).toString()) }
         door().apply {
@@ -68,31 +74,45 @@ class AccountTest {
     }
 
     @Test
-    fun aSignInIsKeptWithItsAddressAndHeardOnce() {
+    fun aSignInIsKeptUnderItsAddressAndHeardOnce() {
         val account = account()
         assertFalse(account.signedIn)
         account.signIn("made-up-token")
         assertTrue(account.signedIn)
         assertEquals(listOf(true), landings)
-        assertEquals("https://example.invalid made-up-token", keys.read("server"))
+        assertEquals("made-up-token", keys.read(SIGN_IN))
         reply = { Reply(200, """{"text":"answer"}""") }
         assertEquals("answer", account.models().first().ask("rules", "message"))
-        assertEquals(listOf<Pair<String, String?>>("ask" to "Bearer made-up-token"), calls)
+        assertEquals(sent("ask" to "made-up-token"), calls)
     }
 
     @Test
-    fun aSignInForAnotherAddressIsNeverSentAndGoes() {
+    fun aSignInForAnotherAddressIsNeverSentNorShown() {
         account().signIn("made-up-token")
-        val other = account(server("https://example.invalid.other"))
-        assertTrue(other.models().isEmpty())
-        assertFalse(other.signedIn)
+        for (address in listOf("https://example.invalid.other", "https://other.invalid", "https://example.invalid/more")) {
+            val other = account(server(address))
+            assertFalse(other.signedIn)
+            assertTrue(other.models().isEmpty())
+            other.end(deleting = false)
+            assertFalse(other.failed)
+        }
         assertTrue(calls.isEmpty())
+        assertTrue(account().signedIn)
+    }
 
-        account().signIn("made-up-token")
-        val another = account(server("https://other.invalid"))
-        another.end(deleting = false)
-        assertFalse(another.signedIn)
-        assertTrue(calls.isEmpty())
+    @Test
+    fun aSignInOverAnotherEndsTheOldOne() {
+        val account = account()
+        account.signIn("old-token")
+        reply = { Reply(200, """{"token":"new-token"}""") }
+        account.door().apply {
+            agree()
+            send("someone@example.invalid")
+            enter("123456")
+        }
+        assertEquals(sent("code" to null, "session" to null, "leave" to "old-token"), calls)
+        assertEquals("new-token", keys.read(SIGN_IN))
+        assertTrue(account.signedIn)
     }
 
     @Test
@@ -105,7 +125,7 @@ class AccountTest {
                 landings.clear()
                 reply = { Reply(status, "{}") }
                 account.end(deleting)
-                assertEquals(listOf<Pair<String, String?>>(path to "Bearer made-up-token"), calls)
+                assertEquals(sent(path to "made-up-token"), calls)
                 assertFalse(account.signedIn)
                 assertFalse(account.failed)
                 assertFalse(account.ending)
@@ -145,33 +165,48 @@ class AccountTest {
         account.end(deleting = true)
         reply = { Reply(200, "{}") }
         work.next()
-        assertEquals(listOf<Pair<String, String?>>("leave" to "Bearer made-up-token"), calls)
+        assertEquals(sent("leave" to "made-up-token"), calls)
         assertThrows(NoSuchElementException::class.java) { work.next() }
     }
 
     @Test
-    fun aNewerSignInIsLeftAloneByTheEndOfTheOldOne() {
-        val work = Held()
+    fun aSignInThatLandsAfterTheTapIsLeftAlone() {
         account().signIn("old-token")
+        val work = Held()
         val account = account(work = work)
-        account.end(deleting = true)
-        assertTrue(keys.save("server", "https://example.invalid new-token"))
-        landings.clear()
-        reply = { Reply(200, "{}") }
+        val door = account.door()
+        door.agree()
+        door.send("someone@example.invalid")
         work.next()
-        assertEquals(listOf<Pair<String, String?>>("forget" to "Bearer old-token"), calls)
+        // The code is on its way to the server as the old sign-in's account is deleted.
+        door.enter("123456")
+        account.end(deleting = true)
+        calls.clear()
+        landings.clear()
+        reply = { Reply(200, """{"token":"new-token"}""") }
+        work.next()
+        assertEquals(listOf(true), landings)
+        work.next()
+        work.next()
+        assertEquals(sent("session" to null, "leave" to "old-token"), calls)
         assertTrue(account.signedIn)
         assertFalse(account.failed)
-        assertEquals("https://example.invalid new-token", keys.read("server"))
-        assertEquals(listOf(false), landings)
+        assertFalse(account.ending)
+        assertEquals("new-token", keys.read(SIGN_IN))
+        assertEquals(listOf(true, false), landings)
     }
 
     @Test
     fun nothingMoreGoesToTheServerOnceAKeyIsSavedOrTheSignInChanged() {
         for (change in listOf<() -> Unit>(
             { keys.save("gpt", "made-up-key") },
-            { keys.save("server", "https://example.invalid new-token") },
-            { keys.remove("server") },
+            { keys.save(SIGN_IN, "new-token") },
+            { keys.remove(SIGN_IN) },
+            // Gone again, but this ask is from before it.
+            {
+                keys.save("claude", "made-up-key")
+                keys.remove("claude")
+            },
         )) {
             keys.remove("gpt")
             val account = account()

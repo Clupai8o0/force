@@ -494,7 +494,7 @@ the same message. In everything below, `a key` is a key or a sign-in.
 - The server adds the fixed rules and picks the model names. The boxes in Settings go with a key.
 - A second try, and whether the next model is asked, are decided on the phone as they are for a key.
 - **Looked at again before every request**: a key saved, or a sign-in changed, since the ask began calls it off,
-  and nothing more is sent. An ask still waiting its turn when a setting changes is not sent at all.
+  and nothing more is sent.
 - What went wrong at a model comes back as the same words as with a key. What went wrong at the server
   itself is noted as `server: …`, and **no other model is asked**: it would meet the same thing.
 
@@ -507,14 +507,15 @@ the same message. In everything below, `a key` is a key or a sign-in.
 | `timeout` | no answer in 60 seconds, one that stopped arriving, or the ask was called off |
 
 - The token is kept where the keys are, by the same rules, and never shown. Nothing else about the
-  sign-in is on the phone: not the address, not a code. It is kept with the server's address and is only ever
-  sent there: a build with another address takes it off the phone instead. After `out` the token stays until the person
+  sign-in is on the phone: not the address, not a code. It is kept under the server's address and is only ever
+  sent there: a build with another address is not signed in. After `out` the token stays until the person
   signs in again or out: a fault at the server must not sign a phone out. Settings offers `Sign in` meanwhile.
 - A sign-in or a sign-out that lands drops the answers in hand, as a change of key does. On Today the line is
   then asked for as on coming to the front.
 - `Sign out` and `Delete account` take the token off the phone once the server has answered 200 or 401.
   When it can't be reached the phone stays signed in and says so, since the server would still be
-  holding the sign-in. What is ended is the sign-in there was at the tap: a newer one is left alone.
+  holding the sign-in. What is ended is the sign-in there was at the tap: a newer one is left alone. A sign-in
+  that takes another's place ends the old one at the server, and nobody is told if that fails.
 - **The server's address is part of the build.** A build without one has no sign-in: every screen and
   word is as it was before D49. An address is `https`, or this Mac's own for a test build.
 - Agreeing, the address and the code are steps of one screen. Leaving it forgets all of them. A sign-in

@@ -96,6 +96,10 @@ internal class SignInScreen(context: Context, private val door: Door, private va
             help.say(if (door.step == Door.Step.CODE) R.string.code_help else null)
             digits.text.clear()
             mail.setText(door.mail)
+            // Back from the code, the heading says what it said before, so nothing would be read out.
+            if (door.step == Door.Step.MAIL) {
+                mail.requestFocus()
+            }
             shown = door.step
         }
         send.setText(R.string.send_code)
