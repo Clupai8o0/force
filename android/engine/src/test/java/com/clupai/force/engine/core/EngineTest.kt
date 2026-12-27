@@ -130,7 +130,7 @@ class EngineTest {
 
     @Test
     fun aServerFailureStopsEveryAskWithoutNamingTheModel() {
-        for (word in listOf("out", "day", "down", "timeout", "bad", "auth", "private input")) {
+        for (word in listOf("out", "day", "pay", "down", "timeout", "bad", "auth", "private input")) {
             for (ask in listOf("line", "review", "talk")) {
                 val first = Fake(ModelException(word, server = true))
                 val next = Fake(valid, name = "gpt")

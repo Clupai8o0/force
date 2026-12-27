@@ -33,7 +33,7 @@ object Engine {
                 break
             } catch (error: Exception) {
                 if (error is ModelException && error.server) {
-                    val why = error.why.takeIf { it in setOf("out", "day", "down", "timeout", "bad") } ?: "bad"
+                    val why = error.why.takeIf { it in setOf("out", "day", "pay", "down", "timeout", "bad") } ?: "bad"
                     notes.add("server: $why")
                     break
                 }

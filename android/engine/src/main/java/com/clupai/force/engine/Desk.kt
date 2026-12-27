@@ -114,6 +114,20 @@ class Desk(
         }
     }
 
+    /** Only a line held for lack of asks is asked again when asks become available. */
+    fun paid(hasAsks: Boolean, out: Boolean = false) {
+        if (out) {
+            signedOut = true
+            onChange()
+        }
+        if (!hasAsks) {
+            return
+        }
+        if (answers.entries.removeAll { (_, answer) -> answer.why == "server: pay" && answer.key?.startsWith("review:") == false }) {
+            front()
+        }
+    }
+
     /** A review was tapped. With no list to read there is no review, and nobody is asked. */
     fun open(span: Int) {
         look(span, again = false)

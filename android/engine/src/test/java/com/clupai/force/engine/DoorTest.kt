@@ -141,7 +141,7 @@ class DoorTest {
         assertTrue(saving)
         assertEquals(Door.Step.CODE, door.step)
         assertEquals("123456", calls.last().body.getString("code"))
-        assertEquals(1, calls.last().body.getInt("terms"))
+        assertEquals(2, calls.last().body.getInt("terms"))
         main.next()
         assertEquals(Door.Step.DONE, door.step)
         assertFalse(door.busy)

@@ -13,7 +13,7 @@ class ServerException(val status: Int) : Exception("bad")
 
 class Server private constructor(val address: String, private val fetcher: Fetcher) {
     companion object {
-        const val TERMS = 1
+        const val TERMS = 2
 
         // 32 bytes in base64url. Anything else the server would turn away at every ask.
         private val token = Regex("[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]")
@@ -74,6 +74,7 @@ class Server private constructor(val address: String, private val fetcher: Fetch
             }
             val why = when (reply.status) {
                 401 -> "out"
+                402 -> "pay"
                 429 -> "day"
                 else -> if (reply.status >= 500) "down" else "bad"
             }
@@ -90,6 +91,42 @@ class Server private constructor(val address: String, private val fetcher: Fetch
         val answer = answer("session", JSONObject().put("mail", mail).put("code", code).put("terms", TERMS))
         return (answer.opt("token") as? String)?.takeIf { token.matches(it) }
             ?: throw ModelException("bad", server = true)
+    }
+
+    data class Paid(val free: Boolean, val until: Long? = null, val month: Long = 0, val pack: Long = 0) {
+        val hasAsks: Boolean get() = free || month > 0 || pack > 0
+    }
+
+    fun paid(token: String): Paid {
+        val answer = answer("paid", JSONObject(), token)
+        if (answer.opt("free") == true) {
+            return Paid(free = true)
+        }
+        if (answer.opt("free") != false) {
+            throw ModelException("bad", server = true)
+        }
+        val buyer = answer.opt("buyer") as? String
+        val uuid = Regex("[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}")
+        if (buyer == null || !uuid.matches(buyer)) {
+            throw ModelException("bad", server = true)
+        }
+        val sizes = answer.opt("sizes") as? JSONObject ?: throw ModelException("bad", server = true)
+        whole(sizes.opt("month"))
+        whole(sizes.opt("pack"))
+        val until = if (answer.opt("until") === JSONObject.NULL) null else whole(answer.opt("until"))
+        return Paid(false, until, whole(answer.opt("month")), whole(answer.opt("pack")))
+    }
+
+    private fun whole(value: Any?): Long {
+        if (value !is Number) {
+            throw ModelException("bad", server = true)
+        }
+        return try {
+            value.toString().toBigDecimal().longValueExact().takeIf { it >= 0 }
+                ?: throw ModelException("bad", server = true)
+        } catch (_: Exception) {
+            throw ModelException("bad", server = true)
+        }
     }
 
     fun leave(token: String): Boolean = end("leave", token)

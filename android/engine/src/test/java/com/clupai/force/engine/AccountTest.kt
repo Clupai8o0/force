@@ -113,7 +113,7 @@ class AccountTest {
             send("someone@example.invalid")
             enter("123456")
         }
-        assertEquals(sent("code" to null, "session" to null, "leave" to OLD), calls)
+        assertEquals(sent("code" to null, "session" to null, "paid" to NEW, "leave" to OLD), calls)
         assertEquals(NEW, keys.read(SIGN_IN))
         assertTrue(account.signedIn)
     }
@@ -193,7 +193,8 @@ class AccountTest {
         assertEquals(listOf(true), landings)
         work.next()
         work.next()
-        assertEquals(sent("session" to null, "leave" to OLD), calls)
+        work.next()
+        assertEquals(sent("session" to null, "paid" to NEW, "leave" to OLD), calls)
         assertTrue(account.signedIn)
         assertFalse(account.failed)
         assertFalse(account.ending)
