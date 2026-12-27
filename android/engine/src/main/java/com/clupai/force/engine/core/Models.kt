@@ -15,7 +15,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import org.json.JSONTokener
 
-class ModelException(val why: String) : Exception(why)
+class ModelException(val why: String, val server: Boolean = false) : Exception(why)
 
 class Model(val name: String, val ask: (system: String, user: String) -> String)
 
@@ -201,6 +201,38 @@ object Models {
         }
     }
 
+    internal fun post(
+        fetch: Fetcher,
+        url: String,
+        headers: Map<String, String>,
+        body: JSONObject,
+        seconds: Double,
+        server: Boolean = false,
+    ): Reply {
+        return try {
+            // An ask that was called off asks nobody, whatever does the fetching.
+            if (Thread.currentThread().isInterrupted) {
+                throw SocketTimeoutException()
+            }
+            fetch.post(url, headers, body.toString(), waitFor(seconds))
+        } catch (_: SocketTimeoutException) {
+            throw ModelException("timeout", server)
+        } catch (_: Exception) {
+            throw ModelException("down", server)
+        }
+    }
+
+    internal fun read(body: String, server: Boolean = false): JSONObject {
+        // Discard parse errors too. They can quote the response.
+        return try {
+            ResponseReader(body.removePrefix("\uFEFF")).read()
+        } catch (_: StackOverflowError) {
+            throw ModelException("bad", server)
+        } catch (_: Exception) {
+            throw ModelException("bad", server)
+        }
+    }
+
     private fun send(
         fetch: Fetcher,
         url: String,
@@ -208,28 +240,11 @@ object Models {
         body: JSONObject,
         seconds: Double,
     ): JSONObject {
-        val reply = try {
-            // An ask that was called off asks nobody, whatever does the fetching.
-            if (Thread.currentThread().isInterrupted) {
-                throw SocketTimeoutException()
-            }
-            fetch.post(url, headers, body.toString(), waitFor(seconds))
-        } catch (_: SocketTimeoutException) {
-            throw ModelException("timeout")
-        } catch (_: Exception) {
-            throw ModelException("down")
-        }
+        val reply = post(fetch, url, headers, body, seconds)
         if (reply.status != 200) {
             throw ModelException(statusWhy(reply.status))
         }
-        // Discard parse errors too. They can quote the response.
-        return try {
-            ResponseReader(reply.body.removePrefix("\uFEFF")).read()
-        } catch (_: StackOverflowError) {
-            throw ModelException("bad")
-        } catch (_: Exception) {
-            throw ModelException("bad")
-        }
+        return read(reply.body)
     }
 
     private fun StringBuilder.words(): String = toString().jsTrim().ifEmpty { throw ModelException("empty") }

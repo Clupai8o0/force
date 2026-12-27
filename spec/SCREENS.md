@@ -227,6 +227,9 @@ two buttons and the talk are not shown:
     Settings puts it back.
   - While either is under way both do nothing. If it can't be done: `Couldn't reach Force's server.` in `ink2`, and
     the phone stays signed in.
+  - The server has answered an ask with `out`, and no ask since has had a model's answer: `Force's server signed
+    this phone out.` in `ink2` and the button `Sign in`, in place of all of that. The person can sign in again from
+    there without signing out first. It is known only while the app is open.
   - With a key saved as well, under `Signed in`: `Your own key is used while one is saved.` in `ink2`.
 - Title `Keys`. Under it, in `ink2`: `Your own, from Anthropic or OpenAI. Kept on this phone, and never
   shown again.`

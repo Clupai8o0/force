@@ -13,6 +13,25 @@ val signing = Properties().apply {
     }
 }
 
+val server = providers.gradleProperty("force.server").orElse("").get()
+val serverLiteral = buildString {
+    append('"')
+    for (char in server) {
+        when (char) {
+            '\\' -> append("\\\\")
+            '"' -> append("\\\"")
+            '\n' -> append("\\n")
+            '\r' -> append("\\r")
+            else -> if (char.code in 32..126) {
+                append(char)
+            } else {
+                append("\\u%04x".format(char.code))
+            }
+        }
+    }
+    append('"')
+}
+
 android {
     namespace = "com.clupai.force.engine"
     compileSdk = 37
@@ -23,6 +42,11 @@ android {
         targetSdk = 37
         versionCode = 1
         versionName = "2.0"
+        buildConfigField("String", "SERVER", serverLiteral)
+    }
+
+    buildFeatures {
+        buildConfig = true
     }
 
     // The colours, the theme and the plain views are Force's own (D19, D43).

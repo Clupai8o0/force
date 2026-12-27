@@ -32,6 +32,41 @@
     <string name="what_leaves">What leaves this phone</string>
     <string name="what_leaves_help">With a key saved, your habit names, the days each was ticked or left open, and what you write here go to Anthropic or OpenAI. Nothing else does.</string>
 
+    <string name="sign_in">Sign in</string>
+    <string name="sign_in_help">Force\'s server asks Claude and GPT for you. No key needed.</string>
+    <string name="signed_out">Force\'s server signed this phone out.</string>
+    <string name="signed_in">Signed in</string>
+    <string name="sign_out">Sign out</string>
+    <string name="delete_account">Delete account</string>
+    <string name="delete_for_good">Delete it for good</string>
+    <string name="delete_account_help">This takes your account off Force\'s server and signs out every phone. Your list stays on this phone.</string>
+    <string name="own_key_used">Your own key is used while one is saved.</string>
+    <string name="server_unreachable">Couldn\'t reach Force\'s server.</string>
+    <string name="models_with_key">These go with a key of your own.</string>
+    <string name="what_leaves_server">Your habit names, the days each was ticked or left open, and what you write here. With a key of your own they go straight to Anthropic or OpenAI. Signed in, they go to Force\'s server, which passes them on to Anthropic or OpenAI and keeps none of them. With neither, nothing is sent.</string>
+
+    <string name="before_sign_in">Before you sign in</string>
+    <string name="sign_in_sent">Your habit names, the days each was ticked or left open, and what you write to Force Engine. A habit\'s name can say something private, such as a medicine. Change it in Force first if you\'d rather not send it.</string>
+    <string name="where_it_goes">Where it goes</string>
+    <string name="sign_in_where">To Force\'s server, which runs at Cloudflare. From there to Anthropic, for Claude, or OpenAI, for GPT. They write the answer, and may keep what they are sent for a time under their own rules.</string>
+    <string name="what_is_kept">What is kept</string>
+    <string name="sign_in_kept">Force\'s server keeps a scrambled copy of your email address, that you are signed in, the day you agreed, and how many times you asked today. It doesn\'t keep your habits, what you write or the answers. Cloudflare sends you the code, so it sees your address. Its backups can hold what was deleted for up to 30 days.</string>
+    <string name="stopping">Stopping</string>
+    <string name="sign_in_stopping">You can sign out or delete the account in Settings, whenever you like.</string>
+    <string name="i_agree">I agree</string>
+    <string name="email_address">Email address</string>
+    <string name="send_code">Send me a code</string>
+    <string name="code">Code</string>
+    <string name="code_help">If that address can sign in, a code is on its way. It works for 10 minutes.</string>
+    <string name="send_another">Send another</string>
+    <string name="another_address">Use another address</string>
+    <string name="one_moment">One moment…</string>
+    <string name="bad_address">That doesn\'t look like an email address.</string>
+    <string name="sign_in_wait">Wait a while, then try again.</string>
+    <string name="bad_code">That code didn\'t work. Check it, or send another.</string>
+    <string name="sign_in_old">Update Force Engine to sign in.</string>
+    <string name="sign_in_save_failed">Couldn\'t save the sign-in.</string>
+
     <string name="what_is_sent">What is sent</string>
     <string name="sent_help">These words, and no others. Looking here sends nothing.</string>
     <string name="sent_line">The line</string>

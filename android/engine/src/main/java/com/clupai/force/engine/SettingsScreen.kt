@@ -3,6 +3,7 @@ package com.clupai.force.engine
 import android.content.Context
 import android.text.InputType
 import android.view.Gravity
+import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.widget.EditText
 import android.widget.LinearLayout
@@ -13,14 +14,27 @@ import com.clupai.force.label
 import com.clupai.force.quietButton
 import com.clupai.force.wideButton
 
-internal class SettingsScreen(context: Context, private val app: EngineApp, sent: () -> Unit) : EnginePage(context) {
+internal class SettingsScreen(
+    context: Context,
+    private val app: EngineApp,
+    sent: () -> Unit,
+    private val signIn: () -> Unit,
+) : EnginePage(context) {
     private val claude: KeyRow
     private val gpt: KeyRow
     private val claudeName: EditText
     private val gptName: EditText
+    private val session = LinearLayout(context).apply { orientation = VERTICAL }
+    private val sessionError = messageLine().apply { setTextColor(Ash.INK2) }
+    private var confirming = false
 
     init {
-        title(R.string.keys)
+        if (app.server != null) {
+            title(R.string.sign_in)
+            put(session, top = 4)
+            put(sessionError, top = 6)
+        }
+        title(R.string.keys, top = if (app.server == null) 0 else 28)
         put(context.label(context.getText(R.string.keys_help), color = Ash.INK2), top = 4)
         claude = KeyRow("claude", R.string.claude_key)
         gpt = KeyRow("gpt", R.string.gpt_key)
@@ -28,16 +42,57 @@ internal class SettingsScreen(context: Context, private val app: EngineApp, sent
         title(R.string.models, top = 28)
         claudeName = nameBox("claude", R.string.claude, ModelName.CLAUDE)
         gptName = nameBox("gpt", R.string.gpt, ModelName.GPT)
+        if (app.server != null) {
+            put(context.label(context.getText(R.string.models_with_key), color = Ash.INK2), top = 12)
+        }
         put(context.label(context.getText(R.string.models_help), color = Ash.INK2), top = 12)
 
         title(R.string.what_leaves, top = 28)
-        put(context.label(context.getText(R.string.what_leaves_help), color = Ash.INK2), top = 4)
+        put(context.label(context.getText(if (app.server == null) R.string.what_leaves_help else R.string.what_leaves_server), color = Ash.INK2), top = 4)
         put(context.quietButton(context.getText(R.string.what_is_sent), sent), top = 4)
     }
 
     override fun refresh() {
         claude.refresh()
         gpt.refresh()
+        if (app.server != null) {
+            showSession()
+        }
+    }
+
+    private fun showSession() {
+        sessionError.say(if (app.signedIn() && !app.desk.signedOut && app.endFailed) R.string.server_unreachable else null)
+        session.removeAllViews()
+        fun put(view: android.view.View, top: Int = 0) {
+            session.addView(view, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(top) })
+        }
+        if (!app.signedIn() || app.desk.signedOut) {
+            val words = if (app.signedIn()) R.string.signed_out else R.string.sign_in_help
+            put(context.label(context.getText(words), color = Ash.INK2))
+            put(context.wideButton(context.getText(R.string.sign_in), press = signIn), top = 12)
+            return
+        }
+        put(context.label(context.getText(R.string.signed_in), color = Ash.INK2))
+        if (app.ownKey()) {
+            put(context.label(context.getText(R.string.own_key_used), color = Ash.INK2), top = 4)
+        }
+        put(context.quietButton(context.getText(R.string.sign_out)) { app.endSession(false) }.apply { isEnabled = !app.ending })
+        if (confirming) {
+            put(context.label(context.getText(R.string.delete_account_help), color = Ash.INK2), top = 4)
+        }
+        put(context.quietButton(context.getText(if (confirming) R.string.delete_for_good else R.string.delete_account)) {
+            if (confirming) {
+                app.endSession(true)
+            } else {
+                confirming = true
+                showSession()
+            }
+        }.apply { isEnabled = !app.ending })
+    }
+
+    fun left() {
+        confirming = false
+        saveNames()
     }
 
     private inner class KeyRow(private val name: String, label: Int) {

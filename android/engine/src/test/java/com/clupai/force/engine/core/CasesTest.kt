@@ -15,7 +15,7 @@ import org.junit.runners.Parameterized
 class CasesTest(private val group: String, private val name: String, private val item: JSONObject) {
     companion object {
         private fun sharedCases(): File {
-            var directory = File(System.getProperty("user.dir")).absoluteFile
+            var directory = File(requireNotNull(System.getProperty("user.dir"))).absoluteFile
             while (true) {
                 val file = File(directory, "engine/cases.json")
                 if (file.isFile) {
@@ -120,7 +120,7 @@ class CasesTest(private val group: String, private val name: String, private val
                 assertEquals(label, item.text("fallback"), Fallback.review(record, span))
             }
             "talks" -> assertEquals(label, item.getString("facts"), Findings.talkFacts(item.record()))
-            "notes" -> assertEquals(label, item.text("words"), Notes.words(item.getString("ask"), item.text("why")))
+            "notes" -> assertEquals(label, item.text("words"), Notes.words(item.getString("ask"), item.text("why"), item.optBoolean("server", false)))
             "checks" -> {
                 val actual = Check.check(
                     item.getString("ask"), item.text("text"), item.text("facts"), item.getJSONArray("names").strings(),

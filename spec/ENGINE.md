@@ -506,7 +506,9 @@ the same message. In everything below, `a key` is a key or a sign-in.
 
 - The token is kept where the keys are, by the same rules, and never shown. Nothing else about the
   sign-in is on the phone: not the address, not a code. After `out` the token stays until the person
-  signs in again or out: a fault at the server must not sign a phone out.
+  signs in again or out: a fault at the server must not sign a phone out. Settings offers `Sign in` meanwhile.
+- A sign-in or a sign-out that lands drops the answers in hand, as a change of key does. On Today the line is
+  then asked for as on coming to the front.
 - `Sign out` and `Delete account` take the token off the phone once the server has answered 200 or 401.
   When it can't be reached the phone stays signed in and says so, since the server would still be
   holding the sign-in.
